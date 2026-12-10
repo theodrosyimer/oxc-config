@@ -141,3 +141,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local working documents: this repository is public (owner, 2026-12-10).
+plan.md
+handoff.md
