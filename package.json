@@ -73,7 +73,10 @@
   },
   "scripts": {
     "release": "release-it",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepare": "git config core.hooksPath .githooks",
+    "release:dry": "release-it --dry-run",
+    "release:first-publish": "release-it-config publish"
   },
   "dependencies": {
     "@oxlint/plugins": "^1.88.0",
@@ -87,8 +90,9 @@
     "eslint-plugin-turbo": "^2.10.11"
   },
   "devDependencies": {
-    "@release-it/conventional-changelog": "12.0.0",
-    "release-it": "21.0.2",
+    "@release-it/conventional-changelog": "12.0.2",
+    "@thyi/release-it-config": "1.0.4",
+    "release-it": "21.1.3",
     "vitest": "^5.0.5"
   },
   "peerDependencies": {
@@ -115,5 +119,5 @@
   "engines": {
     "node": ">=24.14.1"
   },
-  "packageManager": "pnpm@11.22.0+sha512.1ff870c4c6133dfd88fb2afc46dd13d47f09c9794b438c6fdb47ca98caf3bc16381ee0be93a091b8e3824cf01f889f46d7d9e20910fb0be1ab0fb5baa80dd621"
+  "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9"
 }
