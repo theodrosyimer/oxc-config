@@ -11,22 +11,22 @@ TypeScript 7.0.2.
 
 ## What replaced what
 
-| Before                                             | After                                                                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| eslint core + `@eslint/js` recommended             | Oxlint built-in rules, each listed by name; every category is off                                     |
-| typescript-eslint (incl. type-aware presets)       | Oxlint `typescript/*` rules; type-aware via `oxlint-tsgolint` (tsgolint)[^3]                          |
-| `eslint-plugin-import-x` + TS resolver             | Same plugin and resolver through JS plugins (`import-x-js/*`), same settings, `@repo/source` included |
-| `import/order`                                     | **Oxfmt `sortImports`** — oxc will not implement `import/order`[^4]                                   |
-| `eslint-plugin-react`, `eslint-plugin-react-hooks` | Oxlint native `react` plugin; `eslint-plugin-react-hooks` as a JS plugin for 2 rules                  |
-| (new) `eslint-plugin-react-perf` `recommended`     | Oxlint native `react-perf` plugin                                                                     |
-| `@eslint/compat` (`fixupPluginRules`)              | Dropped — Oxlint runs the JS plugins without it                                                       |
-| `eslint-plugin-react-native`                       | This package's own JS plugin, `react-native/`: a port of v5.0.0's 7 rules plus 8 from the skills[^11] |
-| `@stylistic/eslint-plugin`                         | Same plugin through JS plugins (`padding-line-between-statements` only)                               |
-| `@tanstack/eslint-plugin-query`                    | Same plugin through JS plugins (`flat/recommended` rules, React configs)                              |
-| (new) `eslint-plugin-better-tailwindcss`           | Same plugin through JS plugins, all 15 rules, React configs[^12]                                      |
-| `eslint-config-turbo`                              | `eslint-plugin-turbo` through JS plugins (`./turbo` export)                                           |
-| `eslint-config-prettier`                           | Dropped — nothing to disable                                                                          |
-| Prettier + `prettier-plugin-pkg`                   | Oxfmt (`./oxfmt` export); native `sortPackageJson`                                                    |
+| Before                                             | After                                                                                                                                                                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| eslint core + `@eslint/js` recommended             | Oxlint built-in rules, each listed by name; every category is off                                                                                                                                                 |
+| typescript-eslint (incl. type-aware presets)       | Oxlint `typescript/*` rules; type-aware via `oxlint-tsgolint` (tsgolint)[^3]                                                                                                                                      |
+| `eslint-plugin-import-x` + TS resolver             | Same plugin and resolver through JS plugins (`import-x-js/*`), same settings, `@repo/source` included; JavaScript is parsed by typescript-eslint's parser too, since Oxlint gives JS plugins no parser of its own |
+| `import/order`                                     | **Oxfmt `sortImports`** — oxc will not implement `import/order`[^4]                                                                                                                                               |
+| `eslint-plugin-react`, `eslint-plugin-react-hooks` | Oxlint native `react` plugin; `eslint-plugin-react-hooks` as a JS plugin for 2 rules                                                                                                                              |
+| (new) `eslint-plugin-react-perf` `recommended`     | Oxlint native `react-perf` plugin                                                                                                                                                                                 |
+| `@eslint/compat` (`fixupPluginRules`)              | Dropped — Oxlint runs the JS plugins without it                                                                                                                                                                   |
+| `eslint-plugin-react-native`                       | This package's own JS plugin, `react-native/`: a port of v5.0.0's 7 rules plus 8 from the skills[^11]                                                                                                             |
+| `@stylistic/eslint-plugin`                         | Same plugin through JS plugins (`padding-line-between-statements` only)                                                                                                                                           |
+| `@tanstack/eslint-plugin-query`                    | Same plugin through JS plugins (`flat/recommended` rules, React configs)                                                                                                                                          |
+| (new) `eslint-plugin-better-tailwindcss`           | Same plugin through JS plugins, all 15 rules, React configs[^12]                                                                                                                                                  |
+| `eslint-config-turbo`                              | `eslint-plugin-turbo` through JS plugins (`./turbo` export)                                                                                                                                                       |
+| `eslint-config-prettier`                           | Dropped — nothing to disable                                                                                                                                                                                      |
+| Prettier + `prettier-plugin-pkg`                   | Oxfmt (`./oxfmt` export); native `sortPackageJson`                                                                                                                                                                |
 
 ## Install (per project)
 

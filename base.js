@@ -106,8 +106,11 @@ export const baseJsPlugins = [
 export const baseSettings = {
   "import-x/extensions": [".js", ".jsx", ".mjs", ".cjs"],
   "import-x/external-module-folders": ["node_modules", "node_modules/@types"],
+  // JavaScript too: ESLint parses it with its own parser, but Oxlint 1.79.0 gives JS plugins no
+  // `context.languageOptions.parser.parse`, so import-x failed on every JavaScript module it
+  // read ("not implemented yet"). typescript-eslint's parser reads JavaScript as well.
   "import-x/parsers": {
-    "@typescript-eslint/parser": [".ts", ".tsx", ".cts", ".mts"],
+    "@typescript-eslint/parser": [".ts", ".tsx", ".cts", ".mts", ".js", ".jsx", ".mjs", ".cjs"],
   },
   "import-x/resolver": {
     typescript: {
@@ -425,8 +428,13 @@ export const baseOverrides = [
     },
   },
   {
-    // JavaScript-specific overrides (disable type-checked rules).
+    // JavaScript-specific overrides (disable type-checked rules). Node's globals are set here
+    // for `no-undef`, which runs on JavaScript only: Oxlint 1.79.0 drops the `env` of an
+    // extended config's root, and keeps an override's.
     files: ["**/*.js", "**/*.cjs", "**/*.mjs"],
+    env: {
+      node: true,
+    },
     rules: { ...typeAwareOffForJs, ...jsOnlyRules },
   },
   {
