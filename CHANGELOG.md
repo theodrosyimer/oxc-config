@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.4.1](https://github.com/theodrosyimer/oxc-config/compare/4.4.0...4.4.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* build the setup command before publishing ([8b8ece0](https://github.com/theodrosyimer/oxc-config/commit/8b8ece05c92e01c806048d90df4dc7c4ed5f2a02))
+
 ## [4.4.0](https://github.com/theodrosyimer/oxc-config/compare/4.3.0...4.4.0) (2026-12-10)
 
 ### ✨ Features
