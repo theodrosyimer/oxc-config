@@ -12,7 +12,6 @@
       "git pull"
     ],
     "after:bump": ["echo '📦 Version bumped to ${version}, preparing for trusted publish...'"],
-    "after:npm:publish": ["echo '✅ Published v${version} to npm'"],
     "after:release": [
       "echo '🎉 Released v${version} (tag and GitHub release); the CI Publish step sends it to npm with provenance'",
       "echo '🔍 npm page: https://npmjs.com/package/${npm.name}'"
@@ -23,8 +22,7 @@
     "releaseName": "v${version}"
   },
   "npm": {
-    "publish": false,
-    "skipChecks": true
+    "publish": false
   },
   "plugins": {
     "@release-it/conventional-changelog": {
