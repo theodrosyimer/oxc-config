@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on",
             "invalid-input": "An unknown option is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
@@ -99,6 +99,16 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "prettier kept in dependencies and peerDependencies; eslint kept in devDependencies"
+              }
+            },
+            {
+              "scenario": "A tool the product depends on",
+              "given": [
+                "A package whose dependencies hold oxfmt 0.64.0, as glossary's product formats with it"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxfmt stays in dependencies and is not added to devDependencies"
               }
             },
             {

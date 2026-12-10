@@ -133,15 +133,16 @@ export const updatePackageJson = (
       : fields.devDependencies,
     PRETTIER_PACKAGE,
   );
+  // A tool the product depends on at run time (glossary formats with oxfmt) stays where it is.
+  const tools = Object.entries({
+    "@thyi/oxc-config": versions.oxcConfig,
+    ...(lintStaged && { "lint-staged": versions.lintStaged }),
+    oxfmt: versions.oxfmt,
+    oxlint: versions.oxlint,
+    "oxlint-tsgolint": versions.oxlintTsgolint,
+  }).filter(([name]) => fields.dependencies?.[name] === undefined);
   const typescript = planTypeScript(
-    {
-      ...devDependencies,
-      "@thyi/oxc-config": versions.oxcConfig,
-      ...(lintStaged && { "lint-staged": versions.lintStaged }),
-      oxfmt: versions.oxfmt,
-      oxlint: versions.oxlint,
-      "oxlint-tsgolint": versions.oxlintTsgolint,
-    },
+    { ...devDependencies, ...Object.fromEntries(tools) },
     {
       ...fields.scripts,
       ...Object.fromEntries(
