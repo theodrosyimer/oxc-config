@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.4.4](https://github.com/theodrosyimer/oxc-config/compare/4.4.3...4.4.4) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* keep a project's own lint-staged config ([6a9e048](https://github.com/theodrosyimer/oxc-config/commit/6a9e048f67c2f4be06de8f117a4c8a2dfe98ac72))
+
 ## [4.4.3](https://github.com/theodrosyimer/oxc-config/compare/4.4.2...4.4.3) (2026-12-10)
 
 ### 🐛 Bug Fixes
