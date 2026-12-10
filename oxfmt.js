@@ -14,8 +14,8 @@
  *   ordering are Oxfmt defaults. `internalPattern` extends the default
  *   `["~/", "@/", "#"]` with the two extra pathGroups from the ESLint config.
  * - The global `~/.prettierrc` `proseWrap: "always"` trick has no Oxfmt
- *   equivalent (config resolution is per-project). Set `proseWrap` per
- *   project, or via an override for the files that need it.
+ *   equivalent (config resolution is per-project), so the preset sets
+ *   `proseWrap` itself, Markdown kept as written (below).
  *
  * Docs: https://oxc.rs/docs/guide/usage/formatter/config-file-reference
  */
@@ -38,6 +38,12 @@ export const oxfmtConfig = {
     internalPattern: ["~/", "@/", "#", "@docker/", "@scripts/"],
   },
   sortPackageJson: true,
+  // Prose wraps at `printWidth`, except Markdown, which keeps its line breaks as written so
+  // a long table row is never folded into a paragraph (taken from edec, 2026-12-10).
+  // Measured with oxfmt 0.64.0: `.md` files, nested ones included, stay as written; `.mdx`
+  // wraps at 100; YAML is not touched by either.
+  proseWrap: "always",
+  overrides: [{ files: ["*.md"], options: { proseWrap: "preserve" } }],
 };
 
 export default oxfmtConfig;

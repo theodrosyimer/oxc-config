@@ -119,7 +119,6 @@ import { oxfmtConfig } from "@thyi/oxc-config/oxfmt";
 export default defineConfig({
   ...oxfmtConfig,
   // per-project additions, e.g.:
-  // proseWrap: 'always',
   // sortTailwindcss: true,
 });
 ```
@@ -262,7 +261,7 @@ export default defineConfig({
 import { defineConfig } from "oxfmt";
 import { oxfmtConfig } from "@thyi/oxc-config/oxfmt";
 
-export default defineConfig({ ...oxfmtConfig, proseWrap: "always" });
+export default defineConfig({ ...oxfmtConfig });
 ```
 
 **3. Each package** — the config, the binaries its scripts call, the scripts.
@@ -439,7 +438,13 @@ eslint.config.js --type-aware` and diff its output against this package.[^1]
   is irrelevant to tsgolint — a project pinned to 6.0.3 for Stryker can still
   use type-aware linting as long as its tsconfig is TS7-clean.
 - **No home-directory config**: the `~/.prettierrc` `proseWrap` trick has no
-  Oxfmt equivalent; set `proseWrap` (or an override) per project.
+  Oxfmt equivalent, so the preset sets `proseWrap: "always"` itself, with
+  Markdown kept as written (`.md` stays as typed, `.mdx` wraps at 100).
+- **The web React preset expects React Compiler and the owner's design
+  tokens**: it turns off the three `react-perf/jsx-no-new-*-as-prop` rules
+  (the compiler memoizes what they flag) and Tailwind's canonical and
+  shorthand class rules (they rename design-token classes). A project without
+  React Compiler turns the three `react-perf` rules back on.
 - **Rules Oxlint has no port for** (enabled in `@thyi/eslint-config` v3.0.1)
   and what covers them here:
 
