@@ -19,6 +19,22 @@ export const PROJECT_LAYOUT = {
     description:
       "Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code. release-it-config's pre-commit hook runs lint-staged wherever it is installed. Not written when the project opted out.",
   },
+  otherLintStagedConfigurations: {
+    paths: [
+      "lint-staged.config.js",
+      "lint-staged.config.cjs",
+      "lint-staged.config.ts",
+      ".lintstagedrc",
+      ".lintstagedrc.json",
+      ".lintstagedrc.yaml",
+      ".lintstagedrc.yml",
+      ".lintstagedrc.js",
+      ".lintstagedrc.cjs",
+      ".lintstagedrc.mjs",
+    ],
+    description:
+      "A lint-staged configuration of the project's own (one of these, a `lint-staged.config.mjs` other than the setup's, or package.json's `lint-staged` key): kept as written, none written, no lint-staged version set.",
+  },
   packageJson: {
     path: "package.json",
     description:
@@ -112,3 +128,5 @@ export const PRETTIER_CONFIGURATION_PATHS = PROJECT_LAYOUT.prettierConfiguration
 export const ESLINT_CONFIGURATION_PATHS = PROJECT_LAYOUT.eslintConfigurations.paths;
 export const WORKFLOWS_FOLDER_PATH = PROJECT_LAYOUT.workflowsFolder.path;
 export const CHANGELOG_PATH = PROJECT_LAYOUT.changelog.path;
+export const OTHER_LINT_STAGED_CONFIGURATION_PATHS =
+  PROJECT_LAYOUT.otherLintStagedConfigurations.paths;

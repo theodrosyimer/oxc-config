@@ -16,6 +16,7 @@ import {
   ESLINT_CONFIGURATION_PATHS,
   GITIGNORE_PATH,
   LINT_STAGED_CONFIGURATION_PATH,
+  OTHER_LINT_STAGED_CONFIGURATION_PATHS,
   OXFMT_CONFIGURATION_PATH,
   OXLINT_CONFIGURATION_PATH,
   PACKAGE_JSON_PATH,
@@ -61,7 +62,11 @@ export type SetUpProjectInput = {
 };
 
 /** lint-staged in the project: written by this run, there already, or opted out. */
-export type LintStagedOutcome = { _tag: "Written" } | { _tag: "InPlace" } | { _tag: "OptedOut" };
+export type LintStagedOutcome =
+  | { _tag: "Written" }
+  | { _tag: "InPlace" }
+  | { _tag: "OptedOut" }
+  | { _tag: "Own"; place: string };
 
 /** One run of the package manager after the files are written. */
 export type Run = { name: "install" | "format" | "lint"; outcome: RunOutcome };
@@ -108,6 +113,8 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     const preset = choosePreset(packageJson);
     const lintStaged = lintStagedChoice ?? packageJson["oxc-config"]?.lintStaged !== false;
     const hadLintStaged = this.project.readText(LINT_STAGED_CONFIGURATION_PATH) !== undefined;
+    const ownLintStaged = this.findOwnLintStaged(packageJson);
+    const writesLintStaged = lintStaged && ownLintStaged === undefined;
 
     const removing = [...PRETTIER_CONFIGURATION_PATHS, ...ESLINT_CONFIGURATION_PATHS].filter(
       (path) => this.project.readText(path) !== undefined,
@@ -125,12 +132,14 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
         createOxlintConfiguration(preset, this.project.readText(TURBO_PATH) !== undefined),
       ],
       [OXFMT_CONFIGURATION_PATH, this.planOxfmtConfiguration(packageJson)],
-      ...(lintStaged ? [[LINT_STAGED_CONFIGURATION_PATH, LINT_STAGED_CONFIGURATION] as const] : []),
+      ...(writesLintStaged
+        ? [[LINT_STAGED_CONFIGURATION_PATH, LINT_STAGED_CONFIGURATION] as const]
+        : []),
       [
         PACKAGE_JSON_PATH,
         updatePackageJson(projectPackageJson, versions, {
           removesEslint,
-          lintStaged,
+          lintStaged: writesLintStaged,
           optOutRecord: !lintStaged ? "set" : lintStagedChoice === true ? "remove" : "keep",
         }),
       ],
@@ -154,11 +163,28 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       removed: removing,
       lintStaged: !lintStaged
         ? { _tag: "OptedOut" }
-        : hadLintStaged
-          ? { _tag: "InPlace" }
-          : { _tag: "Written" },
+        : ownLintStaged !== undefined
+          ? { _tag: "Own", place: ownLintStaged }
+          : hadLintStaged
+            ? { _tag: "InPlace" }
+            : { _tag: "Written" },
       runs: this.runAll(),
     };
+  }
+
+  /**
+   * Where the project's own lint-staged configuration is, none when it has none or has the one
+   * the setup writes: claude-code's runs its own gates, and is the project's to keep.
+   */
+  findOwnLintStaged(packageJson: PackageJson): string | undefined {
+    const written = this.project.readText(LINT_STAGED_CONFIGURATION_PATH);
+    if (written !== undefined && written !== LINT_STAGED_CONFIGURATION)
+      return LINT_STAGED_CONFIGURATION_PATH;
+    const other = OTHER_LINT_STAGED_CONFIGURATION_PATHS.find(
+      (path) => this.project.readText(path) !== undefined,
+    );
+    if (other !== undefined) return other;
+    return packageJson["lint-staged"] === undefined ? undefined : "package.json's lint-staged";
   }
 
   /**

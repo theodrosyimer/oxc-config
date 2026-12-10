@@ -75,7 +75,9 @@ const parseWords = (): { lintStaged: boolean | undefined } | undefined => {
 };
 
 const describeLintStaged = (outcome: LintStagedOutcome): string =>
-  COMMAND_LINE.lintStaged[outcome._tag];
+  outcome._tag === "Own"
+    ? `${COMMAND_LINE.lintStaged.Own} ${outcome.place}`
+    : COMMAND_LINE.lintStaged[outcome._tag];
 
 const describeRun = ({ name, outcome }: Run): string => {
   if (outcome._tag === "Ran") return `${COMMAND_LINE.runs.Ran} pnpm ${name}`;

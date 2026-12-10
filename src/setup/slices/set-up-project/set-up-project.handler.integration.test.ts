@@ -411,6 +411,19 @@ describe(SLICE, () => {
     });
   });
 
+  describe("Scenario: A project with its own lint-staged configuration", () => {
+    it("keeps it and writes none", () => {
+      const own = "export default { '*.ts': 'pnpm gate' }\n";
+      const scratch = createScratch({
+        "package.json": createPackageJsonFixture(),
+        "lint-staged.config.mjs": own,
+      });
+
+      expect(setUp(scratch)).toMatchObject({ lintStaged: { _tag: "Own" } });
+      expect(scratch.project.readText("lint-staged.config.mjs")).toBe(own);
+    });
+  });
+
   describe("Scenario: A project already set up", () => {
     it("writes nothing the second time", () => {
       const scratch = createScratch({

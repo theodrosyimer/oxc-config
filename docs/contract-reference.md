@@ -37,6 +37,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **Written**: lint-staged formats and lints the staged files before each commit
   - **InPlace**: lint-staged was already in place
   - **OptedOut**: no lint-staged: the project opted out (`--lint-staged` opts it in again)
+  - **Own**: kept the project's own lint-staged configuration:
 - **runs**:
   - **Ran**: ran
   - **Failed**: failed, its output above says why:
@@ -54,6 +55,9 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
 - **lintStagedConfiguration**:
   - **path**: lint-staged.config.mjs
   - **description**: Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code. release-it-config's pre-commit hook runs lint-staged wherever it is installed. Not written when the project opted out.
+- **otherLintStagedConfigurations**:
+  - **paths**: `lint-staged.config.js`, `lint-staged.config.cjs`, `lint-staged.config.ts`, `.lintstagedrc`, `.lintstagedrc.json`, `.lintstagedrc.yaml`, `.lintstagedrc.yml`, `.lintstagedrc.js`, `.lintstagedrc.cjs`, `.lintstagedrc.mjs`
+  - **description**: A lint-staged configuration of the project's own (one of these, a `lint-staged.config.mjs` other than the setup's, or package.json's `lint-staged` key): kept as written, none written, no lint-staged version set.
 - **packageJson**:
   - **path**: package.json
   - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged.

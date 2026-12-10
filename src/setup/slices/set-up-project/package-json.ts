@@ -18,6 +18,8 @@ export const packageJsonSchema = z.looseObject({
   peerDependencies: dependenciesSchema,
   /** The setup's own record: `lintStaged: false` when the project opted out of lint-staged. */
   "oxc-config": z.looseObject({ lintStaged: z.boolean().optional() }).optional(),
+  /** A lint-staged configuration of the project's own, in package.json (edec's). */
+  "lint-staged": z.unknown().optional(),
 });
 
 export type PackageJson = z.infer<typeof packageJsonSchema>;

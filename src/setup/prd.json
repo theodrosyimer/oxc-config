@@ -22,7 +22,7 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "No package.json; A pnpm workspace, which the monorepo slice sets up",
-            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged",
+            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project with its own lint-staged configuration",
             "boundary": "A project on TypeScript 6 keeps it",
             "zero-one-many": "The owner sets up a Node package (no formatter, no linter before), A CI workflow running the old tools (many steps)",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
@@ -183,6 +183,16 @@
               "when": "The owner runs oxc-config setup --no-lint-staged at the project's root",
               "then": {
                 "entity": "no lint-staged.config.mjs and no lint-staged devDependency; package.json records oxc-config.lintStaged false; a later run with no flag writes none either; a run with --lint-staged writes them and removes the record"
+              }
+            },
+            {
+              "scenario": "A project with its own lint-staged configuration",
+              "given": [
+                "A package whose lint-staged.config.mjs runs its own gates, as claude-code has"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "its lint-staged.config.mjs kept as written, none written, and the answer says lint-staged is the project's own"
               }
             },
             {

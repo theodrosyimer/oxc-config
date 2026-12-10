@@ -41,6 +41,7 @@ export const COMMAND_LINE = {
     Written: "lint-staged formats and lints the staged files before each commit",
     InPlace: "lint-staged was already in place",
     OptedOut: "no lint-staged: the project opted out (`--lint-staged` opts it in again)",
+    Own: "kept the project's own lint-staged configuration:",
   },
   runs: {
     Ran: "ran",
