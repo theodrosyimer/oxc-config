@@ -74,7 +74,6 @@
   "scripts": {
     "release": "release-it",
     "test": "vitest run",
-    "prepare": "git config core.hooksPath .githooks",
     "release:dry": "release-it --dry-run",
     "release:first-publish": "release-it-config publish"
   },
