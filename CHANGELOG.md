@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.4.3](https://github.com/theodrosyimer/oxc-config/compare/4.4.2...4.4.3) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* carry only an ignore list Prettier read ([c47563a](https://github.com/theodrosyimer/oxc-config/commit/c47563a32bdf8afe3b302158878fccf49feba1d9))
+* preset from runtime deps, keep script eslint ([ba8af18](https://github.com/theodrosyimer/oxc-config/commit/ba8af18a93c49b547c1e94a380c9ab2f00bb4b8c))
+
 ## [4.4.2](https://github.com/theodrosyimer/oxc-config/compare/4.4.1...4.4.2) (2026-12-10)
 
 ### 🐛 Bug Fixes
