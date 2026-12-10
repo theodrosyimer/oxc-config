@@ -12,7 +12,7 @@ export const PROJECT_LAYOUT = {
   oxfmtConfiguration: {
     path: "oxfmt.config.ts",
     description:
-      "Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` or `.oxfmtrc.json`, comments kept.",
+      "Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it.",
   },
   lintStagedConfiguration: {
     path: "lint-staged.config.mjs",
@@ -87,6 +87,11 @@ export const PROJECT_LAYOUT = {
     description:
       "The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies.",
   },
+  changelog: {
+    path: "CHANGELOG.md",
+    description:
+      "In a project released by release-it (in its devDependencies), oxfmt's ignore list holds it: release-it writes it in a form the format check refuses.",
+  },
   workflowsFolder: {
     path: ".github/workflows",
     description:
@@ -106,3 +111,4 @@ export const WORKSPACE_PATH = PROJECT_LAYOUT.workspace.path;
 export const PRETTIER_CONFIGURATION_PATHS = PROJECT_LAYOUT.prettierConfigurations.paths;
 export const ESLINT_CONFIGURATION_PATHS = PROJECT_LAYOUT.eslintConfigurations.paths;
 export const WORKFLOWS_FOLDER_PATH = PROJECT_LAYOUT.workflowsFolder.path;
+export const CHANGELOG_PATH = PROJECT_LAYOUT.changelog.path;

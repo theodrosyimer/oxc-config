@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import type { Executable } from "#/core/executable";
 import {
+  CHANGELOG_PATH,
   EDITOR_EXTENSIONS_PATH,
   EDITOR_SETTINGS_PATH,
   ESLINT_CONFIGURATION_PATHS,
@@ -40,8 +41,10 @@ import {
 } from "#/setup/slices/set-up-project/editor-settings";
 import {
   choosePreset,
+  isPrettierIgnoreRead,
   parsePackageJson,
   updatePackageJson,
+  type PackageJson,
   type SetupVersions,
 } from "#/setup/slices/set-up-project/package-json";
 import {
@@ -121,7 +124,7 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
         OXLINT_CONFIGURATION_PATH,
         createOxlintConfiguration(preset, this.project.readText(TURBO_PATH) !== undefined),
       ],
-      [OXFMT_CONFIGURATION_PATH, this.planOxfmtConfiguration()],
+      [OXFMT_CONFIGURATION_PATH, this.planOxfmtConfiguration(packageJson)],
       ...(lintStaged ? [[LINT_STAGED_CONFIGURATION_PATH, LINT_STAGED_CONFIGURATION] as const] : []),
       [
         PACKAGE_JSON_PATH,
@@ -160,28 +163,33 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
 
   /**
    * oxfmt.config.ts: kept when the project has it, so its own ignore list stays; else the preset
-   * with the ignore list carried over from `.prettierignore` and `.oxfmtrc.json`.
+   * with the ignore list carried over from `.prettierignore` (when Prettier read it) and
+   * `.oxfmtrc.json`, and CHANGELOG.md in a project released by release-it.
    */
-  planOxfmtConfiguration(): string {
+  planOxfmtConfiguration(packageJson: PackageJson): string {
     const current = this.project.readText(OXFMT_CONFIGURATION_PATH);
     if (current !== undefined) return current;
-    const prettierIgnore = this.project.readText(".prettierignore");
+    const prettierIgnore = isPrettierIgnoreRead(packageJson)
+      ? this.project.readText(".prettierignore")
+      : undefined;
     const oxfmtrc = this.project.readText(".oxfmtrc.json");
-    const fromOxfmtrc: IgnoreLine[] = (
+    const fromOxfmtrc = (
       oxfmtrc === undefined ? [] : (oxfmtrcSchema.parse(JSON.parse(oxfmtrc)).ignorePatterns ?? [])
-    ).map((pattern) => ({ _tag: "Entry", pattern }));
+    ).map((pattern): IgnoreLine => ({ _tag: "Entry", pattern }));
     const fromPrettierIgnore =
       prettierIgnore === undefined ? [] : readPrettierIgnore(prettierIgnore);
-    const carried = [
-      ...fromPrettierIgnore,
-      ...fromOxfmtrc.filter(
-        (line) =>
-          line._tag === "Entry" &&
-          !fromPrettierIgnore.some(
-            (other) => other._tag === "Entry" && other.pattern === line.pattern,
-          ),
-      ),
-    ];
+    const releasedByReleaseIt =
+      packageJson.devDependencies?.["release-it"] !== undefined &&
+      this.project.readText(CHANGELOG_PATH) !== undefined;
+    const fromRelease: IgnoreLine[] = releasedByReleaseIt
+      ? [{ _tag: "Entry", pattern: CHANGELOG_PATH }]
+      : [];
+    const carried = [...fromPrettierIgnore, ...fromOxfmtrc, ...fromRelease].filter(
+      (line, index, lines) =>
+        line._tag !== "Entry" ||
+        lines.findIndex((other) => other._tag === "Entry" && other.pattern === line.pattern) ===
+          index,
+    );
     return createOxfmtConfiguration(carried);
   }
 

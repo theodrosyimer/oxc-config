@@ -55,7 +55,7 @@
     },
     "oxfmtConfiguration": {
       "path": "oxfmt.config.ts",
-      "description": "Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` or `.oxfmtrc.json`, comments kept."
+      "description": "Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it."
     },
     "lintStagedConfiguration": {
       "path": "lint-staged.config.mjs",
@@ -122,6 +122,10 @@
         "tsconfig.eslint.json"
       ],
       "description": "The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies."
+    },
+    "changelog": {
+      "path": "CHANGELOG.md",
+      "description": "In a project released by release-it (in its devDependencies), oxfmt's ignore list holds it: release-it writes it in a form the format check refuses."
     },
     "workflowsFolder": {
       "path": ".github/workflows",

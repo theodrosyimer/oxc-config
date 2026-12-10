@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it",
             "invalid-input": "An unknown option is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
@@ -89,6 +89,24 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": ".prettierrc.json and .prettierignore removed; oxfmt.config.ts's ignorePatterns hold pnpm-lock.yaml and prd.json, the comment kept above them; prettier and prettier-plugin-pkg removed from devDependencies; format:check runs oxfmt --check"
+              }
+            },
+            {
+              "scenario": "A Prettier ignore file Prettier never read",
+              "given": [
+                "A package whose format script runs prettier --write . --ignore-path .gitignore, and a .prettierignore holding **/lib/*, as webcapt had"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": ".prettierignore removed and nothing carried from it: --ignore-path replaced it, and oxfmt reads .gitignore itself"
+              }
+            },
+            {
+              "scenario": "A project released by release-it",
+              "given": ["A package with release-it in its devDependencies and a CHANGELOG.md"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxfmt.config.ts's ignorePatterns hold CHANGELOG.md, which release-it writes in a form the format check refuses"
               }
             },
             {

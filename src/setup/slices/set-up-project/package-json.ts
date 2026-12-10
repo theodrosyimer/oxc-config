@@ -53,6 +53,18 @@ const hasDependency =
   (name: string): boolean =>
     dependencies?.[name] !== undefined || peerDependencies?.[name] !== undefined;
 
+/**
+ * Whether Prettier read `.prettierignore`: a script passing `--ignore-path` without naming it
+ * replaced it (webcapt's `prettier --write . --ignore-path .gitignore`), so it held nothing Prettier
+ * applied.
+ */
+export const isPrettierIgnoreRead = ({ scripts }: PackageJson): boolean => {
+  const replacing = Object.values(scripts ?? {}).filter(
+    (command) => command.includes("prettier") && command.includes("--ignore-path"),
+  );
+  return replacing.length === 0 || replacing.some((command) => command.includes(".prettierignore"));
+};
+
 /** The preset a project's dependencies call for. */
 export const choosePreset = (packageJson: PackageJson): Preset => {
   const has = hasDependency(packageJson);

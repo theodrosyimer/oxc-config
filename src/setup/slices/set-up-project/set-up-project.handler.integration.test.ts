@@ -234,6 +234,35 @@ describe(SLICE, () => {
     });
   });
 
+  describe("Scenario: A Prettier ignore file Prettier never read", () => {
+    it("removes it and carries nothing from it", () => {
+      const scratch = createScratch({
+        "package.json": createPackageJsonFixture({
+          scripts: { format: "prettier --write . --ignore-path .gitignore" },
+        }),
+        ".prettierignore": "**/lib/*\n",
+      });
+
+      const answer = setUp(scratch);
+
+      expect(answer).toMatchObject({ removed: [".prettierignore"] });
+      expect(scratch.project.readText("oxfmt.config.ts")).not.toContain("ignorePatterns");
+    });
+  });
+
+  describe("Scenario: A project released by release-it", () => {
+    it("lists CHANGELOG.md among oxfmt's ignore patterns", () => {
+      const scratch = createScratch({
+        "package.json": createPackageJsonFixture({ devDependencies: { "release-it": "21.1.3" } }),
+        "CHANGELOG.md": "# Changelog\n",
+      });
+
+      setUp(scratch);
+
+      expect(scratch.project.readText("oxfmt.config.ts")).toContain("    'CHANGELOG.md',\n");
+    });
+  });
+
   describe("Scenario: A project linted by ESLint", () => {
     it("removes its ESLint configuration and ESLint from its devDependencies", () => {
       const scratch = createScratch({

@@ -50,7 +50,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`.
 - **oxfmtConfiguration**:
   - **path**: oxfmt.config.ts
-  - **description**: Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` or `.oxfmtrc.json`, comments kept.
+  - **description**: Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it.
 - **lintStagedConfiguration**:
   - **path**: lint-staged.config.mjs
   - **description**: Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code. release-it-config's pre-commit hook runs lint-staged wherever it is installed. Not written when the project opted out.
@@ -78,6 +78,9 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
 - **eslintConfigurations**:
   - **paths**: `eslint.config.js`, `eslint.config.cjs`, `eslint.config.mjs`, `eslint.config.ts`, `.eslintrc`, `.eslintrc.js`, `.eslintrc.cjs`, `.eslintrc.json`, `.eslintrc.yaml`, `.eslintrc.yml`, `.eslintignore`, `tsconfig.eslint.json`
   - **description**: The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies.
+- **changelog**:
+  - **path**: CHANGELOG.md
+  - **description**: In a project released by release-it (in its devDependencies), oxfmt's ignore list holds it: release-it writes it in a form the format check refuses.
 - **workflowsFolder**:
   - **path**: .github/workflows
   - **description**: In each workflow, `pnpm lint` and `pnpm format` (with or without `run`) come to run `lint:check` and `format:check`: CI checks, it never rewrites.
