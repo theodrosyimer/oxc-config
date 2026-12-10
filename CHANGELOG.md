@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.4.5](https://github.com/theodrosyimer/oxc-config/compare/4.4.4...4.4.5) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* lint plain javascript with node globals ([d40af99](https://github.com/theodrosyimer/oxc-config/commit/d40af99d854fb1c21917b2510cc8f14fadca8e09))
+
 ## [4.4.4](https://github.com/theodrosyimer/oxc-config/compare/4.4.3...4.4.4) (2026-12-10)
 
 ### 🐛 Bug Fixes
