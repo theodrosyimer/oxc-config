@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.3.0](https://github.com/theodrosyimer/oxc-config/compare/4.2.0...4.3.0) (2026-12-10)
+
+### ✨ Features
+
+* edec's oxfmt and web React settings become the shared presets ([01ce83d](https://github.com/theodrosyimer/oxc-config/commit/01ce83d8f8cd8c3fea39faaa0cb2f32a94d909ba))
+
 ## [4.2.0](https://github.com/theodrosyimer/oxc-config/compare/4.1.0...4.2.0) (2026-10-18)
 
 ### ✨ Features
