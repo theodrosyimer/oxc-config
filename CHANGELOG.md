@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.4.2](https://github.com/theodrosyimer/oxc-config/compare/4.4.1...4.4.2) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* keep a tool the product depends on in place ([7072f7a](https://github.com/theodrosyimer/oxc-config/commit/7072f7ad867b9d71738cf90e5c5abc0bae243f75))
+
 ## [4.4.1](https://github.com/theodrosyimer/oxc-config/compare/4.4.0...4.4.1) (2026-12-10)
 
 ### 🐛 Bug Fixes
