@@ -1,0 +1,52 @@
+/**
+ * The command line's words: its command, its options, its output and its exit codes. The CLI
+ * (`src/cli.ts`) reads them from here, and the contract records them, so the contract reference
+ * and the program cannot say different things.
+ */
+export const COMMAND_LINE = {
+  program: "oxc-config",
+  run: "pnpm dlx @thyi/oxc-config setup",
+  commands: {
+    setup: {
+      arguments: "[--lint-staged | --no-lint-staged]",
+      description:
+        "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm format` and `pnpm lint` (`runs`). Run again, it writes nothing it already wrote.",
+    },
+  },
+  options: {
+    lintStaged:
+      "`--no-lint-staged` opts the project out of lint-staged, recorded in package.json (`oxc-config.lintStaged: false`) so a later run keeps it; `--lint-staged` opts it in again. With neither, a project that did not opt out gets it.",
+  },
+  output:
+    "What the command wrote and removed, one line each, then what it ran, on standard output; a refusal on standard error.",
+  exitCodes: {
+    "0": "The project is set up, formatted, and lints clean, or already was.",
+    "1": "Refused, writing nothing: no package.json.",
+    "2": "A usage error: no command, an unknown one, an unknown option, or an argument the command does not take.",
+    "3": "The project is set up, but a run failed (`runs`): `pnpm install` or `pnpm format` failed, or oxlint reports problems `--fix` could not fix, which `pnpm lint:check` lists.",
+  },
+  packageScripts: {
+    format: { command: "oxfmt", description: "Formats the project." },
+    "format:check": {
+      command: "oxfmt --check",
+      description: "Fails on a file oxfmt would change; what CI runs.",
+    },
+    lint: { command: "oxlint --fix", description: "Lints the project, fixing what it can." },
+    "lint:check": {
+      command: "oxlint --type-aware --type-check --max-warnings=0",
+      description: "Fails on any problem or warning, with type-aware rules; what CI runs.",
+    },
+  },
+  lintStaged: {
+    Written: "lint-staged formats and lints the staged files before each commit",
+    InPlace: "lint-staged was already in place",
+    OptedOut: "no lint-staged: the project opted out (`--lint-staged` opts it in again)",
+  },
+  runs: {
+    Ran: "ran",
+    Failed: "failed, its output above says why:",
+    LintFailed:
+      "oxlint reports problems `--fix` could not fix; `pnpm lint:check` lists them, to fix by hand",
+  },
+  nothingWritten: "wrote nothing: the project is already set up",
+} as const;

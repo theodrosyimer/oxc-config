@@ -1,0 +1,177 @@
+{
+  "product": "@thyi/oxc-config",
+  "version": "0.1.0",
+  "chapters": [
+    {
+      "id": "oxc-config/setup/lint-and-format-every-project",
+      "name": "Lint and format every project the same way",
+      "intent": "Every one of the owner's projects formats with oxfmt and lints with oxlint, configured from @thyi/oxc-config's presets, set up by one command that leaves the project nothing to do by hand.",
+      "domain": "code quality",
+      "boundedContext": "setup",
+      "slices": [
+        {
+          "id": "oxc-config/setup/set-up-project",
+          "name": "Set a single-package project up",
+          "sliceType": "state-change",
+          "complexity": "crud",
+          "priority": "P0",
+          "status": "in-progress",
+          "actor": "owner",
+          "endpoint": "n/a — a command of the CLI",
+          "definitionOfDone": ["baseline"],
+          "applicationComponents": ["application", "infrastructure"],
+          "edgeCases": {
+            "broken-rule": "No package.json; A pnpm workspace, which the monorepo slice sets up",
+            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged",
+            "boundary": "A project on TypeScript 6 keeps it",
+            "zero-one-many": "The owner sets up a Node package (no formatter, no linter before), A CI workflow running the old tools (many steps)",
+            "before-at-after-deadline": "n/a — the setup depends on no date or time",
+            "actor-and-permission": "n/a — the owner runs it in a project of theirs",
+            "duplicate-command": "A project already set up",
+            "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix",
+            "invalid-input": "An unknown option is a usage error of the command line",
+            "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
+          },
+          "minimalDataSchema": {
+            "lintStaged": "boolean().optional()"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "The owner sets up a Node package",
+              "given": [
+                "A package with no formatter and no linter, its typescript at 6.0.3, no turbo.json; the setup shipping oxfmt 0.64.0, oxlint 1.79.0, oxlint-tsgolint 7.0.2001, lint-staged 17.6.0 and @thyi/oxc-config 4.3.0"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxlint.config.ts extends defaultConfig with baseIgnorePatterns and baseSettings; oxfmt.config.ts spreads oxfmtConfig; lint-staged.config.mjs re-exports @thyi/oxc-config/lint-staged; package.json's scripts format, format:check, lint and lint:check run oxfmt and oxlint, and its devDependencies hold the five at those exact versions; .vscode/settings.json and extensions.json name oxc.oxc-vscode; .gitignore holds !.vscode/; then pnpm install, pnpm format and pnpm lint ran, in that order"
+              }
+            },
+            {
+              "scenario": "A React web package",
+              "given": ["A package depending on react and vite"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxlint.config.ts extends reactWebConfig"
+              }
+            },
+            {
+              "scenario": "A React Native package",
+              "given": ["A package depending on react and react-native"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxlint.config.ts extends reactConfig"
+              }
+            },
+            {
+              "scenario": "A Turborepo project",
+              "given": ["A package with turbo.json"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxlint.config.ts extends its preset and turboAddon"
+              }
+            },
+            {
+              "scenario": "A project formatted by Prettier",
+              "given": [
+                "A package with .prettierrc.json, a .prettierignore holding a comment, pnpm-lock.yaml and prd.json, prettier and prettier-plugin-pkg in its devDependencies, and a format:check script running prettier --check"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": ".prettierrc.json and .prettierignore removed; oxfmt.config.ts's ignorePatterns hold pnpm-lock.yaml and prd.json, the comment kept above them; prettier and prettier-plugin-pkg removed from devDependencies; format:check runs oxfmt --check"
+              }
+            },
+            {
+              "scenario": "A project linted by ESLint",
+              "given": [
+                "A package with eslint.config.js, tsconfig.eslint.json, an eslintConfig key, eslint and @thyi/eslint-config in its devDependencies, and a lint script running eslint ."
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "eslint.config.js, tsconfig.eslint.json and the eslintConfig key removed; eslint and @thyi/eslint-config removed from devDependencies; lint runs oxlint --fix"
+              }
+            },
+            {
+              "scenario": "Prettier or ESLint that is part of the product",
+              "given": [
+                "A package with prettier in its dependencies and peerDependencies, eslint in its devDependencies and no ESLint configuration, as eslint-config's and glossary's are"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "prettier kept in dependencies and peerDependencies; eslint kept in devDependencies"
+              }
+            },
+            {
+              "scenario": "A project on TypeScript 7",
+              "given": [
+                "A package whose devDependencies hold typescript 7.0.2 and whose ts:check script runs tsc --noEmit"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "devDependencies hold typescript 6.0.3, the library the presets' import rules need, and ts7 npm:typescript@7.0.2; ts:check runs node node_modules/ts7/bin/tsc --noEmit"
+              }
+            },
+            {
+              "scenario": "A project on TypeScript 6 keeps it",
+              "given": ["A package whose devDependencies hold typescript 6.0.3"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "typescript kept at 6.0.3, no ts7 added"
+              }
+            },
+            {
+              "scenario": "A CI workflow running the old tools",
+              "given": [
+                "A CI workflow whose steps run pnpm lint && pnpm test && pnpm build, pnpm run format, and pnpm format:check"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "the steps run pnpm lint:check && pnpm test && pnpm build, pnpm run format:check, and pnpm format:check: CI checks, it never rewrites"
+              }
+            },
+            {
+              "scenario": "The owner opts out of lint-staged",
+              "given": ["A package with no lint-staged"],
+              "when": "The owner runs oxc-config setup --no-lint-staged at the project's root",
+              "then": {
+                "entity": "no lint-staged.config.mjs and no lint-staged devDependency; package.json records oxc-config.lintStaged false; a later run with no flag writes none either; a run with --lint-staged writes them and removes the record"
+              }
+            },
+            {
+              "scenario": "A project already set up",
+              "given": ["A package the setup already set up"],
+              "when": "The owner runs oxc-config setup at the project's root again",
+              "then": {
+                "entity": "nothing written, the answer says so"
+              }
+            },
+            {
+              "scenario": "Lint problems --fix could not fix",
+              "given": ["A package whose code holds a lint error oxlint --fix does not fix"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "the project is set up and formatted, and the answer reports that pnpm lint failed, naming pnpm lint:check to see the problems"
+              }
+            },
+            {
+              "scenario": "No package.json",
+              "given": ["A folder with no package.json"],
+              "when": "The owner runs oxc-config setup there",
+              "then": {
+                "error": "NoPackageJsonError"
+              }
+            },
+            {
+              "scenario": "A pnpm workspace",
+              "given": ["A pnpm-workspace.yaml listing packages"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "the monorepo slice sets it up"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
