@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.4.0](https://github.com/theodrosyimer/oxc-config/compare/4.3.0...4.4.0) (2026-12-10)
+
+### ✨ Features
+
+* oxc-config setup for single packages ([0cc9c45](https://github.com/theodrosyimer/oxc-config/commit/0cc9c4583e1c818e65aa47490842dc487e80966f))
+
+### 📚 Documentation
+
+* AGENTS.md for the setup command ([66c3329](https://github.com/theodrosyimer/oxc-config/commit/66c3329a571e7ed658834654b16fe137066395f5))
+
 ## [4.3.0](https://github.com/theodrosyimer/oxc-config/compare/4.2.0...4.3.0) (2026-12-10)
 
 ### ✨ Features
