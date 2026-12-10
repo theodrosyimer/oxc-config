@@ -109,7 +109,12 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     const removing = [...PRETTIER_CONFIGURATION_PATHS, ...ESLINT_CONFIGURATION_PATHS].filter(
       (path) => this.project.readText(path) !== undefined,
     );
-    const removesEslint = ESLINT_CONFIGURATION_PATHS.some((path) => removing.includes(path));
+    // Only an ESLint configuration means the project lints itself with ESLint; an ignore file or
+    // a tsconfig for ESLint alone does not (eslint-config's legacy .eslintignore, its eslint run
+    // by rules:check).
+    const removesEslint = removing.some(
+      (path) => path.startsWith("eslint.config.") || path.startsWith(".eslintrc"),
+    );
 
     const files = new Map<string, string>([
       [

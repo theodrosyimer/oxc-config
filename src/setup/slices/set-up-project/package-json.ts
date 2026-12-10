@@ -43,12 +43,15 @@ export type SetupVersions = {
   typescript: string;
 };
 
+/**
+ * Whether the project's code runs on a package: its dependencies or peerDependencies say so. A
+ * devDependency alone is for its tests or tools (eslint-config's React, for its rules-page
+ * fixtures).
+ */
 const hasDependency =
-  ({ dependencies, devDependencies, peerDependencies }: PackageJson) =>
+  ({ dependencies, peerDependencies }: PackageJson) =>
   (name: string): boolean =>
-    dependencies?.[name] !== undefined ||
-    devDependencies?.[name] !== undefined ||
-    peerDependencies?.[name] !== undefined;
+    dependencies?.[name] !== undefined || peerDependencies?.[name] !== undefined;
 
 /** The preset a project's dependencies call for. */
 export const choosePreset = (packageJson: PackageJson): Preset => {

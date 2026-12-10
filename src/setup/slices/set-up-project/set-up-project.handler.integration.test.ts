@@ -156,6 +156,32 @@ describe(SLICE, () => {
     });
   });
 
+  describe("Scenario: React only for tests", () => {
+    it("extends defaultConfig", () => {
+      const scratch = createScratch({
+        "package.json": createPackageJsonFixture({
+          devDependencies: { react: "19.3.0", "react-native": "0.87.1" },
+        }),
+      });
+
+      expect(setUp(scratch)).toMatchObject({ preset: "defaultConfig" });
+    });
+  });
+
+  describe("Scenario: An ESLint ignore file alone", () => {
+    it("removes the ignore file and keeps eslint in devDependencies", () => {
+      const scratch = createScratch({
+        "package.json": createPackageJsonFixture({ devDependencies: { eslint: "10.12.0" } }),
+        ".eslintignore": "dist\n",
+      });
+
+      const answer = setUp(scratch);
+
+      expect(answer).toMatchObject({ removed: [".eslintignore"] });
+      expect(readPackageJson(scratch).devDependencies).toMatchObject({ eslint: "10.12.0" });
+    });
+  });
+
   describe("Scenario: A Turborepo project", () => {
     it("extends its preset and turboAddon", () => {
       const scratch = createScratch({

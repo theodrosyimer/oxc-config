@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone",
             "invalid-input": "An unknown option is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
@@ -61,6 +61,16 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "oxlint.config.ts extends reactConfig"
+              }
+            },
+            {
+              "scenario": "React only for tests",
+              "given": [
+                "A package with react and react-native in its devDependencies alone, for test fixtures, as eslint-config has"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxlint.config.ts extends defaultConfig: a project is React when its dependencies or peerDependencies say so"
               }
             },
             {
@@ -99,6 +109,16 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "prettier kept in dependencies and peerDependencies; eslint kept in devDependencies"
+              }
+            },
+            {
+              "scenario": "An ESLint ignore file alone",
+              "given": [
+                "A package with a legacy .eslintignore and no ESLint configuration, eslint in its devDependencies for its own scripts, as eslint-config has"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": ".eslintignore removed; eslint kept in devDependencies: only an ESLint configuration (eslint.config.*, .eslintrc*) means the project lints itself with ESLint"
               }
             },
             {
