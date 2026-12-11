@@ -94,6 +94,22 @@ const withoutPackages = (
 const sortByKey = (record: Record<string, string>): Record<string, string> =>
   Object.fromEntries(Object.entries(record).sort(([left], [right]) => (left < right ? -1 : 1)))
 
+const VERSION = /(\d+)\.(\d+)\.(\d+)/
+
+/** A version as one number that orders as the version does; 0 for none, as a missing tool. */
+const getVersionRank = (version: string | undefined): number => {
+  const [, major = '0', minor = '0', patch = '0'] = VERSION.exec(version ?? '') ?? []
+
+  return (Number(major) * 1_000_000 + Number(minor)) * 1_000_000 + Number(patch)
+}
+
+/**
+ * Whether the version a project already has is past the setup's: Renovate moves a project's tools
+ * on, and the setup never moves one back. A range compares by the version it names.
+ */
+const isPast = (current: string | undefined, version: string): boolean =>
+  getVersionRank(current) > getVersionRank(version)
+
 const BARE_TSC = /(^|&&\s*|;\s*|\|\|\s*)tsc(?=\s|$)/g
 const TS7_TSC = 'node node_modules/ts7/bin/tsc'
 
@@ -167,8 +183,11 @@ export const updatePackageJson = (
     'oxlint-tsgolint': versions.oxlintTsgolint,
   }).filter(
     // Neither a tool the product depends on, nor the presets in their own repository, which
-    // imports them by its own name.
-    ([name]) => fields.dependencies?.[name] === undefined && name !== fields.name,
+    // imports them by its own name, nor a tool the project already has past the setup's version.
+    ([name, version]) =>
+      fields.dependencies?.[name] === undefined &&
+      name !== fields.name &&
+      !isPast(devDependencies[name], version),
   )
   const typescript = planTypeScript(
     { ...devDependencies, ...Object.fromEntries(tools) },

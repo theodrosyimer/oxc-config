@@ -160,6 +160,16 @@
               }
             },
             {
+              "scenario": "A project on a newer tool than the setup's",
+              "given": [
+                "A package whose devDependencies hold oxfmt 0.81.0, as Renovate leaves a project, and lint-staged 17.5.0"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxfmt stays at 0.81.0 and lint-staged moves to the setup's 17.6.0: the setup never moves a tool back"
+              }
+            },
+            {
               "scenario": "A project on TypeScript 7",
               "given": [
                 "A package whose devDependencies hold typescript 7.0.2 and whose ts:check script runs tsc --noEmit"

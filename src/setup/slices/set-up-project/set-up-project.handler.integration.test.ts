@@ -332,6 +332,23 @@ describe(SLICE, () => {
     })
   })
 
+  describe("Scenario: A project on a newer tool than the setup's", () => {
+    it('keeps a newer tool and moves an older one to the setup version', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({
+          devDependencies: { oxfmt: '0.81.0', 'lint-staged': '17.5.0' },
+        }),
+      })
+
+      setUp(scratch)
+
+      expect(readPackageJson(scratch).devDependencies).toMatchObject({
+        oxfmt: '0.81.0',
+        'lint-staged': '17.6.0',
+      })
+    })
+  })
+
   describe('Scenario: A project on TypeScript 7', () => {
     it('keeps TypeScript 7 as ts7, its tsc called by path, and adds TypeScript 6 as the library', () => {
       const scratch = createScratch({
