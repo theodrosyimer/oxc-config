@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.4.9](https://github.com/theodrosyimer/oxc-config/compare/4.4.8...4.4.9) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* set the presets' own repository up ([502dd3f](https://github.com/theodrosyimer/oxc-config/commit/502dd3f3379422b254f81c666cd20acab7bc37ca))
+
+### 📚 Documentation
+
+* record the hook and lib rulings ([2f1a0c9](https://github.com/theodrosyimer/oxc-config/commit/2f1a0c9fbbff83a60b660062519422a809d8c12c))
+
 ## [4.4.8](https://github.com/theodrosyimer/oxc-config/compare/4.4.7...4.4.8) (2026-12-11)
 
 ### 🐛 Bug Fixes
