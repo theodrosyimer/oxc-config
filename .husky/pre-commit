@@ -1,0 +1,4 @@
+# lint-staged formats and lints the staged files, as its configuration says (oxc-config setup
+# installs it with its configuration); a project without lint-staged commits without it.
+# Written by release-it-config setup; the project's own to change.
+if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi

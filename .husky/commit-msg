@@ -1,0 +1,4 @@
+# commitlint refuses a message the shared commitlint configuration refuses: only the commit
+# types the release knows, and the owner's header and body rules.
+# Written by release-it-config setup; the project's own to change.
+pnpm exec commitlint --edit "$1"
