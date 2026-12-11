@@ -3,9 +3,9 @@
  * project has, in a scratch folder.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -18,7 +18,10 @@ describe("the base preset", { timeout: 30_000 }, () => {
 
   // The rules each file breaks, by their code.
   const lint = (files) => {
-    for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(folder, name)), { recursive: true });
+      writeFileSync(join(folder, name), text);
+    }
     // The preset turns type-aware linting on: tsgolint is found on the PATH, as a project's
     // package scripts find it.
     const run = spawnSync(join(binaries, "oxlint"), ["--format", "json", ...Object.keys(files)], {
@@ -65,5 +68,11 @@ describe("the base preset", { timeout: 30_000 }, () => {
           "export const parse = (text: string): unknown => {\n  try {\n    return JSON.parse(text);\n  } catch (error) {\n    throw new Error(`not JSON: ${String(error)}`);\n  }\n};\n",
       }),
     ).toEqual(["eslint(preserve-caught-error)"]);
+  });
+
+  it("lints the code of a lib/ folder, which is source in the owner's projects", () => {
+    expect(lint({ "src/lib/total.js": "export const total = missing;\n" })).toEqual([
+      "eslint(no-undef)",
+    ]);
   });
 });

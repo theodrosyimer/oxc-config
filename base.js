@@ -38,7 +38,6 @@ export const baseIgnorePatterns = [
   "**/coverage/**",
   "**/build/**",
   "**/output/**",
-  "**/lib/**",
   "**/html/**",
   "**/.turbo/**",
   "**/.expo/**",
