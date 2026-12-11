@@ -158,7 +158,12 @@ export const baseRules = {
   // cannot silently enable it (same spirit as the non-null pinning below).
   "no-await-in-loop": "off",
   "no-use-before-define": ["error", { functions: false }],
-  "preserve-caught-error": ["error", { requireCatchParameter: true }],
+  // Without ESLint's `requireCatchParameter: true`: Oxlint 1.79.0 reports with it every catch
+  // that has no parameter, where ESLint reports one only when it throws a new error, and a
+  // parameter the catch does not use is refused by no-unused-vars, so a catch that answers
+  // `false` had no form left. A new error thrown without the caught one as its cause is still
+  // refused.
+  "preserve-caught-error": "error",
   // Member sorting only — declaration ordering/grouping is Oxfmt sortImports.
   "sort-imports": ["error", { ignoreDeclarationSort: true }],
   // The rest of the ESLint preset stack (`eslint:recommended`, tseslint
