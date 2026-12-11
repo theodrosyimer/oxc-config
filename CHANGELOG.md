@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.4.6](https://github.com/theodrosyimer/oxc-config/compare/4.4.5...4.4.6) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* format after the setup's lint fixes ([ee78edb](https://github.com/theodrosyimer/oxc-config/commit/ee78edbd7b3383d454889b7c46501db8670ee60a))
+* let a catch drop an error it does not need ([6122f58](https://github.com/theodrosyimer/oxc-config/commit/6122f58acc8d94866e30750611bd2480deb4667f))
+
 ## [4.4.5](https://github.com/theodrosyimer/oxc-config/compare/4.4.4...4.4.5) (2026-12-10)
 
 ### 🐛 Bug Fixes
