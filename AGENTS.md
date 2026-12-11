@@ -52,6 +52,10 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
 - **The setup leaves a project nothing to do by hand** (owner, 2026-12-10), in both layouts: a
   single package, and a pnpm + Turborepo monorepo, where every package under `packages/`, `apps/`
   and `infra/` lints and formats once it has run.
+- **A monorepo's lint and format configuration lives in its `packages/config`** (owner,
+  2026-12-11: "packages/config will be in all my monorepo as it is how I organize my tooling
+  config"): the setup adds it there when the package exists, and creates the package when it does
+  not.
 - **The setup is built as release-it-config's and renovate-config's are**: a `prd.json`
   blueprint, one test per scenario, a recorded contract, a published command (owner,
   2026-12-10: "the same type of script").
