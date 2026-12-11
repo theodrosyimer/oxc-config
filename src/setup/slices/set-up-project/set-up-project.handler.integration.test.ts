@@ -76,7 +76,7 @@ const NODE_OXLINT_CONFIGURATION = [
 
 describe(SLICE, () => {
   describe("Scenario: The owner sets up a Node package", () => {
-    it("writes the configurations, the scripts, the exact devDependencies and the editor's settings, then installs, formats and lints", () => {
+    it("writes the configurations, the scripts, the exact devDependencies and the editor's settings, then installs, lints and formats", () => {
       const scratch = createScratch({
         "package.json": createPackageJsonFixture({ devDependencies: { typescript: "6.0.3" } }),
       });
@@ -125,7 +125,7 @@ describe(SLICE, () => {
         recommendations: ["oxc.oxc-vscode"],
       });
       expect(scratch.project.readText(".gitignore")).toContain("!.vscode/\n!.vscode/**\n");
-      expect(packageManager.calls).toEqual(["install", "format", "lint"]);
+      expect(packageManager.calls).toEqual(["install", "lint", "format"]);
     });
   });
 
@@ -450,8 +450,8 @@ describe(SLICE, () => {
         _tag: "SetUp",
         runs: [
           { name: "install", outcome: { _tag: "Ran" } },
-          { name: "format", outcome: { _tag: "Ran" } },
           { name: "lint", outcome: { _tag: "Failed" } },
+          { name: "format", outcome: { _tag: "Ran" } },
         ],
       });
     });

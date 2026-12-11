@@ -5,7 +5,7 @@
     "commands": {
       "setup": {
         "arguments": "[--lint-staged | --no-lint-staged]",
-        "description": "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm format` and `pnpm lint` (`runs`). Run again, it writes nothing it already wrote."
+        "description": "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). Run again, it writes nothing it already wrote."
       }
     },
     "options": {

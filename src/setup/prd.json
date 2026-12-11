@@ -44,7 +44,7 @@
               ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "oxlint.config.ts extends defaultConfig with baseIgnorePatterns and baseSettings; oxfmt.config.ts spreads oxfmtConfig; lint-staged.config.mjs re-exports @thyi/oxc-config/lint-staged; package.json's scripts format, format:check, lint and lint:check run oxfmt and oxlint, and its devDependencies hold the five at those exact versions; .vscode/settings.json and extensions.json name oxc.oxc-vscode; .gitignore holds !.vscode/; then pnpm install, pnpm format and pnpm lint ran, in that order"
+                "entity": "oxlint.config.ts extends defaultConfig with baseIgnorePatterns and baseSettings; oxfmt.config.ts spreads oxfmtConfig; lint-staged.config.mjs re-exports @thyi/oxc-config/lint-staged; package.json's scripts format, format:check, lint and lint:check run oxfmt and oxlint, and its devDependencies hold the five at those exact versions; .vscode/settings.json and extensions.json name oxc.oxc-vscode; .gitignore holds !.vscode/; then pnpm install, pnpm lint and pnpm format ran, in that order, so the fixes oxlint writes are formatted"
               }
             },
             {

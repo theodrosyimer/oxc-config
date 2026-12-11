@@ -3,7 +3,7 @@
  * oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes the
  * configurations, moves it off Prettier and its own ESLint, adds the scripts and the exact
  * development dependencies, turns CI's `lint` and `format` into their checks, writes the editor's
- * settings, then installs, formats and lints it.
+ * settings, then installs, lints and formats it.
  */
 import { parse } from "yaml";
 import { z } from "zod";
@@ -230,14 +230,14 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       });
   }
 
-  /** Installs what package.json now names, then formats and lints; stops at a failed install. */
+  /** Installs what package.json now names, then lints and formats, so the fixes oxlint writes are formatted; stops at a failed install. */
   runAll(): Run[] {
     const install = this.packageManager.install();
     if (install._tag === "Failed") return [{ name: "install", outcome: install }];
     return [
       { name: "install", outcome: install },
-      { name: "format", outcome: this.packageManager.runScript("format") },
       { name: "lint", outcome: this.packageManager.runScript("lint") },
+      { name: "format", outcome: this.packageManager.runScript("format") },
     ];
   }
 }
