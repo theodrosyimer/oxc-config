@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.5.1](https://github.com/theodrosyimer/oxc-config/compare/4.5.0...4.5.1) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **deps:** ship the latest oxfmt and oxlint ([158aa6b](https://github.com/theodrosyimer/oxc-config/commit/158aa6ba2ce31d500a226ef317326602126be3de))
+
+### 📚 Documentation
+
+* allow a project's own oxlint ignores ([7f09050](https://github.com/theodrosyimer/oxc-config/commit/7f090505b7401c15ddb7cd768e5dae6a111d3606))
+* name the setup command in the readme ([06f8507](https://github.com/theodrosyimer/oxc-config/commit/06f8507e83a8705946f4a5c41b1646f7b3047a70))
+* record that the git hooks move here ([ee3b30c](https://github.com/theodrosyimer/oxc-config/commit/ee3b30c6f28935859a5e847287625f129321a990))
+
 ## [4.5.0](https://github.com/theodrosyimer/oxc-config/compare/4.4.10...4.5.0) (2026-12-11)
 
 ### ✨ Features
