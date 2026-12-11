@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.4.10](https://github.com/theodrosyimer/oxc-config/compare/4.4.9...4.4.10) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* never move a project's tool back ([44ddf0b](https://github.com/theodrosyimer/oxc-config/commit/44ddf0b7da2d4fb8de7d9f20f366967acbe7e4bf))
+
 ## [4.4.9](https://github.com/theodrosyimer/oxc-config/compare/4.4.8...4.4.9) (2026-12-11)
 
 ### 🐛 Bug Fixes
