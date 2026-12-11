@@ -12,6 +12,7 @@ import type { Preset } from "#/setup/slices/set-up-project/configuration-files";
 const dependenciesSchema = z.record(z.string(), z.string()).optional();
 
 export const packageJsonSchema = z.looseObject({
+  name: z.string().optional(),
   scripts: z.record(z.string(), z.string()).optional(),
   dependencies: dependenciesSchema,
   devDependencies: dependenciesSchema,
@@ -157,7 +158,11 @@ export const updatePackageJson = (
     oxfmt: versions.oxfmt,
     oxlint: versions.oxlint,
     "oxlint-tsgolint": versions.oxlintTsgolint,
-  }).filter(([name]) => fields.dependencies?.[name] === undefined);
+  }).filter(
+    // Neither a tool the product depends on, nor the presets in their own repository, which
+    // imports them by its own name.
+    ([name]) => fields.dependencies?.[name] === undefined && name !== fields.name,
+  );
   const typescript = planTypeScript(
     { ...devDependencies, ...Object.fromEntries(tools) },
     {

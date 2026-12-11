@@ -319,6 +319,18 @@ describe(SLICE, () => {
     });
   });
 
+  describe("Scenario: The presets' own repository", () => {
+    it("does not add @thyi/oxc-config to its own devDependencies", () => {
+      const scratch = createScratch({
+        "package.json": createPackageJsonFixture({ name: "@thyi/oxc-config" }),
+      });
+
+      setUp(scratch);
+
+      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty("@thyi/oxc-config");
+    });
+  });
+
   describe("Scenario: A project on TypeScript 7", () => {
     it("keeps TypeScript 7 as ts7, its tsc called by path, and adds TypeScript 6 as the library", () => {
       const scratch = createScratch({

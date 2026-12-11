@@ -152,6 +152,14 @@
               }
             },
             {
+              "scenario": "The presets' own repository",
+              "given": ["A package named @thyi/oxc-config, as this repository is"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "@thyi/oxc-config is not added to its own devDependencies: its configuration files import the presets by the package's own name"
+              }
+            },
+            {
               "scenario": "A project on TypeScript 7",
               "given": [
                 "A package whose devDependencies hold typescript 7.0.2 and whose ts:check script runs tsc --noEmit"
