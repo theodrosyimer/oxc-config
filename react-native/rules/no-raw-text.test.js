@@ -22,11 +22,6 @@ RuleTester.it = it
 // Tests
 // ------------------------------------------------------------------------------
 
-const noFixAsNull = () =>
-  tests.invalid.forEach((t) => {
-    if (t.output === t.code) t.output = null
-  })
-
 const ruleTester = new RuleTester({
   eslintCompat: true,
   languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
@@ -238,6 +233,11 @@ const TSConfig = {
 
 tests.valid.forEach((t) => Object.assign(t, config))
 tests.invalid.forEach((t) => Object.assign(t, config))
+
+const noFixAsNull = () =>
+  tests.invalid.forEach((t) => {
+    if (t.output === t.code) t.output = null
+  })
 
 noFixAsNull()
 ruleTester.run('no-raw-text', rule, tests)
