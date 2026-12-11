@@ -65,7 +65,8 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   blueprint, one test per scenario, a recorded contract, a published command (owner,
   2026-12-10: "the same type of script").
 - **A git hook is not this package's concern**: release-it-config's setup owns every project's
-  hooks, husky's (owner, 2026-12-10: "That tool should own the hooks alone"); this package owns
+  hooks, in git's own hooks folder, `.githooks` (owner, 2026-12-10: "That tool should own the
+  hooks alone"; never husky, owner, 2026-12-11); this package owns
   what its pre-commit hook runs, the lint-staged preset (`lint-staged.js`), which lints each
   staged file, then formats it.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by

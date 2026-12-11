@@ -100,7 +100,7 @@
     "format:check": "oxfmt --check",
     "lint": "oxlint --fix",
     "lint:check": "oxlint --type-aware --type-check --max-warnings=0",
-    "prepare": "husky"
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@oxlint/plugins": "^1.88.0",
@@ -120,7 +120,6 @@
     "@release-it/conventional-changelog": "12.0.2",
     "@thyi/release-it-config": "1.1.2",
     "@types/node": "26.6.11",
-    "husky": "9.1.7",
     "lint-staged": "17.6.0",
     "oxfmt": "0.64.0",
     "oxlint": "1.79.0",
