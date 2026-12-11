@@ -12,7 +12,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 const binaries = fileURLToPath(new URL("node_modules/.bin", import.meta.url));
 const presets = fileURLToPath(new URL("index.js", import.meta.url));
 
-describe("the base preset", () => {
+// Each test starts oxlint with tsgolint: past 5 s on a busy machine (5.47 s measured, 2026-12-11).
+describe("the base preset", { timeout: 30_000 }, () => {
   let folder = "";
 
   // The rules each file breaks, by their code.
