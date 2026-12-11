@@ -47,7 +47,12 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   ```
 
   with the preset its dependencies call for, and `turboAddon` only where `turbo.json` exists
-  (owner, 2026-12-10).
+  (owner, 2026-12-10). A project with folders it does not own (third-party code, packages with
+  their own configuration, templates) adds them after the shared list,
+  `ignorePatterns: [...baseIgnorePatterns, 'vendors/**']`, and keeps the preset and the settings
+  as they are (owner, 2026-12-11; claude-code's `oxlint.config.ts`): an ignore list reaches no
+  further than the root config, since `ignorePatterns` coming through `extends` do not apply
+  (`base.js`, measured on oxlint 1.79.0).
 
 - **The setup leaves a project nothing to do by hand** (owner, 2026-12-10), in both layouts: a
   single package, and a pnpm + Turborepo monorepo, where every package under `packages/`, `apps/`
