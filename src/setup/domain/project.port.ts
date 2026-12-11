@@ -1,11 +1,11 @@
 /** The project the setup runs in, as it reads and writes it: every path from the project's root. */
 export interface ProjectPort {
   /** A file's text, none when the file does not exist. */
-  readText(path: string): string | undefined;
+  readText: (path: string) => string | undefined
   /** Writes a file's text, making its folders. */
-  writeText(path: string, text: string): void;
+  writeText: (path: string, text: string) => void
   /** Removes a file; nothing when it does not exist. */
-  removeFile(path: string): void;
+  removeFile: (path: string) => void
   /** The names of the files in a folder, none when the folder does not exist. */
-  listFiles(folder: string): string[];
+  listFiles: (folder: string) => Array<string>
 }

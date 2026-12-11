@@ -95,7 +95,11 @@
     "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
     "ts:check": "node node_modules/ts7/bin/tsc --noEmit -p tsconfig.json",
     "check": "pnpm ts:check && pnpm test",
-    "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts"
+    "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --fix",
+    "lint:check": "oxlint --type-aware --type-check --max-warnings=0"
   },
   "dependencies": {
     "@oxlint/plugins": "^1.88.0",

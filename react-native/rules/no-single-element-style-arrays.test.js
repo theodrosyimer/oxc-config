@@ -12,29 +12,30 @@
 // Requirements
 // ------------------------------------------------------------------------------
 
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
-import rule from "./no-single-element-style-arrays.js";
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
 
-RuleTester.describe = describe;
-RuleTester.it = it;
+import rule from './no-single-element-style-arrays.js'
+
+RuleTester.describe = describe
+RuleTester.it = it
 
 const unnecessaryArrayMessage =
-  "Single element style arrays are not necessary and cause unnecessary re-renders";
+  'Single element style arrays are not necessary and cause unnecessary re-renders'
 
 // ------------------------------------------------------------------------------
 // Tests
 // ------------------------------------------------------------------------------
 const config = {
   settings: {
-    "react-native/style-sheet-object-names": ["StyleSheet", "OtherStyleSheet"],
+    'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'],
   },
-};
+}
 
 const ruleTester = new RuleTester({
   eslintCompat: true,
-  languageOptions: { parserOptions: { lang: "jsx", ecmaFeatures: { jsx: true } } },
-});
+  languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
+})
 const tests = {
   valid: [
     {
@@ -47,16 +48,16 @@ const tests = {
     `,
     },
     {
-      code: "<App>foo</App>",
+      code: '<App>foo</App>',
     },
     {
-      code: "<App style={woop}>foo</App>",
+      code: '<App style={woop}>foo</App>',
     },
     {
       code: '<App style={{woop: "woop"}}>foo</App>',
     },
     {
-      code: "<App style={[woope, wap]}>foo</App>",
+      code: '<App style={[woope, wap]}>foo</App>',
     },
     {
       code: '<App className="asdf" style={woop}>foo</App>',
@@ -65,8 +66,8 @@ const tests = {
 
   invalid: [
     {
-      code: "<App style={[woop]}>foo</App>",
-      output: "<App style={woop}>foo</App>",
+      code: '<App style={[woop]}>foo</App>',
+      output: '<App style={woop}>foo</App>',
       errors: [{ message: unnecessaryArrayMessage }],
     },
     {
@@ -75,9 +76,9 @@ const tests = {
       errors: [{ message: unnecessaryArrayMessage }],
     },
   ],
-};
+}
 
-tests.valid.forEach((t) => Object.assign(t, config));
-tests.invalid.forEach((t) => Object.assign(t, config));
+tests.valid.forEach((t) => Object.assign(t, config))
+tests.invalid.forEach((t) => Object.assign(t, config))
 
-ruleTester.run("single-element-style-array", rule, tests);
+ruleTester.run('single-element-style-array', rule, tests)

@@ -2,9 +2,9 @@ name: NPM Package CI
 
 on:
   push:
-    branches: ["**"] # Universal coverage
+    branches: ['**'] # Universal coverage
   pull_request:
-    branches: ["**"]
+    branches: ['**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -30,8 +30,8 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
-          node-version-file: ".nvmrc" # >=24.14.1 per `engines` (Oxlint TS configs need Node >=22.18)
-          cache: "pnpm"
+          node-version-file: '.nvmrc' # >=24.14.1 per `engines` (Oxlint TS configs need Node >=22.18)
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm ci

@@ -1,37 +1,40 @@
 /** The project on the disk: every path from its root, the folder the setup runs in. */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 
-import type { ProjectPort } from "#/setup/domain/project.port";
+import type { ProjectPort } from '#/setup/domain/project.port'
 
 export class NodeProject implements ProjectPort {
-  readonly root: string;
+  readonly root: string
 
   constructor(root: string) {
-    this.root = root;
+    this.root = root
   }
 
   readText(path: string): string | undefined {
-    const file = join(this.root, path);
-    return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+    const file = join(this.root, path)
+
+    return existsSync(file) ? readFileSync(file, 'utf8') : undefined
   }
 
   writeText(path: string, text: string): void {
-    const file = join(this.root, path);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
+    const file = join(this.root, path)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, text)
   }
 
   removeFile(path: string): void {
-    rmSync(join(this.root, path), { force: true });
+    rmSync(join(this.root, path), { force: true })
   }
 
-  listFiles(folder: string): string[] {
-    const path = join(this.root, folder);
-    if (!existsSync(path)) return [];
+  listFiles(folder: string): Array<string> {
+    const path = join(this.root, folder)
+
+    if (!existsSync(path)) return []
+
     return readdirSync(path, { withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => entry.name)
-      .sort();
+      .sort()
   }
 }

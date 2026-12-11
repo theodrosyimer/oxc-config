@@ -10,7 +10,7 @@
  * would break consumers at config-load time.
  */
 
-import { fileURLToPath } from "node:url";
+import { fileURLToPath } from 'node:url'
 
 /** @typedef {import('oxlint').OxlintConfig} OxlintConfig */
 
@@ -32,24 +32,24 @@ import { fileURLToPath } from "node:url";
  */
 /** @type {NonNullable<OxlintConfig['ignorePatterns']>} */
 export const baseIgnorePatterns = [
-  "**/*.json",
-  "**/dist/**",
-  "**/node_modules/**",
-  "**/coverage/**",
-  "**/build/**",
-  "**/output/**",
-  "**/html/**",
-  "**/.turbo/**",
-  "**/.expo/**",
-  "**/.next/**",
-  "eslint.config.*",
-  "oxlint.config.*",
-  "oxfmt.config.*",
-  "babel.config.js",
-  "metro.config.js",
-  "**/.stryker-tmp/**",
-  "**/reports/**",
-];
+  '**/*.json',
+  '**/dist/**',
+  '**/node_modules/**',
+  '**/coverage/**',
+  '**/build/**',
+  '**/output/**',
+  '**/html/**',
+  '**/.turbo/**',
+  '**/.expo/**',
+  '**/.next/**',
+  'eslint.config.*',
+  'oxlint.config.*',
+  'oxfmt.config.*',
+  'babel.config.js',
+  'metro.config.js',
+  '**/.stryker-tmp/**',
+  '**/reports/**',
+]
 
 /**
  * Built-in plugins. Setting `plugins` overwrites Oxlint's default set,
@@ -61,14 +61,14 @@ export const baseIgnorePatterns = [
  * itself (`import-x-js`, below).
  */
 /** @type {NonNullable<OxlintConfig['plugins']>} */
-export const basePlugins = ["typescript"];
+export const basePlugins = ['typescript']
 
 /**
  * `@stylistic/eslint-plugin` has no native port; its one rule in use
  * (`padding-line-between-statements`) runs as a JS plugin. Resolved to an
  * absolute path from THIS package for the same pnpm reason as in `react.js`.
  */
-const stylisticPluginPath = fileURLToPath(import.meta.resolve("@stylistic/eslint-plugin"));
+const stylisticPluginPath = fileURLToPath(import.meta.resolve('@stylistic/eslint-plugin'))
 
 /**
  * eslint-plugin-import-x, the plugin @thyi/eslint-config uses, as a JS
@@ -77,13 +77,13 @@ const stylisticPluginPath = fileURLToPath(import.meta.resolve("@stylistic/eslint
  * `default` into a gitignored `dist/` and the import rules skip the import.
  * `import-x` is a reserved plugin name in Oxlint, hence the alias.
  */
-const importXPluginPath = fileURLToPath(import.meta.resolve("eslint-plugin-import-x"));
+const importXPluginPath = fileURLToPath(import.meta.resolve('eslint-plugin-import-x'))
 
 /** @type {NonNullable<OxlintConfig['jsPlugins']>} */
 export const baseJsPlugins = [
   stylisticPluginPath,
-  { name: "import-x-js", specifier: importXPluginPath },
-];
+  { name: 'import-x-js', specifier: importXPluginPath },
+]
 
 /**
  * The import-x settings @thyi/eslint-config v3.0.1 resolves to, unchanged:
@@ -103,33 +103,33 @@ export const baseJsPlugins = [
  * `@repo/source` unresolved, and at the root they resolved it.
  */
 export const baseSettings = {
-  "import-x/extensions": [".js", ".jsx", ".mjs", ".cjs"],
-  "import-x/external-module-folders": ["node_modules", "node_modules/@types"],
+  'import-x/extensions': ['.js', '.jsx', '.mjs', '.cjs'],
+  'import-x/external-module-folders': ['node_modules', 'node_modules/@types'],
   // JavaScript too: ESLint parses it with its own parser, but Oxlint 1.79.0 gives JS plugins no
   // `context.languageOptions.parser.parse`, so import-x failed on every JavaScript module it
   // read ("not implemented yet"). typescript-eslint's parser reads JavaScript as well.
-  "import-x/parsers": {
-    "@typescript-eslint/parser": [".ts", ".tsx", ".cts", ".mts", ".js", ".jsx", ".mjs", ".cjs"],
+  'import-x/parsers': {
+    '@typescript-eslint/parser': ['.ts', '.tsx', '.cts', '.mts', '.js', '.jsx', '.mjs', '.cjs'],
   },
-  "import-x/resolver": {
+  'import-x/resolver': {
     typescript: {
       conditionNames: [
-        "@repo/source",
-        "types",
-        "import",
-        "esm2020",
-        "es2020",
-        "es2015",
-        "require",
-        "node",
-        "node-addons",
-        "browser",
-        "default",
+        '@repo/source',
+        'types',
+        'import',
+        'esm2020',
+        'es2020',
+        'es2015',
+        'require',
+        'node',
+        'node-addons',
+        'browser',
+        'default',
       ],
     },
     node: true,
   },
-};
+}
 
 /**
  * Every category off, `correctness` included (Oxlint turns it on by
@@ -141,129 +141,129 @@ export const baseSettings = {
  */
 /** @type {NonNullable<OxlintConfig['categories']>} */
 export const baseCategories = {
-  correctness: "off",
-  nursery: "off",
-  pedantic: "off",
-  perf: "off",
-  restriction: "off",
-  style: "off",
-  suspicious: "off",
-};
+  correctness: 'off',
+  nursery: 'off',
+  pedantic: 'off',
+  perf: 'off',
+  restriction: 'off',
+  style: 'off',
+  suspicious: 'off',
+}
 
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const baseRules = {
-  eqeqeq: ["error", "always", { null: "ignore" }],
+  eqeqeq: ['error', 'always', { null: 'ignore' }],
   // `perf` category is off by default, but pinned so a category change
   // cannot silently enable it (same spirit as the non-null pinning below).
-  "no-await-in-loop": "off",
-  "no-use-before-define": ["error", { functions: false }],
+  'no-await-in-loop': 'off',
+  'no-use-before-define': ['error', { functions: false }],
   // Without ESLint's `requireCatchParameter: true`: Oxlint 1.79.0 reports with it every catch
   // that has no parameter, where ESLint reports one only when it throws a new error, and a
   // parameter the catch does not use is refused by no-unused-vars, so a catch that answers
   // `false` had no form left. A new error thrown without the caught one as its cause is still
   // refused.
-  "preserve-caught-error": "error",
+  'preserve-caught-error': 'error',
   // Member sorting only — declaration ordering/grouping is Oxfmt sortImports.
-  "sort-imports": ["error", { ignoreDeclarationSort: true }],
+  'sort-imports': ['error', { ignoreDeclarationSort: true }],
   // The rest of the ESLint preset stack (`eslint:recommended`, tseslint
   // `recommendedTypeChecked` + `stylisticTypeChecked`, import-x
   // `recommended`), one rule per line at the preset's severity.
-  "for-direction": "error",
-  "no-async-promise-executor": "error",
-  "no-compare-neg-zero": "error",
-  "no-cond-assign": "error",
-  "no-constant-binary-expression": "error",
-  "no-constant-condition": "error",
-  "no-control-regex": "error",
-  "no-debugger": "error",
-  "no-delete-var": "error",
-  "no-dupe-else-if": "error",
-  "no-duplicate-case": "error",
-  "no-empty-character-class": "error",
-  "no-empty-pattern": "error",
-  "no-empty-static-block": "error",
-  "no-ex-assign": "error",
-  "no-extra-boolean-cast": "error",
-  "no-global-assign": "error",
-  "no-invalid-regexp": "error",
-  "no-irregular-whitespace": "error",
-  "no-loss-of-precision": "error",
-  "no-misleading-character-class": "error",
-  "no-nonoctal-decimal-escape": "error",
-  "no-self-assign": "error",
-  "no-shadow-restricted-names": "error",
-  "no-sparse-arrays": "error",
-  "no-unassigned-vars": "error",
-  "no-unsafe-finally": "error",
-  "no-unsafe-optional-chaining": "error",
-  "no-unused-expressions": "error",
-  "no-unused-labels": "error",
-  "no-unused-private-class-members": "error",
-  "no-useless-backreference": "error",
-  "no-useless-catch": "error",
-  "no-useless-escape": "error",
-  "require-yield": "error",
-  "use-isnan": "error",
-  "valid-typeof": "error",
-  "import-x-js/default": "error",
-  "import-x-js/namespace": "error",
-  "import-x-js/no-named-as-default": "warn",
-  "import-x-js/no-named-as-default-member": "warn",
-  "import-x-js/no-unresolved": "error",
-  "typescript/no-duplicate-enum-values": "error",
-  "typescript/no-misused-new": "error",
-  "typescript/no-require-imports": "error",
-  "typescript/no-this-alias": "error",
-  "typescript/no-unsafe-declaration-merging": "error",
-  "typescript/no-wrapper-object-types": "error",
-  "typescript/prefer-as-const": "error",
-  "typescript/prefer-namespace-keyword": "error",
-  "typescript/triple-slash-reference": "error",
-  "no-array-constructor": "error",
-  "no-case-declarations": "error",
-  "no-empty": "error",
-  "no-empty-function": "error",
-  "no-fallthrough": "error",
-  "no-prototype-builtins": "error",
-  "no-regex-spaces": "error",
-  "no-useless-assignment": "error",
-  "no-var": "error",
-  "prefer-const": "error",
-  "prefer-rest-params": "error",
-  "prefer-spread": "error",
-  "import-x-js/export": "error",
-  "import-x-js/no-duplicates": "warn",
-  "typescript/adjacent-overload-signatures": "error",
-  "typescript/ban-ts-comment": "error",
-  "typescript/ban-tslint-comment": "error",
-  "typescript/class-literal-property-style": "error",
-  "typescript/consistent-generic-constructors": "error",
-  "typescript/consistent-indexed-object-style": "error",
-  "typescript/no-confusing-non-null-assertion": "error",
-  "typescript/no-empty-object-type": "error",
-  "typescript/no-inferrable-types": "error",
-  "typescript/no-namespace": "error",
-  "typescript/no-unnecessary-type-constraint": "error",
-  "typescript/no-unsafe-function-type": "error",
-  "typescript/prefer-for-of": "error",
-  "typescript/prefer-function-type": "error",
-  "typescript/array-type": ["error", { default: "generic" }],
-  "typescript/consistent-type-definitions": "off",
-  "typescript/method-signature-style": "error",
+  'for-direction': 'error',
+  'no-async-promise-executor': 'error',
+  'no-compare-neg-zero': 'error',
+  'no-cond-assign': 'error',
+  'no-constant-binary-expression': 'error',
+  'no-constant-condition': 'error',
+  'no-control-regex': 'error',
+  'no-debugger': 'error',
+  'no-delete-var': 'error',
+  'no-dupe-else-if': 'error',
+  'no-duplicate-case': 'error',
+  'no-empty-character-class': 'error',
+  'no-empty-pattern': 'error',
+  'no-empty-static-block': 'error',
+  'no-ex-assign': 'error',
+  'no-extra-boolean-cast': 'error',
+  'no-global-assign': 'error',
+  'no-invalid-regexp': 'error',
+  'no-irregular-whitespace': 'error',
+  'no-loss-of-precision': 'error',
+  'no-misleading-character-class': 'error',
+  'no-nonoctal-decimal-escape': 'error',
+  'no-self-assign': 'error',
+  'no-shadow-restricted-names': 'error',
+  'no-sparse-arrays': 'error',
+  'no-unassigned-vars': 'error',
+  'no-unsafe-finally': 'error',
+  'no-unsafe-optional-chaining': 'error',
+  'no-unused-expressions': 'error',
+  'no-unused-labels': 'error',
+  'no-unused-private-class-members': 'error',
+  'no-useless-backreference': 'error',
+  'no-useless-catch': 'error',
+  'no-useless-escape': 'error',
+  'require-yield': 'error',
+  'use-isnan': 'error',
+  'valid-typeof': 'error',
+  'import-x-js/default': 'error',
+  'import-x-js/namespace': 'error',
+  'import-x-js/no-named-as-default': 'warn',
+  'import-x-js/no-named-as-default-member': 'warn',
+  'import-x-js/no-unresolved': 'error',
+  'typescript/no-duplicate-enum-values': 'error',
+  'typescript/no-misused-new': 'error',
+  'typescript/no-require-imports': 'error',
+  'typescript/no-this-alias': 'error',
+  'typescript/no-unsafe-declaration-merging': 'error',
+  'typescript/no-wrapper-object-types': 'error',
+  'typescript/prefer-as-const': 'error',
+  'typescript/prefer-namespace-keyword': 'error',
+  'typescript/triple-slash-reference': 'error',
+  'no-array-constructor': 'error',
+  'no-case-declarations': 'error',
+  'no-empty': 'error',
+  'no-empty-function': 'error',
+  'no-fallthrough': 'error',
+  'no-prototype-builtins': 'error',
+  'no-regex-spaces': 'error',
+  'no-useless-assignment': 'error',
+  'no-var': 'error',
+  'prefer-const': 'error',
+  'prefer-rest-params': 'error',
+  'prefer-spread': 'error',
+  'import-x-js/export': 'error',
+  'import-x-js/no-duplicates': 'warn',
+  'typescript/adjacent-overload-signatures': 'error',
+  'typescript/ban-ts-comment': 'error',
+  'typescript/ban-tslint-comment': 'error',
+  'typescript/class-literal-property-style': 'error',
+  'typescript/consistent-generic-constructors': 'error',
+  'typescript/consistent-indexed-object-style': 'error',
+  'typescript/no-confusing-non-null-assertion': 'error',
+  'typescript/no-empty-object-type': 'error',
+  'typescript/no-inferrable-types': 'error',
+  'typescript/no-namespace': 'error',
+  'typescript/no-unnecessary-type-constraint': 'error',
+  'typescript/no-unsafe-function-type': 'error',
+  'typescript/prefer-for-of': 'error',
+  'typescript/prefer-function-type': 'error',
+  'typescript/array-type': ['error', { default: 'generic' }],
+  'typescript/consistent-type-definitions': 'off',
+  'typescript/method-signature-style': 'error',
   // Index-signature access has ONE owner and it is the compiler:
   // `noPropertyAccessFromIndexSignature`. `dot-notation` demands the
   // opposite; it is pinned off so it stays off.
-  "typescript/dot-notation": "off",
-  "@stylistic/padding-line-between-statements": [
-    "error",
-    { blankLine: "always", prev: "*", next: "for" },
-    { blankLine: "always", prev: "*", next: "return" },
-    { blankLine: "always", prev: "*", next: "block-like" },
-    { blankLine: "always", prev: "*", next: "if" },
-    { blankLine: "never", prev: "*", next: ["case", "default"] },
+  'typescript/dot-notation': 'off',
+  '@stylistic/padding-line-between-statements': [
+    'error',
+    { blankLine: 'always', prev: '*', next: 'for' },
+    { blankLine: 'always', prev: '*', next: 'return' },
+    { blankLine: 'always', prev: '*', next: 'block-like' },
+    { blankLine: 'always', prev: '*', next: 'if' },
+    { blankLine: 'never', prev: '*', next: ['case', 'default'] },
   ],
-  "typescript/no-explicit-any": "error",
-  "typescript/no-extraneous-class": ["warn", { allowEmpty: true }],
+  'typescript/no-explicit-any': 'error',
+  'typescript/no-extraneous-class': ['warn', { allowEmpty: true }],
   // The non-null assertion `!` is banned, along with the three ways round it.
   // `!` asserts something no test can fail on: it silences the checker at one
   // expression and leaves nothing behind that would notice when the assumption
@@ -272,23 +272,23 @@ export const baseRules = {
   // reaching back for it.
   //
   // None of the four need type information.
-  "typescript/no-non-null-assertion": "error",
-  "typescript/no-non-null-asserted-nullish-coalescing": "error",
-  "typescript/no-non-null-asserted-optional-chain": "error",
-  "typescript/no-extra-non-null-assertion": "error",
+  'typescript/no-non-null-assertion': 'error',
+  'typescript/no-non-null-asserted-nullish-coalescing': 'error',
+  'typescript/no-non-null-asserted-optional-chain': 'error',
+  'typescript/no-extra-non-null-assertion': 'error',
   // Same family, same reason: `as` re-labels a value without checking it.
   // 'never' bans it; `as const` is unaffected — the rule always permits const
   // assertions — so `satisfies` + `as const` idioms keep working.
   // The interop exception lives in baseOverrides below, by path.
-  "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
-  "typescript/no-unused-vars": [
-    "error",
+  'typescript/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+  'typescript/no-unused-vars': [
+    'error',
     {
-      argsIgnorePattern: "^_",
-      varsIgnorePattern: "^_",
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_',
     },
   ],
-};
+}
 
 /**
  * Type-aware rules — executed by tsgolint (`oxlint-tsgolint` package),
@@ -298,47 +298,47 @@ export const baseRules = {
  */
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const baseTypeAwareRules = {
-  "typescript/no-misused-promises": [
-    "error",
+  'typescript/no-misused-promises': [
+    'error',
     {
       checksVoidReturn: {
         attributes: false,
       },
     },
   ],
-  "typescript/no-unnecessary-condition": "error",
-  "typescript/no-unsafe-argument": "warn",
-  "typescript/require-await": "off",
+  'typescript/no-unnecessary-condition': 'error',
+  'typescript/no-unsafe-argument': 'warn',
+  'typescript/require-await': 'off',
   // The rest of recommendedTypeChecked + stylisticTypeChecked, one rule per
   // line at the preset's severity.
-  "typescript/await-thenable": "error",
-  "typescript/no-array-delete": "error",
-  "typescript/no-base-to-string": "error",
-  "typescript/no-duplicate-type-constituents": "error",
-  "typescript/no-floating-promises": "error",
-  "typescript/no-for-in-array": "error",
-  "typescript/no-implied-eval": "error",
-  "typescript/no-redundant-type-constituents": "error",
-  "typescript/no-unsafe-unary-minus": "error",
-  "typescript/restrict-template-expressions": "error",
-  "typescript/unbound-method": "error",
-  "typescript/no-unnecessary-type-assertion": "error",
-  "typescript/no-unsafe-assignment": "error",
-  "typescript/no-unsafe-call": "error",
-  "typescript/no-unsafe-enum-comparison": "error",
-  "typescript/no-unsafe-member-access": "error",
-  "typescript/no-unsafe-return": "error",
-  "typescript/non-nullable-type-assertion-style": "error",
-  "typescript/only-throw-error": "error",
-  "typescript/prefer-find": "error",
-  "typescript/prefer-includes": "error",
-  "typescript/prefer-nullish-coalescing": "error",
-  "typescript/prefer-optional-chain": "error",
-  "typescript/prefer-promise-reject-errors": "error",
-  "typescript/prefer-regexp-exec": "error",
-  "typescript/prefer-string-starts-ends-with": "error",
-  "typescript/restrict-plus-operands": "error",
-};
+  'typescript/await-thenable': 'error',
+  'typescript/no-array-delete': 'error',
+  'typescript/no-base-to-string': 'error',
+  'typescript/no-duplicate-type-constituents': 'error',
+  'typescript/no-floating-promises': 'error',
+  'typescript/no-for-in-array': 'error',
+  'typescript/no-implied-eval': 'error',
+  'typescript/no-redundant-type-constituents': 'error',
+  'typescript/no-unsafe-unary-minus': 'error',
+  'typescript/restrict-template-expressions': 'error',
+  'typescript/unbound-method': 'error',
+  'typescript/no-unnecessary-type-assertion': 'error',
+  'typescript/no-unsafe-assignment': 'error',
+  'typescript/no-unsafe-call': 'error',
+  'typescript/no-unsafe-enum-comparison': 'error',
+  'typescript/no-unsafe-member-access': 'error',
+  'typescript/no-unsafe-return': 'error',
+  'typescript/non-nullable-type-assertion-style': 'error',
+  'typescript/only-throw-error': 'error',
+  'typescript/prefer-find': 'error',
+  'typescript/prefer-includes': 'error',
+  'typescript/prefer-nullish-coalescing': 'error',
+  'typescript/prefer-optional-chain': 'error',
+  'typescript/prefer-promise-reject-errors': 'error',
+  'typescript/prefer-regexp-exec': 'error',
+  'typescript/prefer-string-starts-ends-with': 'error',
+  'typescript/restrict-plus-operands': 'error',
+}
 
 /**
  * Every type-aware rule turned back off for plain JavaScript files —
@@ -348,41 +348,41 @@ export const baseTypeAwareRules = {
  */
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const typeAwareOffForJs = {
-  "no-var": "off",
-  "prefer-const": "off",
-  "prefer-rest-params": "off",
-  "prefer-spread": "off",
-  "typescript/await-thenable": "off",
-  "typescript/no-array-delete": "off",
-  "typescript/no-base-to-string": "off",
-  "typescript/no-duplicate-type-constituents": "off",
-  "typescript/no-floating-promises": "off",
-  "typescript/no-for-in-array": "off",
-  "typescript/no-implied-eval": "off",
-  "typescript/no-misused-promises": "off",
-  "typescript/no-redundant-type-constituents": "off",
-  "typescript/no-unnecessary-condition": "off",
-  "typescript/no-unnecessary-type-assertion": "off",
-  "typescript/no-unsafe-argument": "off",
-  "typescript/no-unsafe-assignment": "off",
-  "typescript/no-unsafe-call": "off",
-  "typescript/no-unsafe-enum-comparison": "off",
-  "typescript/no-unsafe-member-access": "off",
-  "typescript/no-unsafe-return": "off",
-  "typescript/no-unsafe-unary-minus": "off",
-  "typescript/non-nullable-type-assertion-style": "off",
-  "typescript/only-throw-error": "off",
-  "typescript/prefer-find": "off",
-  "typescript/prefer-includes": "off",
-  "typescript/prefer-nullish-coalescing": "off",
-  "typescript/prefer-optional-chain": "off",
-  "typescript/prefer-promise-reject-errors": "off",
-  "typescript/prefer-regexp-exec": "off",
-  "typescript/prefer-string-starts-ends-with": "off",
-  "typescript/restrict-plus-operands": "off",
-  "typescript/restrict-template-expressions": "off",
-  "typescript/unbound-method": "off",
-};
+  'no-var': 'off',
+  'prefer-const': 'off',
+  'prefer-rest-params': 'off',
+  'prefer-spread': 'off',
+  'typescript/await-thenable': 'off',
+  'typescript/no-array-delete': 'off',
+  'typescript/no-base-to-string': 'off',
+  'typescript/no-duplicate-type-constituents': 'off',
+  'typescript/no-floating-promises': 'off',
+  'typescript/no-for-in-array': 'off',
+  'typescript/no-implied-eval': 'off',
+  'typescript/no-misused-promises': 'off',
+  'typescript/no-redundant-type-constituents': 'off',
+  'typescript/no-unnecessary-condition': 'off',
+  'typescript/no-unnecessary-type-assertion': 'off',
+  'typescript/no-unsafe-argument': 'off',
+  'typescript/no-unsafe-assignment': 'off',
+  'typescript/no-unsafe-call': 'off',
+  'typescript/no-unsafe-enum-comparison': 'off',
+  'typescript/no-unsafe-member-access': 'off',
+  'typescript/no-unsafe-return': 'off',
+  'typescript/no-unsafe-unary-minus': 'off',
+  'typescript/non-nullable-type-assertion-style': 'off',
+  'typescript/only-throw-error': 'off',
+  'typescript/prefer-find': 'off',
+  'typescript/prefer-includes': 'off',
+  'typescript/prefer-nullish-coalescing': 'off',
+  'typescript/prefer-optional-chain': 'off',
+  'typescript/prefer-promise-reject-errors': 'off',
+  'typescript/prefer-regexp-exec': 'off',
+  'typescript/prefer-string-starts-ends-with': 'off',
+  'typescript/restrict-plus-operands': 'off',
+  'typescript/restrict-template-expressions': 'off',
+  'typescript/unbound-method': 'off',
+}
 
 /**
  * The `eslint:recommended` rules typescript-eslint's `eslint-recommended`
@@ -393,49 +393,49 @@ export const typeAwareOffForJs = {
  */
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const jsOnlyRules = {
-  "constructor-super": "error",
-  "getter-return": "error",
-  "no-class-assign": "error",
-  "no-const-assign": "error",
-  "no-dupe-class-members": "error",
-  "no-dupe-keys": "error",
-  "no-func-assign": "error",
-  "no-import-assign": "error",
-  "no-new-native-nonconstructor": "error",
-  "no-obj-calls": "error",
-  "no-redeclare": "error",
-  "no-setter-return": "error",
-  "no-this-before-super": "error",
-  "no-undef": "error",
-  "no-unreachable": "error",
-  "no-unsafe-negation": "error",
-  "no-with": "error",
-  "import-x-js/named": "error",
-};
+  'constructor-super': 'error',
+  'getter-return': 'error',
+  'no-class-assign': 'error',
+  'no-const-assign': 'error',
+  'no-dupe-class-members': 'error',
+  'no-dupe-keys': 'error',
+  'no-func-assign': 'error',
+  'no-import-assign': 'error',
+  'no-new-native-nonconstructor': 'error',
+  'no-obj-calls': 'error',
+  'no-redeclare': 'error',
+  'no-setter-return': 'error',
+  'no-this-before-super': 'error',
+  'no-undef': 'error',
+  'no-unreachable': 'error',
+  'no-unsafe-negation': 'error',
+  'no-with': 'error',
+  'import-x-js/named': 'error',
+}
 
 /** @type {NonNullable<OxlintConfig['overrides']>} */
 export const baseOverrides = [
   {
     // Test-specific overrides. `env.jest` covers Vitest's jest-compatible
     // globals (describe/it/expect/vi-adjacent lifecycle hooks).
-    files: ["tests/**/*.ts", "**/*spec.ts", "**/*test.ts"],
+    files: ['tests/**/*.ts', '**/*spec.ts', '**/*test.ts'],
     env: {
       jest: true,
     },
     rules: {
-      "typescript/no-explicit-any": "warn",
-      "typescript/no-unsafe-argument": "off",
-      "typescript/no-unsafe-assignment": "off",
-      "typescript/no-unsafe-member-access": "off",
-      "max-lines-per-function": "off",
-      "max-nested-callbacks": "off",
+      'typescript/no-explicit-any': 'warn',
+      'typescript/no-unsafe-argument': 'off',
+      'typescript/no-unsafe-assignment': 'off',
+      'typescript/no-unsafe-member-access': 'off',
+      'max-lines-per-function': 'off',
+      'max-nested-callbacks': 'off',
     },
   },
   {
     // JavaScript-specific overrides (disable type-checked rules). Node's globals are set here
     // for `no-undef`, which runs on JavaScript only: Oxlint 1.79.0 drops the `env` of an
     // extended config's root, and keeps an override's.
-    files: ["**/*.js", "**/*.cjs", "**/*.mjs"],
+    files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
     env: {
       node: true,
     },
@@ -453,12 +453,12 @@ export const baseOverrides = [
     //
     // Deliberately NOT extended to tests: a cast in a test is usually a fixture
     // that should be typed, not interop.
-    files: ["**/infrastructure/**/*.ts", "**/infrastructure/**/*.tsx"],
+    files: ['**/infrastructure/**/*.ts', '**/infrastructure/**/*.tsx'],
     rules: {
-      "typescript/consistent-type-assertions": "off",
+      'typescript/consistent-type-assertions': 'off',
     },
   },
-];
+]
 
 /**
  * Shared skeleton every variant extends via `extends: [oxcBase]` in a
@@ -479,4 +479,4 @@ export const oxcBase = {
     ...baseTypeAwareRules,
   },
   overrides: baseOverrides,
-};
+}

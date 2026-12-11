@@ -10,12 +10,13 @@
 // Requirements
 // ------------------------------------------------------------------------------
 
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
-import rule from "./no-raw-text.js";
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
 
-RuleTester.describe = describe;
-RuleTester.it = it;
+import rule from './no-raw-text.js'
+
+RuleTester.describe = describe
+RuleTester.it = it
 
 // ------------------------------------------------------------------------------
 // Tests
@@ -23,13 +24,13 @@ RuleTester.it = it;
 
 const noFixAsNull = () =>
   tests.invalid.forEach((t) => {
-    if (t.output === t.code) t.output = null;
-  });
+    if (t.output === t.code) t.output = null
+  })
 
 const ruleTester = new RuleTester({
   eslintCompat: true,
-  languageOptions: { parserOptions: { lang: "jsx", ecmaFeatures: { jsx: true } } },
-});
+  languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
+})
 
 const tests = {
   valid: [
@@ -106,7 +107,7 @@ const tests = {
         const Title = ({ children }) => (<Text>{children}</Text>);
         <Title>This is the title</Title>
       `,
-      options: [{ skip: ["Title"] }],
+      options: [{ skip: ['Title'] }],
     },
     {
       code: `
@@ -114,7 +115,7 @@ const tests = {
         Title.Text = ({ children }) => (<Text>{children}</Text>);
         <Title.Text>This is the title</Title.Text>
       `,
-      options: [{ skip: ["Title.Text"] }],
+      options: [{ skip: ['Title.Text'] }],
     },
     {
       code: `
@@ -143,7 +144,7 @@ const tests = {
       `,
       errors: [
         {
-          message: "Raw text (some text) cannot be used outside of a <Text> tag",
+          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
         },
       ],
     },
@@ -158,7 +159,7 @@ const tests = {
       `,
       errors: [
         {
-          message: "Raw text (TemplateLiteral: text) cannot be used outside of a <Text> tag",
+          message: 'Raw text (TemplateLiteral: text) cannot be used outside of a <Text> tag',
         },
       ],
     },
@@ -172,7 +173,7 @@ const tests = {
       `,
       errors: [
         {
-          message: "Raw text (some text) cannot be used outside of a <Text> tag",
+          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
         },
       ],
     },
@@ -186,7 +187,7 @@ const tests = {
       `,
       errors: [
         {
-          message: "Whitespace(s) cannot be used outside of a <Text> tag",
+          message: 'Whitespace(s) cannot be used outside of a <Text> tag',
         },
       ],
     },
@@ -195,10 +196,10 @@ const tests = {
         const Component = ({ children }) => (<Text>{children}</Text>);
         <Component>some text</Component>
       `,
-      options: [{ skip: ["Title"] }],
+      options: [{ skip: ['Title'] }],
       errors: [
         {
-          message: "Raw text (some text) cannot be used outside of a <Text> tag",
+          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
         },
       ],
     },
@@ -207,10 +208,10 @@ const tests = {
         const Component = ({ children }) => (<Text>{children}</Text>);
         <Component>some text</Component>
       `,
-      options: [{ skip: ["Component.Text"] }],
+      options: [{ skip: ['Component.Text'] }],
       errors: [
         {
-          message: "Raw text (some text) cannot be used outside of a <Text> tag",
+          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
         },
       ],
     },
@@ -222,46 +223,46 @@ const tests = {
       `,
       errors: [
         {
-          message: "Raw text (my children) cannot be used outside of a <Text> tag",
+          message: 'Raw text (my children) cannot be used outside of a <Text> tag',
         },
       ],
     },
   ],
-};
+}
 
-const config = {};
+const config = {}
 
 const TSConfig = {
-  languageOptions: { parserOptions: { lang: "tsx" } },
-};
+  languageOptions: { parserOptions: { lang: 'tsx' } },
+}
 
-tests.valid.forEach((t) => Object.assign(t, config));
-tests.invalid.forEach((t) => Object.assign(t, config));
+tests.valid.forEach((t) => Object.assign(t, config))
+tests.invalid.forEach((t) => Object.assign(t, config))
 
-noFixAsNull();
-ruleTester.run("no-raw-text", rule, tests);
+noFixAsNull()
+ruleTester.run('no-raw-text', rule, tests)
 
-tests.valid.forEach((t) => Object.assign(t, TSConfig));
-tests.invalid.forEach((t) => Object.assign(t, TSConfig));
+tests.valid.forEach((t) => Object.assign(t, TSConfig))
+tests.invalid.forEach((t) => Object.assign(t, TSConfig))
 
-noFixAsNull();
-ruleTester.run("no-raw-text", rule, tests);
+noFixAsNull()
+ruleTester.run('no-raw-text', rule, tests)
 
 // Not upstream: each built-in allowed parent as the DIRECT parent of the text.
 // Upstream only nests <TSpan> inside <Text> and has no <Animated.Text> case,
 // so removing either from the allowed list failed no test.
-ruleTester.run("no-raw-text (allowed parents)", rule, {
+ruleTester.run('no-raw-text (allowed parents)', rule, {
   valid: [
-    { code: "<Text>some text</Text>" },
-    { code: "<TSpan>some text</TSpan>" },
-    { code: "<StyledText>some text</StyledText>" },
-    { code: "<Animated.Text>some text</Animated.Text>" },
+    { code: '<Text>some text</Text>' },
+    { code: '<TSpan>some text</TSpan>' },
+    { code: '<StyledText>some text</StyledText>' },
+    { code: '<Animated.Text>some text</Animated.Text>' },
     { code: "<Animated.Text>{'some text'}</Animated.Text>" },
   ],
   invalid: [
     {
-      code: "<Animated.View>some text</Animated.View>",
-      errors: [{ message: "Raw text (some text) cannot be used outside of a <Text> tag" }],
+      code: '<Animated.View>some text</Animated.View>',
+      errors: [{ message: 'Raw text (some text) cannot be used outside of a <Text> tag' }],
     },
   ],
-});
+})

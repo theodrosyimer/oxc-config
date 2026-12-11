@@ -10,12 +10,13 @@
 // Requirements
 // ------------------------------------------------------------------------------
 
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
-import rule from "./no-unused-styles.js";
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
 
-RuleTester.describe = describe;
-RuleTester.it = it;
+import rule from './no-unused-styles.js'
+
+RuleTester.describe = describe
+RuleTester.it = it
 
 // ------------------------------------------------------------------------------
 // Tests
@@ -23,13 +24,13 @@ RuleTester.it = it;
 
 const noFixAsNull = () =>
   tests.invalid.forEach((t) => {
-    if (t.output === t.code) t.output = null;
-  });
+    if (t.output === t.code) t.output = null
+  })
 
 const ruleTester = new RuleTester({
   eslintCompat: true,
-  languageOptions: { parserOptions: { lang: "jsx", ecmaFeatures: { jsx: true } } },
-});
+  languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
+})
 const tests = {
   valid: [
     {
@@ -256,7 +257,7 @@ const tests = {
     `,
       errors: [
         {
-          message: "Unused style detected: styles.text",
+          message: 'Unused style detected: styles.text',
         },
       ],
     },
@@ -274,7 +275,7 @@ const tests = {
     `,
       errors: [
         {
-          message: "Unused style detected: styles.bar",
+          message: 'Unused style detected: styles.bar',
         },
       ],
     },
@@ -292,7 +293,7 @@ const tests = {
     `,
       errors: [
         {
-          message: "Unused style detected: styles.bar",
+          message: 'Unused style detected: styles.bar',
         },
       ],
     },
@@ -310,7 +311,7 @@ const tests = {
     `,
       errors: [
         {
-          message: "Unused style detected: styles.bar",
+          message: 'Unused style detected: styles.bar',
         },
       ],
     },
@@ -323,21 +324,21 @@ const tests = {
     `,
       errors: [
         {
-          message: "Unused style detected: styles.text",
+          message: 'Unused style detected: styles.text',
         },
       ],
     },
   ],
-};
+}
 
 const config = {
   settings: {
-    "react-native/style-sheet-object-names": ["StyleSheet", "OtherStyleSheet"],
+    'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'],
   },
-};
+}
 
-tests.valid.forEach((t) => Object.assign(t, config));
-tests.invalid.forEach((t) => Object.assign(t, config));
+tests.valid.forEach((t) => Object.assign(t, config))
+tests.invalid.forEach((t) => Object.assign(t, config))
 
-noFixAsNull();
-ruleTester.run("no-unused-styles", rule, tests);
+noFixAsNull()
+ruleTester.run('no-unused-styles', rule, tests)

@@ -11,12 +11,13 @@
 // Requirements
 // ------------------------------------------------------------------------------
 
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
-import rule from "./split-platform-components.js";
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
 
-RuleTester.describe = describe;
-RuleTester.it = it;
+import rule from './split-platform-components.js'
+
+RuleTester.describe = describe
+RuleTester.it = it
 
 // ------------------------------------------------------------------------------
 // Tests
@@ -24,13 +25,13 @@ RuleTester.it = it;
 
 const noFixAsNull = () =>
   tests.invalid.forEach((t) => {
-    if (t.output === t.code) t.output = null;
-  });
+    if (t.output === t.code) t.output = null
+  })
 
 const ruleTester = new RuleTester({
   eslintCompat: true,
-  languageOptions: { parserOptions: { lang: "jsx", ecmaFeatures: { jsx: true } } },
-});
+  languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
+})
 const tests = {
   valid: [
     {
@@ -45,7 +46,7 @@ const tests = {
         }
       });
     `,
-      filename: "Hello.ios.js",
+      filename: 'Hello.ios.js',
     },
     {
       code: `
@@ -59,7 +60,7 @@ const tests = {
         }
       });
     `,
-      filename: "Hello.android.js",
+      filename: 'Hello.android.js',
     },
     {
       code: `
@@ -73,7 +74,7 @@ const tests = {
         }
       });
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
     },
     {
       code: `
@@ -81,7 +82,7 @@ const tests = {
         ActivityIndicatiorIOS,
       } from 'react-native'
     `,
-      filename: "Hello.ios.js",
+      filename: 'Hello.ios.js',
     },
     {
       code: `
@@ -89,7 +90,7 @@ const tests = {
         ProgressBarAndroid,
       } from 'react-native'
     `,
-      filename: "Hello.android.js",
+      filename: 'Hello.android.js',
     },
     {
       code: `
@@ -97,7 +98,7 @@ const tests = {
         View,
       } from 'react-native'
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
     },
     {
       code: `
@@ -113,10 +114,10 @@ const tests = {
     `,
       options: [
         {
-          iosPathRegex: "\\.ios(\\.test)?\\.js$",
+          iosPathRegex: '\\.ios(\\.test)?\\.js$',
         },
       ],
-      filename: "Hello.ios.test.js",
+      filename: 'Hello.ios.test.js',
     },
     {
       code: `
@@ -132,10 +133,10 @@ const tests = {
     `,
       options: [
         {
-          androidPathRegex: "\\.android(\\.test)?\\.js$",
+          androidPathRegex: '\\.android(\\.test)?\\.js$',
         },
       ],
-      filename: "Hello.android.test.js",
+      filename: 'Hello.android.test.js',
     },
   ],
 
@@ -152,10 +153,10 @@ const tests = {
         }
       });
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
       errors: [
         {
-          message: "Android components should be placed in android files",
+          message: 'Android components should be placed in android files',
         },
       ],
     },
@@ -171,10 +172,10 @@ const tests = {
         }
       });
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
       errors: [
         {
-          message: "IOS components should be placed in ios files",
+          message: 'IOS components should be placed in ios files',
         },
       ],
     },
@@ -191,7 +192,7 @@ const tests = {
         }
       });
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
       errors: [
         {
           message: "IOS and Android components can't be mixed",
@@ -207,10 +208,10 @@ const tests = {
         ProgressBarAndroid,
       } from 'react-native'
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
       errors: [
         {
-          message: "Android components should be placed in android files",
+          message: 'Android components should be placed in android files',
         },
       ],
     },
@@ -220,10 +221,10 @@ const tests = {
         ActivityIndicatiorIOS,
       } from 'react-native'
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
       errors: [
         {
-          message: "IOS components should be placed in ios files",
+          message: 'IOS components should be placed in ios files',
         },
       ],
     },
@@ -234,7 +235,7 @@ const tests = {
         ProgressBarAndroid,
       } from 'react-native'
     `,
-      filename: "Hello.js",
+      filename: 'Hello.js',
       errors: [
         {
           message: "IOS and Android components can't be mixed",
@@ -245,18 +246,18 @@ const tests = {
       ],
     },
   ],
-};
+}
 
-const config = {};
+const config = {}
 
-tests.valid.forEach((t) => Object.assign(t, config));
-tests.invalid.forEach((t) => Object.assign(t, config));
+tests.valid.forEach((t) => Object.assign(t, config))
+tests.invalid.forEach((t) => Object.assign(t, config))
 
-noFixAsNull();
-[...tests.valid, ...tests.invalid].forEach((t) => {
-  if (t.filename.endsWith(".js")) t.filename = `${t.filename}x`;
-});
-const asJs = (name) => name.replace(/\.jsx$/, ".js");
+noFixAsNull()
+;[...tests.valid, ...tests.invalid].forEach((t) => {
+  if (t.filename.endsWith('.js')) t.filename = `${t.filename}x`
+})
+const asJs = (name) => name.replace(/\.jsx$/, '.js')
 const seenAsJs = {
   ...rule,
   createOnce: (context) =>
@@ -265,5 +266,5 @@ const seenAsJs = {
         filename: { get: () => asJs(context.filename) },
       }),
     ),
-};
-ruleTester.run("split-platform-components", seenAsJs, tests);
+}
+ruleTester.run('split-platform-components', seenAsJs, tests)

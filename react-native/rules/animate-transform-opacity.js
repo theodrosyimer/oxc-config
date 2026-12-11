@@ -6,93 +6,96 @@
  * `margin`, `padding`" … "Exception: Layout animations via
  * `layout={LinearTransition}`").
  */
-import { defineRule } from "@oxlint/plugins";
+import { defineRule } from '@oxlint/plugins'
 
 const isLayoutProperty = (name) =>
-  ["width", "height", "top", "left"].includes(name) ||
-  name.startsWith("margin") ||
-  name.startsWith("padding");
+  ['width', 'height', 'top', 'left'].includes(name) ||
+  name.startsWith('margin') ||
+  name.startsWith('padding')
 
 const isFunction = (node) =>
-  node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression";
+  node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression'
 
 /** The objects a worklet returns: its expression body, or its own `return` statements. */
 const returnedObjects = (worklet) => {
-  if (worklet.body.type === "ObjectExpression") {
-    return [worklet.body];
+  if (worklet.body.type === 'ObjectExpression') {
+    return [worklet.body]
   }
 
-  if (worklet.body.type !== "BlockStatement") {
-    return [];
+  if (worklet.body.type !== 'BlockStatement') {
+    return []
   }
 
-  const found = [];
+  const found = []
+
   const visit = (node) => {
-    if (!node || typeof node.type !== "string") return;
-    if (node !== worklet.body && isFunction(node)) return;
-    if (node.type === "FunctionDeclaration") return;
+    if (!node || typeof node.type !== 'string') return
 
-    if (node.type === "ReturnStatement") {
-      if (node.argument && node.argument.type === "ObjectExpression") {
-        found.push(node.argument);
+    if (node !== worklet.body && isFunction(node)) return
+
+    if (node.type === 'FunctionDeclaration') return
+
+    if (node.type === 'ReturnStatement') {
+      if (node.argument && node.argument.type === 'ObjectExpression') {
+        found.push(node.argument)
       }
 
-      return;
+      return
     }
 
     for (const key of Object.keys(node)) {
-      if (key === "parent") continue;
+      if (key === 'parent') continue
 
-      const value = node[key];
+      const value = node[key]
 
-      if (Array.isArray(value)) value.forEach(visit);
-      else if (value && typeof value === "object") visit(value);
+      if (Array.isArray(value)) value.forEach(visit)
+      else if (value && typeof value === 'object') visit(value)
     }
-  };
+  }
 
-  visit(worklet.body);
+  visit(worklet.body)
 
-  return found;
-};
+  return found
+}
 
 export default defineRule({
   meta: {
-    type: "suggestion",
+    type: 'suggestion',
     docs: {
-      description: "Allow only transform and opacity in useAnimatedStyle",
+      description: 'Allow only transform and opacity in useAnimatedStyle',
     },
     schema: [],
   },
   createOnce(context) {
     return {
       CallExpression(node) {
-        if (node.callee.type !== "Identifier" || node.callee.name !== "useAnimatedStyle") return;
+        if (node.callee.type !== 'Identifier' || node.callee.name !== 'useAnimatedStyle') return
 
-        const [worklet] = node.arguments;
+        const [worklet] = node.arguments
 
-        if (!worklet || !isFunction(worklet)) return;
+        if (!worklet || !isFunction(worklet)) return
 
         for (const style of returnedObjects(worklet)) {
           for (const property of style.properties) {
             if (
-              property.type !== "Property" ||
+              property.type !== 'Property' ||
               property.computed ||
-              property.key.type !== "Identifier"
+              property.key.type !== 'Identifier'
             ) {
-              continue;
+              continue
             }
 
             if (!isLayoutProperty(property.key.name)) {
-              continue;
+              continue
             }
 
             context.report({
               node: property.key,
               message: `\`${property.key.name}\` is animated, which recalculates layout on every frame. Fix: animate \`transform\` (translateX, translateY, scale, rotate) or \`opacity\` instead; for a size change, use a layout animation — \`layout={LinearTransition}\`.`,
-            });
+            })
           }
         }
       },
-    };
+    }
   },
-});
+})

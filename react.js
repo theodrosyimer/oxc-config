@@ -9,11 +9,11 @@
  * this package's own JS plugin, `./react-native/` (a port of v5.0.0):
  * https://oxc.rs/docs/guide/usage/linter/writing-js-plugins
  */
-import { fileURLToPath } from "node:url";
+import { fileURLToPath } from 'node:url'
 
-import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/defaults";
+import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/defaults'
 
-import { baseJsPlugins, oxcBase } from "./base.js";
+import { baseJsPlugins, oxcBase } from './base.js'
 
 /** @typedef {import('oxlint').OxlintConfig} OxlintConfig */
 
@@ -24,10 +24,10 @@ import { baseJsPlugins, oxcBase } from "./base.js";
  * dependencies of @thyi/oxc-config, not of the consuming app. The React Native
  * plugin ships inside this package.
  */
-const reactNativePluginPath = fileURLToPath(new URL("./react-native/index.js", import.meta.url));
+const reactNativePluginPath = fileURLToPath(new URL('./react-native/index.js', import.meta.url))
 
 /** `@tanstack/eslint-plugin-query` runs as a JS plugin, resolved the same way. */
-const tanstackQueryPluginPath = fileURLToPath(import.meta.resolve("@tanstack/eslint-plugin-query"));
+const tanstackQueryPluginPath = fileURLToPath(import.meta.resolve('@tanstack/eslint-plugin-query'))
 
 /**
  * `eslint-plugin-react-hooks` runs as a JS plugin only for the two rules
@@ -35,7 +35,7 @@ const tanstackQueryPluginPath = fileURLToPath(import.meta.resolve("@tanstack/esl
  * plugin name in Oxlint (it is the native plugin, hooks included), so it loads
  * under an alias.
  */
-const reactHooksPluginPath = fileURLToPath(import.meta.resolve("eslint-plugin-react-hooks"));
+const reactHooksPluginPath = fileURLToPath(import.meta.resolve('eslint-plugin-react-hooks'))
 
 /**
  * `eslint-plugin-better-tailwindcss` (Oxlint-compatible, Tailwind 3 and 4)
@@ -43,8 +43,8 @@ const reactHooksPluginPath = fileURLToPath(import.meta.resolve("eslint-plugin-re
  * https://github.com/schoero/eslint-plugin-better-tailwindcss
  */
 const betterTailwindcssPluginPath = fileURLToPath(
-  import.meta.resolve("eslint-plugin-better-tailwindcss"),
-);
+  import.meta.resolve('eslint-plugin-better-tailwindcss'),
+)
 
 /**
  * JS plugins every React variant loads on top of the base ones. `jsPlugins`
@@ -54,9 +54,9 @@ const betterTailwindcssPluginPath = fileURLToPath(
 export const reactJsPlugins = [
   ...baseJsPlugins,
   tanstackQueryPluginPath,
-  { name: "react-hooks-js", specifier: reactHooksPluginPath },
+  { name: 'react-hooks-js', specifier: reactHooksPluginPath },
   betterTailwindcssPluginPath,
-];
+]
 
 /**
  * Where eslint-plugin-better-tailwindcss looks for class names: its default
@@ -69,9 +69,9 @@ export const reactJsPlugins = [
  */
 const betterTailwindcssSelectors = [
   ...getDefaultSelectors(),
-  { kind: "attribute", name: "^[a-z]\\w*ClassName$" },
-  { kind: "attribute", name: "^[a-z]\\w*ClassName$", match: [{ type: "strings" }] },
-];
+  { kind: 'attribute', name: '^[a-z]\\w*ClassName$' },
+  { kind: 'attribute', name: '^[a-z]\\w*ClassName$', match: [{ type: 'strings' }] },
+]
 
 /**
  * Every rule of eslint-plugin-better-tailwindcss, at the severity its own
@@ -86,104 +86,104 @@ const betterTailwindcssSelectors = [
  */
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const betterTailwindcssRules = {
-  "better-tailwindcss/enforce-consistent-line-wrapping": [
-    "warn",
+  'better-tailwindcss/enforce-consistent-line-wrapping': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-consistent-class-order": [
-    "warn",
+  'better-tailwindcss/enforce-consistent-class-order': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-consistent-variant-order": [
-    "warn",
+  'better-tailwindcss/enforce-consistent-variant-order': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-consistent-variable-syntax": [
-    "warn",
+  'better-tailwindcss/enforce-consistent-variable-syntax': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-consistent-important-position": [
-    "warn",
+  'better-tailwindcss/enforce-consistent-important-position': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-shorthand-classes": [
-    "warn",
+  'better-tailwindcss/enforce-shorthand-classes': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-logical-properties": [
-    "warn",
+  'better-tailwindcss/enforce-logical-properties': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/enforce-canonical-classes": [
-    "warn",
+  'better-tailwindcss/enforce-canonical-classes': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/no-duplicate-classes": ["warn", { selectors: betterTailwindcssSelectors }],
-  "better-tailwindcss/no-deprecated-classes": ["warn", { selectors: betterTailwindcssSelectors }],
-  "better-tailwindcss/no-unnecessary-whitespace": [
-    "warn",
+  'better-tailwindcss/no-duplicate-classes': ['warn', { selectors: betterTailwindcssSelectors }],
+  'better-tailwindcss/no-deprecated-classes': ['warn', { selectors: betterTailwindcssSelectors }],
+  'better-tailwindcss/no-unnecessary-whitespace': [
+    'warn',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/no-concatenated-classes": [
-    "error",
+  'better-tailwindcss/no-concatenated-classes': [
+    'error',
     { selectors: betterTailwindcssSelectors },
   ],
-  "better-tailwindcss/no-unknown-classes": ["error", { selectors: betterTailwindcssSelectors }],
-  "better-tailwindcss/no-conflicting-classes": ["error", { selectors: betterTailwindcssSelectors }],
-  "better-tailwindcss/no-restricted-classes": ["error", { selectors: betterTailwindcssSelectors }],
-};
+  'better-tailwindcss/no-unknown-classes': ['error', { selectors: betterTailwindcssSelectors }],
+  'better-tailwindcss/no-conflicting-classes': ['error', { selectors: betterTailwindcssSelectors }],
+  'better-tailwindcss/no-restricted-classes': ['error', { selectors: betterTailwindcssSelectors }],
+}
 
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const reactRules = {
-  "react/display-name": "error",
-  "react/jsx-key": "error",
-  "react/jsx-no-comment-textnodes": "error",
-  "react/jsx-no-duplicate-props": "error",
-  "react/jsx-no-target-blank": "error",
-  "react/jsx-no-undef": "error",
-  "react/no-children-prop": "error",
-  "react/no-danger-with-children": "error",
-  "react/no-direct-mutation-state": "error",
-  "react/no-find-dom-node": "error",
-  "react/no-is-mounted": "error",
-  "react/no-render-return-value": "error",
-  "react/no-string-refs": "error",
-  "react/no-unescaped-entities": "error",
-  "react/no-unknown-property": "error",
-  "react/require-render-return": "error",
+  'react/display-name': 'error',
+  'react/jsx-key': 'error',
+  'react/jsx-no-comment-textnodes': 'error',
+  'react/jsx-no-duplicate-props': 'error',
+  'react/jsx-no-target-blank': 'error',
+  'react/jsx-no-undef': 'error',
+  'react/no-children-prop': 'error',
+  'react/no-danger-with-children': 'error',
+  'react/no-direct-mutation-state': 'error',
+  'react/no-find-dom-node': 'error',
+  'react/no-is-mounted': 'error',
+  'react/no-render-return-value': 'error',
+  'react/no-string-refs': 'error',
+  'react/no-unescaped-entities': 'error',
+  'react/no-unknown-property': 'error',
+  'react/require-render-return': 'error',
   // On for every file, as in the ESLint config; the .tsx/.jsx override in
   // each React config turns it off.
-  "react/react-in-jsx-scope": "error",
-  "react/rules-of-hooks": "error",
-  "react/exhaustive-deps": "warn",
-  "react/error-boundaries": "error",
-  "react/globals": "error",
-  "react/immutability": "error",
-  "react/incompatible-library": "warn",
-  "react/preserve-manual-memoization": "error",
-  "react/purity": "error",
-  "react/refs": "error",
-  "react/set-state-in-effect": "error",
-  "react/set-state-in-render": "error",
-  "react/static-components": "error",
-  "react/unsupported-syntax": "warn",
-  "react/use-memo": "error",
-  "react/void-use-memo": "error",
-  "react/no-unsafe": ["error", { checkAliases: true }],
-  "react-perf/jsx-no-new-object-as-prop": "error",
-  "react-perf/jsx-no-new-array-as-prop": "error",
-  "react-perf/jsx-no-new-function-as-prop": "error",
-  "react-hooks-js/config": "error",
-  "react-hooks-js/gating": "error",
-  "@tanstack/query/exhaustive-deps": "error",
-  "@tanstack/query/no-rest-destructuring": "warn",
-  "@tanstack/query/stable-query-client": "error",
-  "@tanstack/query/no-unstable-deps": "error",
-  "@tanstack/query/infinite-query-property-order": "error",
-  "@tanstack/query/no-void-query-fn": "error",
-  "@tanstack/query/mutation-property-order": "error",
+  'react/react-in-jsx-scope': 'error',
+  'react/rules-of-hooks': 'error',
+  'react/exhaustive-deps': 'warn',
+  'react/error-boundaries': 'error',
+  'react/globals': 'error',
+  'react/immutability': 'error',
+  'react/incompatible-library': 'warn',
+  'react/preserve-manual-memoization': 'error',
+  'react/purity': 'error',
+  'react/refs': 'error',
+  'react/set-state-in-effect': 'error',
+  'react/set-state-in-render': 'error',
+  'react/static-components': 'error',
+  'react/unsupported-syntax': 'warn',
+  'react/use-memo': 'error',
+  'react/void-use-memo': 'error',
+  'react/no-unsafe': ['error', { checkAliases: true }],
+  'react-perf/jsx-no-new-object-as-prop': 'error',
+  'react-perf/jsx-no-new-array-as-prop': 'error',
+  'react-perf/jsx-no-new-function-as-prop': 'error',
+  'react-hooks-js/config': 'error',
+  'react-hooks-js/gating': 'error',
+  '@tanstack/query/exhaustive-deps': 'error',
+  '@tanstack/query/no-rest-destructuring': 'warn',
+  '@tanstack/query/stable-query-client': 'error',
+  '@tanstack/query/no-unstable-deps': 'error',
+  '@tanstack/query/infinite-query-property-order': 'error',
+  '@tanstack/query/no-void-query-fn': 'error',
+  '@tanstack/query/mutation-property-order': 'error',
   ...betterTailwindcssRules,
-};
+}
 
 /**
  * Globals from eslint-plugin-react-native's `environments['react-native']`.
@@ -193,37 +193,37 @@ export const reactRules = {
  */
 /** @type {NonNullable<OxlintConfig['globals']>} */
 export const reactNativeGlobals = {
-  __DEV__: "readonly",
-  __dirname: "readonly",
-  alert: "readonly",
-  Blob: "readonly",
-  cancelAnimationFrame: "readonly",
-  cancelIdleCallback: "readonly",
-  clearImmediate: "writable",
-  clearInterval: "readonly",
-  clearTimeout: "readonly",
-  escape: "readonly",
-  Event: "readonly",
-  EventTarget: "readonly",
-  exports: "readonly",
-  fetch: "readonly",
-  File: "readonly",
-  FileReader: "readonly",
-  FormData: "readonly",
-  global: "readonly",
-  module: "readonly",
-  navigator: "readonly",
-  process: "readonly",
-  requestAnimationFrame: "writable",
-  requestIdleCallback: "writable",
-  require: "readonly",
-  setImmediate: "writable",
-  setInterval: "readonly",
-  setTimeout: "readonly",
-  WebSocket: "readonly",
-  window: "readonly",
-  XMLHttpRequest: "readonly",
-};
+  __DEV__: 'readonly',
+  __dirname: 'readonly',
+  alert: 'readonly',
+  Blob: 'readonly',
+  cancelAnimationFrame: 'readonly',
+  cancelIdleCallback: 'readonly',
+  clearImmediate: 'writable',
+  clearInterval: 'readonly',
+  clearTimeout: 'readonly',
+  escape: 'readonly',
+  Event: 'readonly',
+  EventTarget: 'readonly',
+  exports: 'readonly',
+  fetch: 'readonly',
+  File: 'readonly',
+  FileReader: 'readonly',
+  FormData: 'readonly',
+  global: 'readonly',
+  module: 'readonly',
+  navigator: 'readonly',
+  process: 'readonly',
+  requestAnimationFrame: 'writable',
+  requestIdleCallback: 'writable',
+  require: 'readonly',
+  setImmediate: 'writable',
+  setInterval: 'readonly',
+  setTimeout: 'readonly',
+  WebSocket: 'readonly',
+  window: 'readonly',
+  XMLHttpRequest: 'readonly',
+}
 
 /** @type {OxlintConfig} */
 const reactConfig = {
@@ -231,76 +231,76 @@ const reactConfig = {
   options: {
     typeAware: true,
   },
-  plugins: [...(oxcBase.plugins ?? []), "react", "react-perf"],
+  plugins: [...(oxcBase.plugins ?? []), 'react', 'react-perf'],
   jsPlugins: [...reactJsPlugins, reactNativePluginPath],
   globals: reactNativeGlobals,
   rules: {
     ...reactRules,
-    "typescript/no-floating-promises": [
-      "error",
+    'typescript/no-floating-promises': [
+      'error',
       {
         allowForKnownSafeCalls: [
           {
-            from: "package",
-            name: ["preventAutoHideAsync", "hideAsync"],
-            package: "expo-router",
+            from: 'package',
+            name: ['preventAutoHideAsync', 'hideAsync'],
+            package: 'expo-router',
           },
-          { from: "package", name: "init", package: "i18next" },
-          { from: "file", name: "invalidateQueries" },
+          { from: 'package', name: 'init', package: 'i18next' },
+          { from: 'file', name: 'invalidateQueries' },
         ],
       },
     ],
-    "typescript/no-require-imports": [
-      "error",
+    'typescript/no-require-imports': [
+      'error',
       {
         allow: [
-          ".*assets/*",
-          "@/scripts/*",
-          "tailwindcss-animate",
-          "package.json",
-          "node:",
-          "zod",
-          "dotenv",
+          '.*assets/*',
+          '@/scripts/*',
+          'tailwindcss-animate',
+          'package.json',
+          'node:',
+          'zod',
+          'dotenv',
         ],
       },
     ],
     // eslint-plugin-react-native has no flat/recommended config — these
     // replace `reactNative.configs.all` (all rules default to 2). They run
     // from the port in ./react-native/.
-    "react-native/no-unused-styles": "error",
-    "react-native/split-platform-components": "error",
-    "react-native/no-inline-styles": "error",
-    "react-native/no-color-literals": "error",
-    "react-native/no-raw-text": "error",
-    "react-native/no-single-element-style-arrays": "error",
-    "react-native/sort-styles": "error",
+    'react-native/no-unused-styles': 'error',
+    'react-native/split-platform-components': 'error',
+    'react-native/no-inline-styles': 'error',
+    'react-native/no-color-literals': 'error',
+    'react-native/no-raw-text': 'error',
+    'react-native/no-single-element-style-arrays': 'error',
+    'react-native/sort-styles': 'error',
     // Rules from the rn-patterns, uniwind and vercel-react-native skills,
     // written for this plugin. Each message ends with an explicit "Fix: …".
-    "react-native/no-falsy-and": "error",
-    "react-native/no-raw-palette-classes": "error",
-    "react-native/no-dynamic-classnames": "error",
-    "react-native/with-uniwind-module-scope": "error",
-    "react-native/scrollview-content-padding": "error",
-    "react-native/no-legacy-shadow": "error",
-    "react-native/animate-transform-opacity": "error",
+    'react-native/no-falsy-and': 'error',
+    'react-native/no-raw-palette-classes': 'error',
+    'react-native/no-dynamic-classnames': 'error',
+    'react-native/with-uniwind-module-scope': 'error',
+    'react-native/scrollview-content-padding': 'error',
+    'react-native/no-legacy-shadow': 'error',
+    'react-native/animate-transform-opacity': 'error',
     // Imports the skills ban, each with the component to use instead.
-    "react-native/no-banned-imports": "error",
+    'react-native/no-banned-imports': 'error',
   },
   overrides: [
     {
-      files: ["**/*.tsx", "**/*.jsx"],
+      files: ['**/*.tsx', '**/*.jsx'],
       rules: {
-        "react/react-in-jsx-scope": "off",
-        "react-native/no-inline-styles": "warn",
-        "react-native/no-raw-text": [
-          "warn",
+        'react/react-in-jsx-scope': 'off',
+        'react-native/no-inline-styles': 'warn',
+        'react-native/no-raw-text': [
+          'warn',
           {
-            skip: ["TextInput", "ThemedText", "ThemedView", "ButtonText", "Button.Text"],
+            skip: ['TextInput', 'ThemedText', 'ThemedView', 'ButtonText', 'Button.Text'],
           },
         ],
       },
     },
   ],
-};
+}
 
-export default reactConfig;
+export default reactConfig

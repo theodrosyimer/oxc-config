@@ -1,4 +1,4 @@
-import type { OxlintConfig } from "oxlint";
+import type { OxlintConfig } from 'oxlint'
 
-declare const reactWebConfig: OxlintConfig;
-export default reactWebConfig;
+declare const reactWebConfig: OxlintConfig
+export default reactWebConfig

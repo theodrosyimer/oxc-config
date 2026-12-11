@@ -47,8 +47,8 @@ paths are rejected by Oxlint's TS-config loader.
 ### Node.js / NestJS / CLI — `oxlint.config.ts`
 
 ```ts
-import { defineConfig } from "oxlint";
-import defaultConfig, { baseIgnorePatterns, baseSettings } from "@thyi/oxc-config";
+import { defineConfig } from 'oxlint'
+import defaultConfig, { baseIgnorePatterns, baseSettings } from '@thyi/oxc-config'
 
 export default defineConfig({
   extends: [defaultConfig],
@@ -57,14 +57,14 @@ export default defineConfig({
   // 1.79.0). baseSettings holds the import-x resolver (@repo/source).
   ignorePatterns: baseIgnorePatterns,
   settings: baseSettings,
-});
+})
 ```
 
 ### Expo / React Native — `oxlint.config.ts`
 
 ```ts
-import { defineConfig } from "oxlint";
-import { baseIgnorePatterns, baseSettings, reactConfig } from "@thyi/oxc-config";
+import { defineConfig } from 'oxlint'
+import { baseIgnorePatterns, baseSettings, reactConfig } from '@thyi/oxc-config'
 
 export default defineConfig({
   extends: [reactConfig],
@@ -72,9 +72,9 @@ export default defineConfig({
   // Your Tailwind CSS entry file (Uniwind: `global.css` at the project root).
   settings: {
     ...baseSettings,
-    "better-tailwindcss": { entryPoint: "global.css" },
+    'better-tailwindcss': { entryPoint: 'global.css' },
   },
-});
+})
 ```
 
 ### Web-only React (TanStack Start, Vite) — `oxlint.config.ts`
@@ -83,8 +83,8 @@ The React config without the React Native plugin (`react-native/`) and its
 Expo allowances; browser globals instead.
 
 ```ts
-import { defineConfig } from "oxlint";
-import { baseIgnorePatterns, baseSettings, reactWebConfig } from "@thyi/oxc-config";
+import { defineConfig } from 'oxlint'
+import { baseIgnorePatterns, baseSettings, reactWebConfig } from '@thyi/oxc-config'
 
 export default defineConfig({
   extends: [reactWebConfig],
@@ -92,35 +92,35 @@ export default defineConfig({
   // Your Tailwind CSS entry file.
   settings: {
     ...baseSettings,
-    "better-tailwindcss": { entryPoint: "src/styles.css" },
+    'better-tailwindcss': { entryPoint: 'src/styles.css' },
   },
-});
+})
 ```
 
 ### Turborepo env-var check (addon, composable with either)
 
 ```ts
-import { defineConfig } from "oxlint";
-import defaultConfig, { baseIgnorePatterns, baseSettings, turboAddon } from "@thyi/oxc-config";
+import { defineConfig } from 'oxlint'
+import defaultConfig, { baseIgnorePatterns, baseSettings, turboAddon } from '@thyi/oxc-config'
 
 export default defineConfig({
   extends: [defaultConfig, turboAddon],
   ignorePatterns: baseIgnorePatterns,
   settings: baseSettings,
-});
+})
 ```
 
 ### Formatter — `oxfmt.config.ts`
 
 ```ts
-import { defineConfig } from "oxfmt";
-import { oxfmtConfig } from "@thyi/oxc-config/oxfmt";
+import { defineConfig } from 'oxfmt'
+import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'
 
 export default defineConfig({
   ...oxfmtConfig,
   // per-project additions, e.g.:
   // sortTailwindcss: true,
-});
+})
 ```
 
 ### package.json scripts
@@ -233,41 +233,41 @@ re-exported (never put under `extends`) by the packages, because
 
 ```js
 // packages/config/oxlint/node.js
-import { defineConfig } from "oxlint";
-import { baseIgnorePatterns, baseSettings, defaultConfig, turboAddon } from "@thyi/oxc-config";
+import { defineConfig } from 'oxlint'
+import { baseIgnorePatterns, baseSettings, defaultConfig, turboAddon } from '@thyi/oxc-config'
 
 export default defineConfig({
   extends: [defaultConfig, turboAddon],
   ignorePatterns: baseIgnorePatterns,
   settings: baseSettings,
-});
+})
 ```
 
 ```js
 // packages/config/oxlint/react.js — react-web.js is the same with reactWebConfig
-import { defineConfig } from "oxlint";
-import { baseIgnorePatterns, baseSettings, reactConfig, turboAddon } from "@thyi/oxc-config";
+import { defineConfig } from 'oxlint'
+import { baseIgnorePatterns, baseSettings, reactConfig, turboAddon } from '@thyi/oxc-config'
 
 export default defineConfig({
   extends: [reactConfig, turboAddon],
   ignorePatterns: baseIgnorePatterns,
   settings: baseSettings,
-});
+})
 ```
 
 ```js
 // packages/config/oxfmt/index.js
-import { defineConfig } from "oxfmt";
-import { oxfmtConfig } from "@thyi/oxc-config/oxfmt";
+import { defineConfig } from 'oxfmt'
+import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'
 
-export default defineConfig({ ...oxfmtConfig });
+export default defineConfig({ ...oxfmtConfig })
 ```
 
 **3. Each package** — the config, the binaries its scripts call, the scripts.
 
 ```ts
 // packages/<name>/oxlint.config.ts
-export { default } from "@repo/config/oxlint/node";
+export { default } from '@repo/config/oxlint/node'
 ```
 
 ```jsonc
@@ -291,13 +291,13 @@ file, relative to the app folder (`global.css` for Uniwind). Without it,
 
 ```ts
 // apps/mobile/oxlint.config.ts
-import react from "@repo/config/oxlint/react";
-import { defineConfig } from "oxlint";
+import react from '@repo/config/oxlint/react'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   ...react,
-  settings: { ...react.settings, "better-tailwindcss": { entryPoint: "global.css" } },
-});
+  settings: { ...react.settings, 'better-tailwindcss': { entryPoint: 'global.css' } },
+})
 ```
 
 The app also needs `tailwindcss` in its devDependencies.
@@ -306,18 +306,18 @@ The app also needs `tailwindcss` in its devDependencies.
 
 ```ts
 // oxlint.config.ts
-import node from "@repo/config/oxlint/node";
-import { defineConfig } from "oxlint";
+import node from '@repo/config/oxlint/node'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   ...node,
-  ignorePatterns: [...(node.ignorePatterns ?? []), "packages/", "apps/", "docs/"],
-});
+  ignorePatterns: [...(node.ignorePatterns ?? []), 'packages/', 'apps/', 'docs/'],
+})
 ```
 
 ```ts
 // oxfmt.config.ts
-export { default } from "@repo/config/oxfmt";
+export { default } from '@repo/config/oxfmt'
 ```
 
 ```jsonc

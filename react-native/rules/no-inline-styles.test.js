@@ -10,12 +10,13 @@
 // Requirements
 // ------------------------------------------------------------------------------
 
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
-import rule from "./no-inline-styles.js";
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
 
-RuleTester.describe = describe;
-RuleTester.it = it;
+import rule from './no-inline-styles.js'
+
+RuleTester.describe = describe
+RuleTester.it = it
 
 // ------------------------------------------------------------------------------
 // Tests
@@ -23,13 +24,13 @@ RuleTester.it = it;
 
 const noFixAsNull = () =>
   tests.invalid.forEach((t) => {
-    if (t.output === t.code) t.output = null;
-  });
+    if (t.output === t.code) t.output = null
+  })
 
 const ruleTester = new RuleTester({
   eslintCompat: true,
-  languageOptions: { parserOptions: { lang: "jsx", ecmaFeatures: { jsx: true } } },
-});
+  languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
+})
 
 const tests = {
   valid: [
@@ -133,7 +134,7 @@ const tests = {
       `,
       errors: [
         {
-          message: "Inline style: { height: 12 }",
+          message: 'Inline style: { height: 12 }',
         },
       ],
     },
@@ -149,7 +150,7 @@ const tests = {
       `,
       errors: [
         {
-          message: "Inline style: { marginLeft: -7, height: 12 }",
+          message: 'Inline style: { marginLeft: -7, height: 12 }',
         },
       ],
     },
@@ -213,12 +214,12 @@ const tests = {
       ],
     },
   ],
-};
+}
 
-const config = {};
+const config = {}
 
-tests.valid.forEach((t) => Object.assign(t, config));
-tests.invalid.forEach((t) => Object.assign(t, config));
+tests.valid.forEach((t) => Object.assign(t, config))
+tests.invalid.forEach((t) => Object.assign(t, config))
 
-noFixAsNull();
-ruleTester.run("no-inline-styles", rule, tests);
+noFixAsNull()
+ruleTester.run('no-inline-styles', rule, tests)

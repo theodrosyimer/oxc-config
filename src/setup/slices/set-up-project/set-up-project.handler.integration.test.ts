@@ -2,42 +2,43 @@
  * The setup's scenarios (src/setup/prd.json), each in a scratch project on the real disk: its
  * Given written as files, its When run through the handler, the package manager a fake.
  */
-import { afterEach, describe, expect, it } from "vitest";
-import { z } from "zod";
+import { afterEach, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 
-import { PackageManagerFake } from "#/setup/infrastructure/pnpm/package-manager.fake";
+import { PackageManagerFake } from '#/setup/infrastructure/pnpm/package-manager.fake'
 import {
+  type ScratchProject,
   createPackageJsonFixture,
   createScratchProjectFixture,
-  type ScratchProject,
-} from "#/setup/infrastructure/project/scratch-project.fixture";
+} from '#/setup/infrastructure/project/scratch-project.fixture'
 import {
   SetUpProjectHandler,
   type SetUpProjectInput,
-} from "#/setup/slices/set-up-project/set-up-project.handler";
+} from '#/setup/slices/set-up-project/set-up-project.handler'
 
-const SLICE = "oxc-config/setup/set-up-project";
+const SLICE = 'oxc-config/setup/set-up-project'
 
 const VERSIONS = {
-  oxfmt: "0.64.0",
-  oxlint: "1.79.0",
-  oxlintTsgolint: "7.0.2001",
-  lintStaged: "17.6.0",
-  oxcConfig: "4.3.0",
-  typescript: "6.0.3",
-};
+  oxfmt: '0.64.0',
+  oxlint: '1.79.0',
+  oxlintTsgolint: '7.0.2001',
+  lintStaged: '17.6.0',
+  oxcConfig: '4.3.0',
+  typescript: '6.0.3',
+}
 
-const scratches: ScratchProject[] = [];
+const scratches: Array<ScratchProject> = []
 
 afterEach(() => {
-  for (const scratch of scratches.splice(0)) scratch.remove();
-});
+  for (const scratch of scratches.splice(0)) scratch.remove()
+})
 
 const createScratch = (files: Record<string, string>): ScratchProject => {
-  const scratch = createScratchProjectFixture(files);
-  scratches.push(scratch);
-  return scratch;
-};
+  const scratch = createScratchProjectFixture(files)
+  scratches.push(scratch)
+
+  return scratch
+}
 
 const setUp = (
   scratch: ScratchProject,
@@ -47,451 +48,451 @@ const setUp = (
   new SetUpProjectHandler(scratch.project, packageManager).execute({
     versions: VERSIONS,
     ...input,
-  });
+  })
 
 const readJson = (scratch: ScratchProject, path: string): unknown =>
-  JSON.parse(scratch.project.readText(path) ?? "null");
+  JSON.parse(scratch.project.readText(path) ?? 'null')
 
 const packageJsonSchema = z.looseObject({
   scripts: z.record(z.string(), z.string()).optional(),
   dependencies: z.record(z.string(), z.string()).optional(),
   devDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
-});
+})
 
 const readPackageJson = (scratch: ScratchProject) =>
-  packageJsonSchema.parse(readJson(scratch, "package.json"));
+  packageJsonSchema.parse(readJson(scratch, 'package.json'))
 
 const NODE_OXLINT_CONFIGURATION = [
   "import { baseIgnorePatterns, baseSettings, defaultConfig } from '@thyi/oxc-config'",
   "import { defineConfig } from 'oxlint'",
-  "",
-  "export default defineConfig({",
-  "  extends: [defaultConfig],",
-  "  ignorePatterns: baseIgnorePatterns,",
-  "  settings: baseSettings,",
-  "})",
-  "",
-].join("\n");
+  '',
+  'export default defineConfig({',
+  '  extends: [defaultConfig],',
+  '  ignorePatterns: baseIgnorePatterns,',
+  '  settings: baseSettings,',
+  '})',
+  '',
+].join('\n')
 
 describe(SLICE, () => {
-  describe("Scenario: The owner sets up a Node package", () => {
+  describe('Scenario: The owner sets up a Node package', () => {
     it("writes the configurations, the scripts, the exact devDependencies and the editor's settings, then installs, lints and formats", () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ devDependencies: { typescript: "6.0.3" } }),
-      });
-      const packageManager = new PackageManagerFake();
+        'package.json': createPackageJsonFixture({ devDependencies: { typescript: '6.0.3' } }),
+      })
+      const packageManager = new PackageManagerFake()
 
-      const answer = setUp(scratch, {}, packageManager);
+      const answer = setUp(scratch, {}, packageManager)
 
-      expect(answer).toMatchObject({ _tag: "SetUp", preset: "defaultConfig" });
-      expect(scratch.project.readText("oxlint.config.ts")).toBe(NODE_OXLINT_CONFIGURATION);
-      expect(scratch.project.readText("oxfmt.config.ts")).toBe(
+      expect(answer).toMatchObject({ _tag: 'SetUp', preset: 'defaultConfig' })
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(NODE_OXLINT_CONFIGURATION)
+      expect(scratch.project.readText('oxfmt.config.ts')).toBe(
         [
           "import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'",
           "import { defineConfig } from 'oxfmt'",
-          "",
-          "export default defineConfig({",
-          "  ...oxfmtConfig,",
-          "})",
-          "",
-        ].join("\n"),
-      );
-      expect(scratch.project.readText("lint-staged.config.mjs")).toBe(
+          '',
+          'export default defineConfig({',
+          '  ...oxfmtConfig,',
+          '})',
+          '',
+        ].join('\n'),
+      )
+      expect(scratch.project.readText('lint-staged.config.mjs')).toBe(
         "export { default } from '@thyi/oxc-config/lint-staged'\n",
-      );
+      )
       expect(readPackageJson(scratch)).toMatchObject({
         scripts: {
-          format: "oxfmt",
-          "format:check": "oxfmt --check",
-          lint: "oxlint --fix",
-          "lint:check": "oxlint --type-aware --type-check --max-warnings=0",
+          format: 'oxfmt',
+          'format:check': 'oxfmt --check',
+          lint: 'oxlint --fix',
+          'lint:check': 'oxlint --type-aware --type-check --max-warnings=0',
         },
         devDependencies: {
-          "@thyi/oxc-config": "4.3.0",
-          "lint-staged": "17.6.0",
-          oxfmt: "0.64.0",
-          oxlint: "1.79.0",
-          "oxlint-tsgolint": "7.0.2001",
-          typescript: "6.0.3",
+          '@thyi/oxc-config': '4.3.0',
+          'lint-staged': '17.6.0',
+          oxfmt: '0.64.0',
+          oxlint: '1.79.0',
+          'oxlint-tsgolint': '7.0.2001',
+          typescript: '6.0.3',
         },
-      });
-      expect(readJson(scratch, ".vscode/settings.json")).toEqual({
-        "editor.defaultFormatter": "oxc.oxc-vscode",
-        "editor.formatOnSave": true,
-        "editor.codeActionsOnSave": { "source.fixAll.oxc": "explicit" },
-      });
-      expect(readJson(scratch, ".vscode/extensions.json")).toEqual({
-        recommendations: ["oxc.oxc-vscode"],
-      });
-      expect(scratch.project.readText(".gitignore")).toContain("!.vscode/\n!.vscode/**\n");
-      expect(packageManager.calls).toEqual(["install", "lint", "format"]);
-    });
-  });
+      })
+      expect(readJson(scratch, '.vscode/settings.json')).toEqual({
+        'editor.defaultFormatter': 'oxc.oxc-vscode',
+        'editor.formatOnSave': true,
+        'editor.codeActionsOnSave': { 'source.fixAll.oxc': 'explicit' },
+      })
+      expect(readJson(scratch, '.vscode/extensions.json')).toEqual({
+        recommendations: ['oxc.oxc-vscode'],
+      })
+      expect(scratch.project.readText('.gitignore')).toContain('!.vscode/\n!.vscode/**\n')
+      expect(packageManager.calls).toEqual(['install', 'lint', 'format'])
+    })
+  })
 
-  describe("Scenario: A React web package", () => {
-    it("extends reactWebConfig", () => {
+  describe('Scenario: A React web package', () => {
+    it('extends reactWebConfig', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          dependencies: { react: "19.0.0" },
-          devDependencies: { vite: "8.0.0" },
+        'package.json': createPackageJsonFixture({
+          dependencies: { react: '19.0.0' },
+          devDependencies: { vite: '8.0.0' },
         }),
-      });
+      })
 
-      expect(setUp(scratch)).toMatchObject({ preset: "reactWebConfig" });
-      expect(scratch.project.readText("oxlint.config.ts")).toContain("extends: [reactWebConfig],");
-    });
-  });
+      expect(setUp(scratch)).toMatchObject({ preset: 'reactWebConfig' })
+      expect(scratch.project.readText('oxlint.config.ts')).toContain('extends: [reactWebConfig],')
+    })
+  })
 
-  describe("Scenario: A React Native package", () => {
-    it("extends reactConfig", () => {
+  describe('Scenario: A React Native package', () => {
+    it('extends reactConfig', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          dependencies: { react: "19.0.0", "react-native": "0.87.0" },
+        'package.json': createPackageJsonFixture({
+          dependencies: { react: '19.0.0', 'react-native': '0.87.0' },
         }),
-      });
+      })
 
-      expect(setUp(scratch)).toMatchObject({ preset: "reactConfig" });
-      expect(scratch.project.readText("oxlint.config.ts")).toContain("extends: [reactConfig],");
-    });
-  });
+      expect(setUp(scratch)).toMatchObject({ preset: 'reactConfig' })
+      expect(scratch.project.readText('oxlint.config.ts')).toContain('extends: [reactConfig],')
+    })
+  })
 
-  describe("Scenario: React only for tests", () => {
-    it("extends defaultConfig", () => {
+  describe('Scenario: React only for tests', () => {
+    it('extends defaultConfig', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          devDependencies: { react: "19.3.0", "react-native": "0.87.1" },
+        'package.json': createPackageJsonFixture({
+          devDependencies: { react: '19.3.0', 'react-native': '0.87.1' },
         }),
-      });
+      })
 
-      expect(setUp(scratch)).toMatchObject({ preset: "defaultConfig" });
-    });
-  });
+      expect(setUp(scratch)).toMatchObject({ preset: 'defaultConfig' })
+    })
+  })
 
-  describe("Scenario: An ESLint ignore file alone", () => {
-    it("removes the ignore file and keeps eslint in devDependencies", () => {
+  describe('Scenario: An ESLint ignore file alone', () => {
+    it('removes the ignore file and keeps eslint in devDependencies', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ devDependencies: { eslint: "10.12.0" } }),
-        ".eslintignore": "dist\n",
-      });
+        'package.json': createPackageJsonFixture({ devDependencies: { eslint: '10.12.0' } }),
+        '.eslintignore': 'dist\n',
+      })
 
-      const answer = setUp(scratch);
+      const answer = setUp(scratch)
 
-      expect(answer).toMatchObject({ removed: [".eslintignore"] });
-      expect(readPackageJson(scratch).devDependencies).toMatchObject({ eslint: "10.12.0" });
-    });
-  });
+      expect(answer).toMatchObject({ removed: ['.eslintignore'] })
+      expect(readPackageJson(scratch).devDependencies).toMatchObject({ eslint: '10.12.0' })
+    })
+  })
 
-  describe("Scenario: A Turborepo project", () => {
-    it("extends its preset and turboAddon", () => {
+  describe('Scenario: A Turborepo project', () => {
+    it('extends its preset and turboAddon', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture(),
-        "turbo.json": "{}\n",
-      });
+        'package.json': createPackageJsonFixture(),
+        'turbo.json': '{}\n',
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
-      expect(scratch.project.readText("oxlint.config.ts")).toBe(
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(
         NODE_OXLINT_CONFIGURATION.replace(
-          "defaultConfig } from",
-          "defaultConfig, turboAddon } from",
-        ).replace("extends: [defaultConfig],", "extends: [defaultConfig, turboAddon],"),
-      );
-    });
-  });
+          'defaultConfig } from',
+          'defaultConfig, turboAddon } from',
+        ).replace('extends: [defaultConfig],', 'extends: [defaultConfig, turboAddon],'),
+      )
+    })
+  })
 
-  describe("Scenario: A project formatted by Prettier", () => {
-    it("removes Prettier and carries its ignore list into oxfmt.config.ts", () => {
+  describe('Scenario: A project formatted by Prettier', () => {
+    it('removes Prettier and carries its ignore list into oxfmt.config.ts', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          scripts: { "format:check": "prettier --check ." },
-          devDependencies: { prettier: "3.10.2", "prettier-plugin-pkg": "0.22.1" },
+        'package.json': createPackageJsonFixture({
+          scripts: { 'format:check': 'prettier --check .' },
+          devDependencies: { prettier: '3.10.2', 'prettier-plugin-pkg': '0.22.1' },
         }),
-        ".prettierrc.json": '{ "semi": false }\n',
-        ".prettierignore": "# Written by the tools.\npnpm-lock.yaml\n\nprd.json\n",
-      });
+        '.prettierrc.json': '{ "semi": false }\n',
+        '.prettierignore': '# Written by the tools.\npnpm-lock.yaml\n\nprd.json\n',
+      })
 
-      const answer = setUp(scratch);
+      const answer = setUp(scratch)
 
-      expect(answer).toMatchObject({ removed: [".prettierrc.json", ".prettierignore"] });
-      expect(scratch.project.readText(".prettierrc.json")).toBeUndefined();
-      expect(scratch.project.readText(".prettierignore")).toBeUndefined();
-      expect(scratch.project.readText("oxfmt.config.ts")).toContain(
+      expect(answer).toMatchObject({ removed: ['.prettierrc.json', '.prettierignore'] })
+      expect(scratch.project.readText('.prettierrc.json')).toBeUndefined()
+      expect(scratch.project.readText('.prettierignore')).toBeUndefined()
+      expect(scratch.project.readText('oxfmt.config.ts')).toContain(
         [
-          "  ...oxfmtConfig,",
-          "  ignorePatterns: [",
-          "    // Written by the tools.",
+          '  ...oxfmtConfig,',
+          '  ignorePatterns: [',
+          '    // Written by the tools.',
           "    'pnpm-lock.yaml',",
-          "",
+          '',
           "    'prd.json',",
-          "  ],",
-        ].join("\n"),
-      );
-      const packageJson = readPackageJson(scratch);
-      expect(packageJson.devDependencies).not.toHaveProperty("prettier");
-      expect(packageJson.devDependencies).not.toHaveProperty("prettier-plugin-pkg");
-      expect(packageJson.scripts).toMatchObject({ "format:check": "oxfmt --check" });
-    });
-  });
+          '  ],',
+        ].join('\n'),
+      )
+      const packageJson = readPackageJson(scratch)
+      expect(packageJson.devDependencies).not.toHaveProperty('prettier')
+      expect(packageJson.devDependencies).not.toHaveProperty('prettier-plugin-pkg')
+      expect(packageJson.scripts).toMatchObject({ 'format:check': 'oxfmt --check' })
+    })
+  })
 
-  describe("Scenario: A Prettier ignore file Prettier never read", () => {
-    it("removes it and carries nothing from it", () => {
+  describe('Scenario: A Prettier ignore file Prettier never read', () => {
+    it('removes it and carries nothing from it', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          scripts: { format: "prettier --write . --ignore-path .gitignore" },
+        'package.json': createPackageJsonFixture({
+          scripts: { format: 'prettier --write . --ignore-path .gitignore' },
         }),
-        ".prettierignore": "**/lib/*\n",
-      });
+        '.prettierignore': '**/lib/*\n',
+      })
 
-      const answer = setUp(scratch);
+      const answer = setUp(scratch)
 
-      expect(answer).toMatchObject({ removed: [".prettierignore"] });
-      expect(scratch.project.readText("oxfmt.config.ts")).not.toContain("ignorePatterns");
-    });
-  });
+      expect(answer).toMatchObject({ removed: ['.prettierignore'] })
+      expect(scratch.project.readText('oxfmt.config.ts')).not.toContain('ignorePatterns')
+    })
+  })
 
-  describe("Scenario: A project released by release-it", () => {
+  describe('Scenario: A project released by release-it', () => {
     it("lists CHANGELOG.md among oxfmt's ignore patterns", () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ devDependencies: { "release-it": "21.1.3" } }),
-      });
+        'package.json': createPackageJsonFixture({ devDependencies: { 'release-it': '21.1.3' } }),
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
-      expect(scratch.project.readText("oxfmt.config.ts")).toContain("    'CHANGELOG.md',\n");
-    });
-  });
+      expect(scratch.project.readText('oxfmt.config.ts')).toContain("    'CHANGELOG.md',\n")
+    })
+  })
 
-  describe("Scenario: A project linted by ESLint", () => {
-    it("removes its ESLint configuration and ESLint from its devDependencies", () => {
+  describe('Scenario: A project linted by ESLint', () => {
+    it('removes its ESLint configuration and ESLint from its devDependencies', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
+        'package.json': createPackageJsonFixture({
           eslintConfig: { root: true },
-          scripts: { lint: "eslint ." },
-          devDependencies: { eslint: "9.33.0", "@thyi/eslint-config": "2.1.0" },
+          scripts: { lint: 'eslint .' },
+          devDependencies: { eslint: '9.33.0', '@thyi/eslint-config': '2.1.0' },
         }),
-        "eslint.config.js": "export default []\n",
-        "tsconfig.eslint.json": "{}\n",
-      });
+        'eslint.config.js': 'export default []\n',
+        'tsconfig.eslint.json': '{}\n',
+      })
 
-      const answer = setUp(scratch);
+      const answer = setUp(scratch)
 
-      expect(answer).toMatchObject({ removed: ["eslint.config.js", "tsconfig.eslint.json"] });
-      const packageJson = readPackageJson(scratch);
-      expect(packageJson).not.toHaveProperty("eslintConfig");
-      expect(packageJson.devDependencies).not.toHaveProperty("eslint");
-      expect(packageJson.devDependencies).not.toHaveProperty("@thyi/eslint-config");
-      expect(packageJson.scripts).toMatchObject({ lint: "oxlint --fix" });
-    });
-  });
+      expect(answer).toMatchObject({ removed: ['eslint.config.js', 'tsconfig.eslint.json'] })
+      const packageJson = readPackageJson(scratch)
+      expect(packageJson).not.toHaveProperty('eslintConfig')
+      expect(packageJson.devDependencies).not.toHaveProperty('eslint')
+      expect(packageJson.devDependencies).not.toHaveProperty('@thyi/eslint-config')
+      expect(packageJson.scripts).toMatchObject({ lint: 'oxlint --fix' })
+    })
+  })
 
-  describe("Scenario: Prettier or ESLint that is part of the product", () => {
-    it("keeps a Prettier in dependencies and peerDependencies, and an ESLint with no configuration", () => {
+  describe('Scenario: Prettier or ESLint that is part of the product', () => {
+    it('keeps a Prettier in dependencies and peerDependencies, and an ESLint with no configuration', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          dependencies: { prettier: "3.10.1" },
-          peerDependencies: { prettier: "^3.8.1" },
-          devDependencies: { eslint: "10.12.0" },
+        'package.json': createPackageJsonFixture({
+          dependencies: { prettier: '3.10.1' },
+          peerDependencies: { prettier: '^3.8.1' },
+          devDependencies: { eslint: '10.12.0' },
         }),
-      });
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
       expect(readPackageJson(scratch)).toMatchObject({
-        dependencies: { prettier: "3.10.1" },
-        peerDependencies: { prettier: "^3.8.1" },
-        devDependencies: { eslint: "10.12.0" },
-      });
-    });
-  });
+        dependencies: { prettier: '3.10.1' },
+        peerDependencies: { prettier: '^3.8.1' },
+        devDependencies: { eslint: '10.12.0' },
+      })
+    })
+  })
 
-  describe("Scenario: A tool the product depends on", () => {
-    it("keeps it in dependencies and does not add it to devDependencies", () => {
+  describe('Scenario: A tool the product depends on', () => {
+    it('keeps it in dependencies and does not add it to devDependencies', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ dependencies: { oxfmt: "0.64.0" } }),
-      });
+        'package.json': createPackageJsonFixture({ dependencies: { oxfmt: '0.64.0' } }),
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
-      const packageJson = readPackageJson(scratch);
-      expect(packageJson.dependencies).toEqual({ oxfmt: "0.64.0" });
-      expect(packageJson.devDependencies).not.toHaveProperty("oxfmt");
-    });
-  });
+      const packageJson = readPackageJson(scratch)
+      expect(packageJson.dependencies).toEqual({ oxfmt: '0.64.0' })
+      expect(packageJson.devDependencies).not.toHaveProperty('oxfmt')
+    })
+  })
 
   describe("Scenario: The presets' own repository", () => {
-    it("does not add @thyi/oxc-config to its own devDependencies", () => {
+    it('does not add @thyi/oxc-config to its own devDependencies', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ name: "@thyi/oxc-config" }),
-      });
+        'package.json': createPackageJsonFixture({ name: '@thyi/oxc-config' }),
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
-      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty("@thyi/oxc-config");
-    });
-  });
+      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty('@thyi/oxc-config')
+    })
+  })
 
-  describe("Scenario: A project on TypeScript 7", () => {
-    it("keeps TypeScript 7 as ts7, its tsc called by path, and adds TypeScript 6 as the library", () => {
+  describe('Scenario: A project on TypeScript 7', () => {
+    it('keeps TypeScript 7 as ts7, its tsc called by path, and adds TypeScript 6 as the library', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({
-          scripts: { "ts:check": "tsc --noEmit" },
-          devDependencies: { typescript: "7.0.2" },
+        'package.json': createPackageJsonFixture({
+          scripts: { 'ts:check': 'tsc --noEmit' },
+          devDependencies: { typescript: '7.0.2' },
         }),
-      });
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
       expect(readPackageJson(scratch)).toMatchObject({
-        scripts: { "ts:check": "node node_modules/ts7/bin/tsc --noEmit" },
-        devDependencies: { typescript: "6.0.3", ts7: "npm:typescript@7.0.2" },
-      });
-    });
-  });
+        scripts: { 'ts:check': 'node node_modules/ts7/bin/tsc --noEmit' },
+        devDependencies: { typescript: '6.0.3', ts7: 'npm:typescript@7.0.2' },
+      })
+    })
+  })
 
-  describe("Scenario: A project on TypeScript 6 keeps it", () => {
-    it("keeps typescript and adds no ts7", () => {
+  describe('Scenario: A project on TypeScript 6 keeps it', () => {
+    it('keeps typescript and adds no ts7', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ devDependencies: { typescript: "6.0.3" } }),
-      });
+        'package.json': createPackageJsonFixture({ devDependencies: { typescript: '6.0.3' } }),
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
-      const { devDependencies } = readPackageJson(scratch);
-      expect(devDependencies).toMatchObject({ typescript: "6.0.3" });
-      expect(devDependencies).not.toHaveProperty("ts7");
-    });
-  });
+      const { devDependencies } = readPackageJson(scratch)
+      expect(devDependencies).toMatchObject({ typescript: '6.0.3' })
+      expect(devDependencies).not.toHaveProperty('ts7')
+    })
+  })
 
-  describe("Scenario: A CI workflow running the old tools", () => {
-    it("turns lint and format into their checks", () => {
+  describe('Scenario: A CI workflow running the old tools', () => {
+    it('turns lint and format into their checks', () => {
       const workflow = (lint: string, format: string, check: string) =>
         [
-          "name: CI",
-          "on: [push]",
-          "jobs:",
-          "  ci:",
-          "    runs-on: ubuntu-latest",
-          "    steps:",
+          'name: CI',
+          'on: [push]',
+          'jobs:',
+          '  ci:',
+          '    runs-on: ubuntu-latest',
+          '    steps:',
           `      - run: ${lint}`,
           `      - run: ${format}`,
           `      - run: ${check}`,
-          "",
-        ].join("\n");
+          '',
+        ].join('\n')
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture(),
-        ".github/workflows/main.yml": workflow(
-          "pnpm lint && pnpm test && pnpm build",
-          "pnpm run format",
-          "pnpm format:check",
+        'package.json': createPackageJsonFixture(),
+        '.github/workflows/main.yml': workflow(
+          'pnpm lint && pnpm test && pnpm build',
+          'pnpm run format',
+          'pnpm format:check',
         ),
-      });
+      })
 
-      setUp(scratch);
+      setUp(scratch)
 
-      expect(scratch.project.readText(".github/workflows/main.yml")).toBe(
+      expect(scratch.project.readText('.github/workflows/main.yml')).toBe(
         workflow(
-          "pnpm lint:check && pnpm test && pnpm build",
-          "pnpm run format:check",
-          "pnpm format:check",
+          'pnpm lint:check && pnpm test && pnpm build',
+          'pnpm run format:check',
+          'pnpm format:check',
         ),
-      );
-    });
-  });
+      )
+    })
+  })
 
-  describe("Scenario: The owner opts out of lint-staged", () => {
-    it("writes none, records the choice, keeps it on a later run, and lets --lint-staged opt in again", () => {
-      const scratch = createScratch({ "package.json": createPackageJsonFixture() });
+  describe('Scenario: The owner opts out of lint-staged', () => {
+    it('writes none, records the choice, keeps it on a later run, and lets --lint-staged opt in again', () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const optedOut = setUp(scratch, { lintStaged: false });
-      const later = setUp(scratch);
-      const afterLater = readPackageJson(scratch);
-      const configurationAfterLater = scratch.project.readText("lint-staged.config.mjs");
-      const optedIn = setUp(scratch, { lintStaged: true });
+      const optedOut = setUp(scratch, { lintStaged: false })
+      const later = setUp(scratch)
+      const afterLater = readPackageJson(scratch)
+      const configurationAfterLater = scratch.project.readText('lint-staged.config.mjs')
+      const optedIn = setUp(scratch, { lintStaged: true })
 
       expect([optedOut, later, optedIn]).toMatchObject([
-        { lintStaged: { _tag: "OptedOut" } },
-        { lintStaged: { _tag: "OptedOut" } },
-        { lintStaged: { _tag: "Written" } },
-      ]);
-      expect(afterLater).toMatchObject({ "oxc-config": { lintStaged: false } });
-      expect(afterLater.devDependencies).not.toHaveProperty("lint-staged");
-      expect(configurationAfterLater).toBeUndefined();
-      expect(readPackageJson(scratch)).not.toHaveProperty("oxc-config");
-      expect(scratch.project.readText("lint-staged.config.mjs")).toBeDefined();
-    });
-  });
+        { lintStaged: { _tag: 'OptedOut' } },
+        { lintStaged: { _tag: 'OptedOut' } },
+        { lintStaged: { _tag: 'Written' } },
+      ])
+      expect(afterLater).toMatchObject({ 'oxc-config': { lintStaged: false } })
+      expect(afterLater.devDependencies).not.toHaveProperty('lint-staged')
+      expect(configurationAfterLater).toBeUndefined()
+      expect(readPackageJson(scratch)).not.toHaveProperty('oxc-config')
+      expect(scratch.project.readText('lint-staged.config.mjs')).toBeDefined()
+    })
+  })
 
-  describe("Scenario: A project with its own lint-staged configuration", () => {
-    it("keeps it and writes none", () => {
-      const own = "export default { '*.ts': 'pnpm gate' }\n";
+  describe('Scenario: A project with its own lint-staged configuration', () => {
+    it('keeps it and writes none', () => {
+      const own = "export default { '*.ts': 'pnpm gate' }\n"
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture(),
-        "lint-staged.config.mjs": own,
-      });
+        'package.json': createPackageJsonFixture(),
+        'lint-staged.config.mjs': own,
+      })
 
-      expect(setUp(scratch)).toMatchObject({ lintStaged: { _tag: "Own" } });
-      expect(scratch.project.readText("lint-staged.config.mjs")).toBe(own);
-    });
-  });
+      expect(setUp(scratch)).toMatchObject({ lintStaged: { _tag: 'Own' } })
+      expect(scratch.project.readText('lint-staged.config.mjs')).toBe(own)
+    })
+  })
 
-  describe("Scenario: A project already set up", () => {
-    it("writes nothing the second time", () => {
+  describe('Scenario: A project already set up', () => {
+    it('writes nothing the second time', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture({ devDependencies: { prettier: "3.10.2" } }),
-        ".prettierignore": "dist\n",
-      });
-      setUp(scratch);
+        'package.json': createPackageJsonFixture({ devDependencies: { prettier: '3.10.2' } }),
+        '.prettierignore': 'dist\n',
+      })
+      setUp(scratch)
 
       expect(setUp(scratch)).toMatchObject({
         written: [],
         removed: [],
-        lintStaged: { _tag: "InPlace" },
-      });
-    });
-  });
+        lintStaged: { _tag: 'InPlace' },
+      })
+    })
+  })
 
-  describe("Scenario: Lint problems --fix could not fix", () => {
-    it("sets the project up and formats it, and reports that the lint failed", () => {
-      const scratch = createScratch({ "package.json": createPackageJsonFixture() });
-      const packageManager = new PackageManagerFake();
-      packageManager.failingScripts = ["lint"];
+  describe('Scenario: Lint problems --fix could not fix', () => {
+    it('sets the project up and formats it, and reports that the lint failed', () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      const packageManager = new PackageManagerFake()
+      packageManager.failingScripts = ['lint']
 
       expect(setUp(scratch, {}, packageManager)).toMatchObject({
-        _tag: "SetUp",
+        _tag: 'SetUp',
         runs: [
-          { name: "install", outcome: { _tag: "Ran" } },
-          { name: "lint", outcome: { _tag: "Failed" } },
-          { name: "format", outcome: { _tag: "Ran" } },
+          { name: 'install', outcome: { _tag: 'Ran' } },
+          { name: 'lint', outcome: { _tag: 'Failed' } },
+          { name: 'format', outcome: { _tag: 'Ran' } },
         ],
-      });
-    });
-  });
+      })
+    })
+  })
 
-  describe("Scenario: No package.json", () => {
-    it("refuses, writing nothing", () => {
-      const scratch = createScratch({});
+  describe('Scenario: No package.json', () => {
+    it('refuses, writing nothing', () => {
+      const scratch = createScratch({})
 
       expect(setUp(scratch)).toMatchObject({
-        _tag: "Refused",
-        error: { code: "NO_PACKAGE_JSON" },
-      });
-      expect(scratch.project.readText("oxlint.config.ts")).toBeUndefined();
-    });
-  });
+        _tag: 'Refused',
+        error: { code: 'NO_PACKAGE_JSON' },
+      })
+      expect(scratch.project.readText('oxlint.config.ts')).toBeUndefined()
+    })
+  })
 
-  describe("Scenario: A pnpm workspace", () => {
-    it("is left to the monorepo layout, writing nothing here", () => {
+  describe('Scenario: A pnpm workspace', () => {
+    it('is left to the monorepo layout, writing nothing here', () => {
       const scratch = createScratch({
-        "package.json": createPackageJsonFixture(),
-        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-      });
+        'package.json': createPackageJsonFixture(),
+        'pnpm-workspace.yaml': 'packages:\n  - packages/*\n',
+      })
 
       expect(setUp(scratch)).toMatchObject({
-        _tag: "Refused",
-        error: { code: "WORKSPACE_NOT_SET_UP_YET" },
-      });
-      expect(scratch.project.readText("oxlint.config.ts")).toBeUndefined();
-    });
-  });
-});
+        _tag: 'Refused',
+        error: { code: 'WORKSPACE_NOT_SET_UP_YET' },
+      })
+      expect(scratch.project.readText('oxlint.config.ts')).toBeUndefined()
+    })
+  })
+})

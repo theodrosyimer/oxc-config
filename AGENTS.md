@@ -17,8 +17,9 @@ any project lint and format with them, `oxc-config setup`. The presets are the p
 ## Commands
 
 From the repository's root: `pnpm check` (types, then vitest: the React Native plugin's rules,
-the presets' behaviour and the setup's scenarios), `node_modules/.bin/oxfmt --check .`, and
-`node_modules/.bin/oxlint --type-aware --type-check --max-warnings=0`, the checks CI runs. After a
+the presets' behaviour and the setup's scenarios), `pnpm format:check` and `pnpm lint:check`, the
+checks CI runs (`pnpm format` and `pnpm lint` fix); the repository formats and lints with its own
+presets, set up by its own `oxc-config setup`, importing them by the package's name. After a
 deliberate change of `src/setup/contracts/`, `pnpm contract:record`, then
 `node --conditions=@repo/source ~/dev/projects/oss/contract/src/cli.ts generate` writes
 `docs/contract-reference.md`.
@@ -42,7 +43,7 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
     extends: [reactConfig, turboAddon],
     ignorePatterns: baseIgnorePatterns,
     settings: baseSettings,
-  });
+  })
   ```
 
   with the preset its dependencies call for, and `turboAddon` only where `turbo.json` exists

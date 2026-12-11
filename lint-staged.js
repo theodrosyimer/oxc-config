@@ -17,7 +17,7 @@
  * @type {Record<string, string[]>}
  */
 export const lintStagedConfig = {
-  "*": ["oxlint --fix --no-error-on-unmatched-pattern", "oxfmt --no-error-on-unmatched-pattern"],
-};
+  '*': ['oxlint --fix --no-error-on-unmatched-pattern', 'oxfmt --no-error-on-unmatched-pattern'],
+}
 
-export default lintStagedConfig;
+export default lintStagedConfig

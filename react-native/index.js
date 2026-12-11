@@ -14,43 +14,43 @@
  * ESLint `create` method to each rule, so the plugin also runs in ESLint.
  * https://oxc.rs/docs/guide/usage/linter/writing-js-plugins.html
  */
-import { eslintCompatPlugin } from "@oxlint/plugins";
+import { eslintCompatPlugin } from '@oxlint/plugins'
 
-import animateTransformOpacity from "./rules/animate-transform-opacity.js";
-import noBannedImports from "./rules/no-banned-imports.js";
-import noColorLiterals from "./rules/no-color-literals.js";
-import noDynamicClassnames from "./rules/no-dynamic-classnames.js";
-import noFalsyAnd from "./rules/no-falsy-and.js";
-import noInlineStyles from "./rules/no-inline-styles.js";
-import noLegacyShadow from "./rules/no-legacy-shadow.js";
-import noRawPaletteClasses from "./rules/no-raw-palette-classes.js";
-import noRawText from "./rules/no-raw-text.js";
-import noSingleElementStyleArrays from "./rules/no-single-element-style-arrays.js";
-import noUnusedStyles from "./rules/no-unused-styles.js";
-import scrollviewContentPadding from "./rules/scrollview-content-padding.js";
-import sortStyles from "./rules/sort-styles.js";
-import splitPlatformComponents from "./rules/split-platform-components.js";
-import withUniwindModuleScope from "./rules/with-uniwind-module-scope.js";
+import animateTransformOpacity from './rules/animate-transform-opacity.js'
+import noBannedImports from './rules/no-banned-imports.js'
+import noColorLiterals from './rules/no-color-literals.js'
+import noDynamicClassnames from './rules/no-dynamic-classnames.js'
+import noFalsyAnd from './rules/no-falsy-and.js'
+import noInlineStyles from './rules/no-inline-styles.js'
+import noLegacyShadow from './rules/no-legacy-shadow.js'
+import noRawPaletteClasses from './rules/no-raw-palette-classes.js'
+import noRawText from './rules/no-raw-text.js'
+import noSingleElementStyleArrays from './rules/no-single-element-style-arrays.js'
+import noUnusedStyles from './rules/no-unused-styles.js'
+import scrollviewContentPadding from './rules/scrollview-content-padding.js'
+import sortStyles from './rules/sort-styles.js'
+import splitPlatformComponents from './rules/split-platform-components.js'
+import withUniwindModuleScope from './rules/with-uniwind-module-scope.js'
 
 export default eslintCompatPlugin({
   meta: {
-    name: "react-native",
+    name: 'react-native',
   },
   rules: {
-    "animate-transform-opacity": animateTransformOpacity,
-    "no-banned-imports": noBannedImports,
-    "no-color-literals": noColorLiterals,
-    "no-dynamic-classnames": noDynamicClassnames,
-    "no-falsy-and": noFalsyAnd,
-    "no-inline-styles": noInlineStyles,
-    "no-legacy-shadow": noLegacyShadow,
-    "no-raw-palette-classes": noRawPaletteClasses,
-    "no-raw-text": noRawText,
-    "no-single-element-style-arrays": noSingleElementStyleArrays,
-    "no-unused-styles": noUnusedStyles,
-    "scrollview-content-padding": scrollviewContentPadding,
-    "sort-styles": sortStyles,
-    "split-platform-components": splitPlatformComponents,
-    "with-uniwind-module-scope": withUniwindModuleScope,
+    'animate-transform-opacity': animateTransformOpacity,
+    'no-banned-imports': noBannedImports,
+    'no-color-literals': noColorLiterals,
+    'no-dynamic-classnames': noDynamicClassnames,
+    'no-falsy-and': noFalsyAnd,
+    'no-inline-styles': noInlineStyles,
+    'no-legacy-shadow': noLegacyShadow,
+    'no-raw-palette-classes': noRawPaletteClasses,
+    'no-raw-text': noRawText,
+    'no-single-element-style-arrays': noSingleElementStyleArrays,
+    'no-unused-styles': noUnusedStyles,
+    'scrollview-content-padding': scrollviewContentPadding,
+    'sort-styles': sortStyles,
+    'split-platform-components': splitPlatformComponents,
+    'with-uniwind-module-scope': withUniwindModuleScope,
   },
-});
+})

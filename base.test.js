@@ -2,77 +2,79 @@
  * The base preset on a project's own code, linted through a configuration of the one shape every
  * project has, in a scratch folder.
  */
-import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const binaries = fileURLToPath(new URL("node_modules/.bin", import.meta.url));
-const presets = fileURLToPath(new URL("index.js", import.meta.url));
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+const binaries = fileURLToPath(new URL('node_modules/.bin', import.meta.url))
+const presets = fileURLToPath(new URL('index.js', import.meta.url))
 
 // Each test starts oxlint with tsgolint: past 5 s on a busy machine (5.47 s measured, 2026-12-11).
-describe("the base preset", { timeout: 30_000 }, () => {
-  let folder = "";
+describe('the base preset', { timeout: 30_000 }, () => {
+  let folder = ''
 
   // The rules each file breaks, by their code.
   const lint = (files) => {
     for (const [name, text] of Object.entries(files)) {
-      mkdirSync(dirname(join(folder, name)), { recursive: true });
-      writeFileSync(join(folder, name), text);
+      mkdirSync(dirname(join(folder, name)), { recursive: true })
+      writeFileSync(join(folder, name), text)
     }
     // The preset turns type-aware linting on: tsgolint is found on the PATH, as a project's
     // package scripts find it.
-    const run = spawnSync(join(binaries, "oxlint"), ["--format", "json", ...Object.keys(files)], {
+    const run = spawnSync(join(binaries, 'oxlint'), ['--format', 'json', ...Object.keys(files)], {
       cwd: folder,
-      encoding: "utf8",
-      env: { ...process.env, PATH: `${binaries}:${process.env.PATH ?? ""}` },
-    });
-    return JSON.parse(run.stdout).diagnostics.map(({ code }) => code);
-  };
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${binaries}:${process.env.PATH ?? ''}` },
+    })
+
+    return JSON.parse(run.stdout).diagnostics.map(({ code }) => code)
+  }
 
   beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), "oxc-config-base-"));
+    folder = mkdtempSync(join(tmpdir(), 'oxc-config-base-'))
     writeFileSync(
-      join(folder, "oxlint.config.ts"),
+      join(folder, 'oxlint.config.ts'),
       `import { baseIgnorePatterns, baseSettings, defaultConfig } from ${JSON.stringify(presets)};\n` +
-        "export default { extends: [defaultConfig], ignorePatterns: baseIgnorePatterns, settings: baseSettings };\n",
-    );
-    writeFileSync(join(folder, "package.json"), '{ "type": "module" }\n');
+        'export default { extends: [defaultConfig], ignorePatterns: baseIgnorePatterns, settings: baseSettings };\n',
+    )
+    writeFileSync(join(folder, 'package.json'), '{ "type": "module" }\n')
     writeFileSync(
-      join(folder, "tsconfig.json"),
+      join(folder, 'tsconfig.json'),
       '{ "compilerOptions": { "strict": true, "module": "nodenext", "types": [] } }\n',
-    );
-  });
+    )
+  })
 
   afterEach(() => {
-    rmSync(folder, { recursive: true, force: true });
-  });
+    rmSync(folder, { recursive: true, force: true })
+  })
 
   it("reads a sibling JavaScript module and knows Node's globals", () => {
     expect(
       lint({
-        "message.js": 'export const message = "hello";\n',
-        "script.js":
+        'message.js': 'export const message = "hello";\n',
+        'script.js':
           'import { message } from "./message.js";\n\nconsole.log(message, process.argv.length);\n',
       }),
-    ).toEqual([]);
-  });
+    ).toEqual([])
+  })
 
-  it("lets a catch drop an error it does not need, and refuses a new error that drops its cause", () => {
+  it('lets a catch drop an error it does not need, and refuses a new error that drops its cause', () => {
     expect(
       lint({
-        "parse.ts":
-          "export const isJson = (text: string): boolean => {\n  try {\n    JSON.parse(text);\n\n    return true;\n  } catch {\n    return false;\n  }\n};\n\n" +
-          "export const parse = (text: string): unknown => {\n  try {\n    return JSON.parse(text);\n  } catch (error) {\n    throw new Error(`not JSON: ${String(error)}`);\n  }\n};\n",
+        'parse.ts':
+          'export const isJson = (text: string): boolean => {\n  try {\n    JSON.parse(text);\n\n    return true;\n  } catch {\n    return false;\n  }\n};\n\n' +
+          'export const parse = (text: string): unknown => {\n  try {\n    return JSON.parse(text);\n  } catch (error) {\n    throw new Error(`not JSON: ${String(error)}`);\n  }\n};\n',
       }),
-    ).toEqual(["eslint(preserve-caught-error)"]);
-  });
+    ).toEqual(['eslint(preserve-caught-error)'])
+  })
 
   it("lints the code of a lib/ folder, which is source in the owner's projects", () => {
-    expect(lint({ "src/lib/total.js": "export const total = missing;\n" })).toEqual([
-      "eslint(no-undef)",
-    ]);
-  });
-});
+    expect(lint({ 'src/lib/total.js': 'export const total = missing;\n' })).toEqual([
+      'eslint(no-undef)',
+    ])
+  })
+})

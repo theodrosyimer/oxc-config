@@ -24,26 +24,26 @@
 
 /** @type {OxfmtConfig} */
 export const oxfmtConfig = {
-  arrowParens: "always",
+  arrowParens: 'always',
   bracketSpacing: true,
-  embeddedLanguageFormatting: "auto",
-  endOfLine: "lf",
+  embeddedLanguageFormatting: 'auto',
+  endOfLine: 'lf',
   jsxSingleQuote: true,
   printWidth: 100,
   semi: false,
   singleAttributePerLine: false,
   singleQuote: true,
-  trailingComma: "all",
+  trailingComma: 'all',
   sortImports: {
-    internalPattern: ["~/", "@/", "#", "@docker/", "@scripts/"],
+    internalPattern: ['~/', '@/', '#', '@docker/', '@scripts/'],
   },
   sortPackageJson: true,
   // Prose wraps at `printWidth`, except Markdown, which keeps its line breaks as written so
   // a long table row is never folded into a paragraph (taken from edec, 2026-12-10).
   // Measured with oxfmt 0.64.0: `.md` files, nested ones included, stay as written; `.mdx`
   // wraps at 100; YAML is not touched by either.
-  proseWrap: "always",
-  overrides: [{ files: ["*.md"], options: { proseWrap: "preserve" } }],
-};
+  proseWrap: 'always',
+  overrides: [{ files: ['*.md'], options: { proseWrap: 'preserve' } }],
+}
 
-export default oxfmtConfig;
+export default oxfmtConfig

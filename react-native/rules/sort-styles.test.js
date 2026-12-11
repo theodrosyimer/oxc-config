@@ -10,12 +10,13 @@
 // Requirements
 // ------------------------------------------------------------------------------
 
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
-import rule from "./sort-styles.js";
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
 
-RuleTester.describe = describe;
-RuleTester.it = it;
+import rule from './sort-styles.js'
+
+RuleTester.describe = describe
+RuleTester.it = it
 
 // ------------------------------------------------------------------------------
 // Tests
@@ -23,13 +24,13 @@ RuleTester.it = it;
 
 const noFixAsNull = () =>
   tests.invalid.forEach((t) => {
-    if (t.output === t.code) t.output = null;
-  });
+    if (t.output === t.code) t.output = null
+  })
 
 const ruleTester = new RuleTester({
   eslintCompat: true,
-  languageOptions: { parserOptions: { lang: "jsx", ecmaFeatures: { jsx: true } } },
-});
+  languageOptions: { parserOptions: { lang: 'jsx', ecmaFeatures: { jsx: true } } },
+})
 const tests = {
   valid: [
     {
@@ -88,7 +89,7 @@ const tests = {
           },
         })
       `,
-      options: ["desc"],
+      options: ['desc'],
     },
     {
       code: `
@@ -103,7 +104,7 @@ const tests = {
           },
         })
       `,
-      options: ["asc", { ignoreClassNames: true, ignoreStyleProperties: true }],
+      options: ['asc', { ignoreClassNames: true, ignoreStyleProperties: true }],
     },
     {
       code: `
@@ -130,7 +131,7 @@ const tests = {
           },
         })
       `,
-      options: ["asc", { ignoreClassNames: true }],
+      options: ['asc', { ignoreClassNames: true }],
     },
     {
       code: `
@@ -174,7 +175,7 @@ const tests = {
         }
       })
       `,
-      options: ["asc"],
+      options: ['asc'],
     },
     {
       code: `
@@ -197,7 +198,7 @@ const tests = {
         }
       })
       `,
-      options: ["desc"],
+      options: ['desc'],
     },
   ],
   invalid: [
@@ -520,7 +521,7 @@ const tests = {
         }
       })
       `,
-      options: ["asc"],
+      options: ['asc'],
       errors: [
         {
           message:
@@ -603,7 +604,7 @@ const tests = {
         }
       })
       `,
-      options: ["desc"],
+      options: ['desc'],
       errors: [
         {
           message:
@@ -672,16 +673,16 @@ const tests = {
       ],
     },
   ],
-};
+}
 
 const config = {
   settings: {
-    "react-native/style-sheet-object-names": ["StyleSheet", "OtherStyleSheet"],
+    'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'],
   },
-};
+}
 
-tests.valid.forEach((t) => Object.assign(t, config));
-tests.invalid.forEach((t) => Object.assign(t, config));
+tests.valid.forEach((t) => Object.assign(t, config))
+tests.invalid.forEach((t) => Object.assign(t, config))
 
-noFixAsNull();
-ruleTester.run("sort-styles", rule, tests);
+noFixAsNull()
+ruleTester.run('sort-styles', rule, tests)

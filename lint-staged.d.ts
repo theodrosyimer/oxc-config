@@ -1,2 +1,2 @@
-export declare const lintStagedConfig: Record<string, string[]>;
-export default lintStagedConfig;
+export declare const lintStagedConfig: Record<string, Array<string>>
+export default lintStagedConfig

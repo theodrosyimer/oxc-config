@@ -3,52 +3,54 @@
  * other prose file (`.mdx`) wraps at the preset's width. Run with the installed oxfmt over files
  * in a scratch folder whose `.oxfmtrc.json` is the preset itself.
  */
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from 'vitest'
 
-import { oxfmtConfig } from "./oxfmt.js";
+import { oxfmtConfig } from './oxfmt.js'
 
-const OXFMT = resolve(import.meta.dirname, "node_modules/.bin/oxfmt");
+const OXFMT = resolve(import.meta.dirname, 'node_modules/.bin/oxfmt')
 
 /** A paragraph far wider than any print width, then a short line of its own. */
-const LONG_PARAGRAPH = `${Array.from({ length: 40 }, (_, index) => `word${index}`).join(" ")}\nshort second line\n`;
+const LONG_PARAGRAPH = `${Array.from({ length: 40 }, (_, index) => `word${index}`).join(' ')}\nshort second line\n`
 
-const folders = [];
+const folders = []
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
-});
+  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
+})
 
 const format = (files) => {
-  const folder = mkdtempSync(join(tmpdir(), "oxc-config-oxfmt-"));
-  folders.push(folder);
-  writeFileSync(join(folder, ".oxfmtrc.json"), JSON.stringify(oxfmtConfig));
+  const folder = mkdtempSync(join(tmpdir(), 'oxc-config-oxfmt-'))
+  folders.push(folder)
+  writeFileSync(join(folder, '.oxfmtrc.json'), JSON.stringify(oxfmtConfig))
+
   for (const [path, text] of Object.entries(files)) {
-    mkdirSync(join(folder, path, ".."), { recursive: true });
-    writeFileSync(join(folder, path), text);
+    mkdirSync(join(folder, path, '..'), { recursive: true })
+    writeFileSync(join(folder, path), text)
   }
-  execFileSync(OXFMT, Object.keys(files), { cwd: folder });
-  return (path) => readFileSync(join(folder, path), "utf8");
-};
+  execFileSync(OXFMT, Object.keys(files), { cwd: folder })
 
-describe("the formatter preset", () => {
+  return (path) => readFileSync(join(folder, path), 'utf8')
+}
+
+describe('the formatter preset', () => {
   it("keeps a Markdown file's line breaks as written, nested ones too", () => {
-    const read = format({ "notes.md": LONG_PARAGRAPH, "docs/nested.md": LONG_PARAGRAPH });
+    const read = format({ 'notes.md': LONG_PARAGRAPH, 'docs/nested.md': LONG_PARAGRAPH })
 
-    expect([read("notes.md"), read("docs/nested.md")]).toEqual([LONG_PARAGRAPH, LONG_PARAGRAPH]);
-  });
+    expect([read('notes.md'), read('docs/nested.md')]).toEqual([LONG_PARAGRAPH, LONG_PARAGRAPH])
+  })
 
   it("wraps an MDX file's prose at the preset's print width", () => {
-    const read = format({ "page.mdx": LONG_PARAGRAPH });
+    const read = format({ 'page.mdx': LONG_PARAGRAPH })
 
-    const lines = read("page.mdx").split("\n");
+    const lines = read('page.mdx').split('\n')
     expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(
       oxfmtConfig.printWidth,
-    );
-    expect(lines.length).toBeGreaterThan(3);
-  });
-});
+    )
+    expect(lines.length).toBeGreaterThan(3)
+  })
+})
