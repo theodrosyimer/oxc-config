@@ -16,9 +16,12 @@ any project lint and format with them, `oxc-config setup`. The presets are the p
 
 ## Commands
 
-From the repository's root: `pnpm test` (vitest: the React Native plugin's rules and the presets'
-behaviour), `node_modules/.bin/oxfmt --check .`, and
-`node_modules/.bin/oxlint --type-aware --type-check --max-warnings=0`, the three checks CI runs.
+From the repository's root: `pnpm check` (types, then vitest: the React Native plugin's rules,
+the presets' behaviour and the setup's scenarios), `node_modules/.bin/oxfmt --check .`, and
+`node_modules/.bin/oxlint --type-aware --type-check --max-warnings=0`, the checks CI runs. After a
+deliberate change of `src/setup/contracts/`, `pnpm contract:record`, then
+`node --conditions=@repo/source ~/dev/projects/oss/contract/src/cli.ts generate` writes
+`docs/contract-reference.md`.
 Releases run only in CI, from release-it-config's setup (`release.yml` after `NPM Package CI`).
 
 ## Always true
@@ -51,5 +54,10 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
 - **The setup is built as release-it-config's and renovate-config's are**: a `prd.json`
   blueprint, one test per scenario, a recorded contract, a published command (owner,
   2026-12-10: "the same type of script").
-- **A git hook is not this package's concern**: lint-staged and commitlint get their own setup,
-  in a project still to choose (owner, 2026-12-10).
+- **A git hook is not this package's concern**: release-it-config's setup owns every project's
+  hooks, husky's (owner, 2026-12-10: "That tool should own the hooks alone"); this package owns
+  what its pre-commit hook runs, the lint-staged preset (`lint-staged.js`), which lints each
+  staged file, then formats it.
+- **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
+  the names the owner's projects build to (`dist/`), and a `lib/` folder is source, as webcapt's
+  `src/lib`; a project that builds to `lib/` lists it in its own `ignorePatterns`.
