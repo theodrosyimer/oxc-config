@@ -7,7 +7,7 @@
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
-import type { Preset } from '#/setup/slices/set-up-project/configuration-files'
+import type { Preset } from '#/setup/domain/configuration-files'
 
 const dependenciesSchema = z.record(z.string(), z.string()).optional()
 
@@ -81,17 +81,17 @@ export const choosePreset = (packageJson: PackageJson): Preset => {
   return 'defaultConfig'
 }
 
-const PRETTIER_PACKAGE = /^(prettier|prettier-plugin-.+|@prettier\/.+)$/
-const ESLINT_PACKAGE =
+export const PRETTIER_PACKAGE = /^(prettier|prettier-plugin-.+|@prettier\/.+)$/
+export const ESLINT_PACKAGE =
   /^(eslint|eslint-config-.+|eslint-plugin-.+|@eslint\/.+|@thyi\/eslint-config|typescript-eslint|@typescript-eslint\/.+)$/
 
-const withoutPackages = (
+export const withoutPackages = (
   dependencies: Record<string, string> | undefined,
   pattern: RegExp,
 ): Record<string, string> =>
   Object.fromEntries(Object.entries(dependencies ?? {}).filter(([name]) => !pattern.test(name)))
 
-const sortByKey = (record: Record<string, string>): Record<string, string> =>
+export const sortByKey = (record: Record<string, string>): Record<string, string> =>
   Object.fromEntries(Object.entries(record).sort(([left], [right]) => (left < right ? -1 : 1)))
 
 const VERSION = /(\d+)\.(\d+)\.(\d+)/

@@ -193,6 +193,14 @@ the TypeScript and Vitest presets. Every app and package lints itself through
 turbo with a one-line config; the root lints only its own tooling. Checked on
 a pnpm workspace with `oxlint@1.79.0` and `oxfmt@0.64.0`.
 
+`pnpm dlx @thyi/oxc-config setup` at the monorepo's root writes all of what
+follows but the Tailwind entry file of step 4: it creates `packages/config`
+when the monorepo has none (named after the scope its workspaces carry,
+`@<scope>/config`) or adds to the one it has, gives each workspace holding code
+(a `src` folder or a `tsconfig.json`) the configuration its dependencies call
+for, adds the tools to `pnpm-workspace.yaml`'s catalog, and the root also
+ignores `infra/`. The steps below are what it writes, by hand.
+
 ```text
 packages/config/
 ├── oxlint/node.js       Node.js / NestJS / CLI preset

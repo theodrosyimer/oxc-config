@@ -5,71 +5,60 @@
  * development dependencies, turns CI's `lint` and `format` into their checks, writes the editor's
  * settings, then installs, lints and formats it.
  */
-import { parse } from 'yaml'
-import { z } from 'zod'
-
 import type { Executable } from '#/core/executable'
 import {
-  CHANGELOG_PATH,
   EDITOR_EXTENSIONS_PATH,
   EDITOR_SETTINGS_PATH,
-  ESLINT_CONFIGURATION_PATHS,
   GITIGNORE_PATH,
   LINT_STAGED_CONFIGURATION_PATH,
-  OTHER_LINT_STAGED_CONFIGURATION_PATHS,
   OXFMT_CONFIGURATION_PATH,
   OXLINT_CONFIGURATION_PATH,
   PACKAGE_JSON_PATH,
-  PRETTIER_CONFIGURATION_PATHS,
   TURBO_PATH,
-  WORKFLOWS_FOLDER_PATH,
   WORKSPACE_PATH,
 } from '#/setup/contracts/project-layout'
-import type { PackageManagerPort, RunOutcome } from '#/setup/domain/package-manager.port'
-import type { ProjectPort } from '#/setup/domain/project.port'
 import {
-  type IgnoreLine,
   LINT_STAGED_CONFIGURATION,
   type Preset,
-  createOxfmtConfiguration,
   createOxlintConfiguration,
-  readPrettierIgnore,
-} from '#/setup/slices/set-up-project/configuration-files'
+} from '#/setup/domain/configuration-files'
 import {
   addOxcRecommendation,
   addOxcSettings,
   reincludeEditorSettings,
-} from '#/setup/slices/set-up-project/editor-settings'
+} from '#/setup/domain/editor-settings'
 import {
-  type PackageJson,
   type SetupVersions,
   choosePreset,
-  isPrettierIgnoreRead,
   parsePackageJson,
   updatePackageJson,
-} from '#/setup/slices/set-up-project/package-json'
+} from '#/setup/domain/package-json'
+import type { PackageManagerPort } from '#/setup/domain/package-manager.port'
+import {
+  type LintStagedOutcome,
+  type Run,
+  findOwnLintStaged,
+  getLintStagedOutcome,
+  isLintedByEslint,
+  listOldConfigurations,
+  planOxfmtConfiguration,
+  planWorkflows,
+  runSetupScripts,
+  writeChanged,
+} from '#/setup/domain/project-files'
+import type { ProjectPort } from '#/setup/domain/project.port'
+import { isWorkspace } from '#/setup/domain/workspace'
 import {
   NoPackageJsonError,
   type SetUpProjectError,
   WorkspaceNotSetUpYetError,
 } from '#/setup/slices/set-up-project/set-up-project.errors'
-import { useChecks } from '#/setup/slices/set-up-project/workflows'
 
 export type SetUpProjectInput = {
   versions: SetupVersions
   /** `--lint-staged` (true) or `--no-lint-staged` (false); none keeps what the project chose. */
   lintStaged?: boolean | undefined
 }
-
-/** lint-staged in the project: written by this run, there already, or opted out. */
-export type LintStagedOutcome =
-  | { _tag: 'Written' }
-  | { _tag: 'InPlace' }
-  | { _tag: 'OptedOut' }
-  | { _tag: 'Own'; place: string }
-
-/** One run of the package manager after the files are written. */
-export type Run = { name: 'install' | 'format' | 'lint'; outcome: RunOutcome }
 
 export type SetUpProjectAnswer =
   | {
@@ -81,17 +70,6 @@ export type SetUpProjectAnswer =
       runs: Array<Run>
     }
   | { _tag: 'Refused'; error: SetUpProjectError }
-
-const oxfmtrcSchema = z.looseObject({ ignorePatterns: z.array(z.string()).optional() })
-
-const workspaceSchema = z.looseObject({ packages: z.array(z.unknown()).optional() }).nullable()
-
-/**
- * Whether `pnpm-workspace.yaml` lists packages: a monorepo, not a single package. A workspace file
- * that holds only settings (note-copies', eslint-config's) is a single package.
- */
-const isWorkspace = (text: string | undefined): boolean =>
-  text !== undefined && (workspaceSchema.parse(parse(text))?.packages ?? []).length > 0
 
 export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpProjectAnswer> {
   private readonly project: ProjectPort
@@ -115,25 +93,18 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     const preset = choosePreset(packageJson)
     const lintStaged = lintStagedChoice ?? packageJson['oxc-config']?.lintStaged !== false
     const hadLintStaged = this.project.readText(LINT_STAGED_CONFIGURATION_PATH) !== undefined
-    const ownLintStaged = this.findOwnLintStaged(packageJson)
+    const ownLintStaged = findOwnLintStaged(this.project, packageJson)
     const writesLintStaged = lintStaged && ownLintStaged === undefined
 
-    const removing = [...PRETTIER_CONFIGURATION_PATHS, ...ESLINT_CONFIGURATION_PATHS].filter(
-      (path) => this.project.readText(path) !== undefined,
-    )
-    // Only an ESLint configuration means the project lints itself with ESLint; an ignore file or
-    // a tsconfig for ESLint alone does not (eslint-config's legacy .eslintignore, its eslint run
-    // by rules:check).
-    const removesEslint = removing.some(
-      (path) => path.startsWith('eslint.config.') || path.startsWith('.eslintrc'),
-    )
+    const removing = listOldConfigurations(this.project)
+    const removesEslint = isLintedByEslint(removing)
 
     const files = new Map<string, string>([
       [
         OXLINT_CONFIGURATION_PATH,
         createOxlintConfiguration(preset, this.project.readText(TURBO_PATH) !== undefined),
       ],
-      [OXFMT_CONFIGURATION_PATH, this.planOxfmtConfiguration(packageJson)],
+      [OXFMT_CONFIGURATION_PATH, planOxfmtConfiguration(this.project, packageJson)],
       ...(writesLintStaged
         ? [[LINT_STAGED_CONFIGURATION_PATH, LINT_STAGED_CONFIGURATION] as const]
         : []),
@@ -148,15 +119,10 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       [EDITOR_SETTINGS_PATH, addOxcSettings(this.project.readText(EDITOR_SETTINGS_PATH))],
       [EDITOR_EXTENSIONS_PATH, addOxcRecommendation(this.project.readText(EDITOR_EXTENSIONS_PATH))],
       [GITIGNORE_PATH, reincludeEditorSettings(this.project.readText(GITIGNORE_PATH))],
-      ...this.planWorkflows(),
+      ...planWorkflows(this.project),
     ])
 
-    const written = [...files].flatMap(([path, text]) => {
-      if (this.project.readText(path) === text) return []
-      this.project.writeText(path, text)
-
-      return [path]
-    })
+    const written = writeChanged(this.project, files)
 
     for (const path of removing) this.project.removeFile(path)
 
@@ -165,90 +131,8 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       preset,
       written,
       removed: removing,
-      lintStaged: !lintStaged
-        ? { _tag: 'OptedOut' }
-        : ownLintStaged !== undefined
-          ? { _tag: 'Own', place: ownLintStaged }
-          : hadLintStaged
-            ? { _tag: 'InPlace' }
-            : { _tag: 'Written' },
-      runs: this.runAll(),
+      lintStaged: getLintStagedOutcome(lintStaged, ownLintStaged, hadLintStaged),
+      runs: runSetupScripts(this.packageManager),
     }
-  }
-
-  /**
-   * Where the project's own lint-staged configuration is, none when it has none or has the one
-   * the setup writes: claude-code's runs its own gates, and is the project's to keep.
-   */
-  findOwnLintStaged(packageJson: PackageJson): string | undefined {
-    const written = this.project.readText(LINT_STAGED_CONFIGURATION_PATH)
-
-    if (written !== undefined && written !== LINT_STAGED_CONFIGURATION)
-      return LINT_STAGED_CONFIGURATION_PATH
-    const other = OTHER_LINT_STAGED_CONFIGURATION_PATHS.find(
-      (path) => this.project.readText(path) !== undefined,
-    )
-
-    if (other !== undefined) return other
-
-    return packageJson['lint-staged'] === undefined ? undefined : "package.json's lint-staged"
-  }
-
-  /**
-   * oxfmt.config.ts: kept when the project has it, so its own ignore list stays; else the preset
-   * with the ignore list carried over from `.prettierignore` (when Prettier read it) and
-   * `.oxfmtrc.json`, and CHANGELOG.md in a project released by release-it.
-   */
-  planOxfmtConfiguration(packageJson: PackageJson): string {
-    const current = this.project.readText(OXFMT_CONFIGURATION_PATH)
-
-    if (current !== undefined) return current
-    const prettierIgnore = isPrettierIgnoreRead(packageJson)
-      ? this.project.readText('.prettierignore')
-      : undefined
-    const oxfmtrc = this.project.readText('.oxfmtrc.json')
-    const fromOxfmtrc = (
-      oxfmtrc === undefined ? [] : (oxfmtrcSchema.parse(JSON.parse(oxfmtrc)).ignorePatterns ?? [])
-    ).map((pattern): IgnoreLine => ({ _tag: 'Entry', pattern }))
-    const fromPrettierIgnore =
-      prettierIgnore === undefined ? [] : readPrettierIgnore(prettierIgnore)
-    // Before the first release too: the changelog that release writes would fail the next check.
-    const releasedByReleaseIt = packageJson.devDependencies?.['release-it'] !== undefined
-    const fromRelease: Array<IgnoreLine> = releasedByReleaseIt
-      ? [{ _tag: 'Entry', pattern: CHANGELOG_PATH }]
-      : []
-    const carried = [...fromPrettierIgnore, ...fromOxfmtrc, ...fromRelease].filter(
-      (line, index, lines) =>
-        line._tag !== 'Entry' ||
-        lines.findIndex((other) => other._tag === 'Entry' && other.pattern === line.pattern) ===
-          index,
-    )
-
-    return createOxfmtConfiguration(carried)
-  }
-
-  planWorkflows(): Array<[string, string]> {
-    return this.project
-      .listFiles(WORKFLOWS_FOLDER_PATH)
-      .filter((name) => name.endsWith('.yml') || name.endsWith('.yaml'))
-      .flatMap((name): Array<[string, string]> => {
-        const path = `${WORKFLOWS_FOLDER_PATH}/${name}`
-        const text = this.project.readText(path)
-
-        return text === undefined ? [] : [[path, useChecks(text)]]
-      })
-  }
-
-  /** Installs what package.json now names, then lints and formats, so the fixes oxlint writes are formatted; stops at a failed install. */
-  runAll(): Array<Run> {
-    const install = this.packageManager.install()
-
-    if (install._tag === 'Failed') return [{ name: 'install', outcome: install }]
-
-    return [
-      { name: 'install', outcome: install },
-      { name: 'lint', outcome: this.packageManager.runScript('lint') },
-      { name: 'format', outcome: this.packageManager.runScript('format') },
-    ]
   }
 }

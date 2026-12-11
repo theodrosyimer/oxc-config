@@ -43,18 +43,29 @@ const printIgnoreLine = (line: IgnoreLine): string => {
   return `    ${quote(line.pattern)},`
 }
 
-/** oxfmt.config.ts: the preset, and the project's ignore list when it has one. */
-export const createOxfmtConfiguration = (ignoreLines: Array<IgnoreLine>): string => {
+/** Where an oxfmt.config.ts takes its options: the preset, or a monorepo's own package. */
+export type OxfmtBase = { importLine: string; spread: string }
+
+export const OXFMT_PRESET: OxfmtBase = {
+  importLine: "import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'",
+  spread: 'oxfmtConfig',
+}
+
+/** oxfmt.config.ts: its base options, and the project's ignore list when it has one. */
+export const createOxfmtConfiguration = (
+  ignoreLines: Array<IgnoreLine>,
+  base: OxfmtBase = OXFMT_PRESET,
+): string => {
   const ignorePatterns = ignoreLines.some((line) => line._tag === 'Entry')
     ? ['  ignorePatterns: [', ...ignoreLines.map(printIgnoreLine), '  ],']
     : []
 
   return [
-    "import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'",
+    base.importLine,
     "import { defineConfig } from 'oxfmt'",
     '',
     'export default defineConfig({',
-    '  ...oxfmtConfig,',
+    `  ...${base.spread},`,
     ...ignorePatterns,
     '})',
     '',

@@ -28,12 +28,21 @@ export class NodeProject implements ProjectPort {
   }
 
   listFiles(folder: string): Array<string> {
+    return this.listEntries(folder, 'file')
+  }
+
+  listFolders(folder: string): Array<string> {
+    return this.listEntries(folder, 'folder')
+  }
+
+  /** A folder's entries of one kind, by name, in code-unit order; none when it does not exist. */
+  listEntries(folder: string, kind: 'file' | 'folder'): Array<string> {
     const path = join(this.root, folder)
 
     if (!existsSync(path)) return []
 
     return readdirSync(path, { withFileTypes: true })
-      .filter((entry) => entry.isFile())
+      .filter((entry) => (kind === 'file' ? entry.isFile() : entry.isDirectory()))
       .map((entry) => entry.name)
       .sort()
   }

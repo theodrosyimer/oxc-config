@@ -248,6 +248,72 @@
               }
             }
           ]
+        },
+        {
+          "id": "oxc-config/setup/set-up-monorepo",
+          "name": "Set a pnpm and Turborepo monorepo up",
+          "sliceType": "state-change",
+          "complexity": "crud",
+          "priority": "P0",
+          "status": "in-progress",
+          "actor": "owner",
+          "endpoint": "n/a — a command of the CLI",
+          "definitionOfDone": ["baseline"],
+          "applicationComponents": ["application", "infrastructure"],
+          "edgeCases": {
+            "broken-rule": "n/a — a pnpm workspace that lists packages is all the slice needs; a single package is the other slice's",
+            "state-variant": "A monorepo with no packages/config, A monorepo whose packages/config holds other tooling, A monorepo already set up",
+            "boundary": "A workspace holding only a package.json gets no lint configuration",
+            "zero-one-many": "The owner sets up a monorepo (one workspace per kind: a Node package, a React web app, a React Native app)",
+            "before-at-after-deadline": "n/a — the setup depends on no date or time",
+            "actor-and-permission": "n/a — the owner runs it in a project of theirs",
+            "duplicate-command": "A monorepo already set up",
+            "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
+            "rule-combination": "The owner sets up a monorepo (each workspace preset chosen from its own dependencies)",
+            "invalid-input": "n/a — the options are the other slice's, parsed by the same command line",
+            "format-at-the-boundary": "n/a in Gherkin — a package.json or a pnpm-workspace.yaml its schema refuses is refused at the boundary"
+          },
+          "minimalDataSchema": {
+            "lintStaged": "boolean().optional()"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "The owner sets up a monorepo",
+              "given": [
+                "A pnpm workspace acme listing packages/* and apps/*, with turbo.json, its workspaces @acme/core (code, no React), @acme/web (React and Vite) and @acme/mobile (React Native), and no packages/config"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "packages/config is created as @acme/config: oxlint/node.js, react.js and react-web.js each a whole oxlint configuration from @thyi/oxc-config's preset with turboAddon, baseIgnorePatterns and baseSettings, oxfmt/index.js the oxfmt preset, their types, its exports and catalog dependencies; the root's oxlint.config.ts is the node configuration ignoring packages/, apps/ and infra/, its oxfmt.config.ts the configuration of @acme/config, and its scripts lint and lint:check run the root with --disable-nested-config, then turbo; each workspace's oxlint.config.ts re-exports the configuration its dependencies call for, with lint and lint:check scripts and @acme/config, oxlint, oxlint-tsgolint and typescript among its devDependencies; pnpm-workspace.yaml's catalog holds the tools at the setup's versions; turbo.json holds the lint and lint:check tasks; then pnpm install, pnpm lint and pnpm format ran"
+              }
+            },
+            {
+              "scenario": "A monorepo whose packages/config holds other tooling",
+              "given": [
+                "A packages/config named @acme/config exporting ./typescript/*, as edec's does"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "packages/config keeps its name and its ./typescript/* export, and gains the oxlint and oxfmt configurations, their exports and dependencies"
+              }
+            },
+            {
+              "scenario": "A workspace holding only a package.json",
+              "given": ["A workspace packages/docs with a package.json and no code"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "packages/docs gets no oxlint.config.ts and no lint scripts"
+              }
+            },
+            {
+              "scenario": "A monorepo already set up",
+              "given": ["A monorepo the setup ran in"],
+              "when": "The owner runs oxc-config setup again",
+              "then": {
+                "entity": "nothing is written"
+              }
+            }
+          ]
         }
       ]
     }

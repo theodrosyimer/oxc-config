@@ -11,14 +11,14 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
+import { WORKSPACE_PATH } from '#/setup/contracts/project-layout'
+import type { SetupVersions } from '#/setup/domain/package-json'
+import type { LintStagedOutcome, Run } from '#/setup/domain/project-files'
+import { isWorkspace } from '#/setup/domain/workspace'
 import { PnpmPackageManager } from '#/setup/infrastructure/pnpm/pnpm-package-manager'
 import { NodeProject } from '#/setup/infrastructure/project/node-project'
-import type { SetupVersions } from '#/setup/slices/set-up-project/package-json'
-import {
-  type LintStagedOutcome,
-  type Run,
-  SetUpProjectHandler,
-} from '#/setup/slices/set-up-project/set-up-project.handler'
+import { SetUpMonorepoHandler } from '#/setup/slices/set-up-monorepo/set-up-monorepo.handler'
+import { SetUpProjectHandler } from '#/setup/slices/set-up-project/set-up-project.handler'
 
 const USAGE = `usage: ${COMMAND_LINE.program} setup ${COMMAND_LINE.commands.setup.arguments}`
 
@@ -91,17 +91,16 @@ const describeRun = ({ name, outcome }: Run): string => {
   return `pnpm ${name} ${COMMAND_LINE.runs.Failed}\n${outcome.output}`
 }
 
-const run = (): Outcome => {
-  const words = parseWords()
-
-  if (words === undefined) return USAGE_ERROR
-  const root = process.cwd()
-  const answer = new SetUpProjectHandler(
-    new NodeProject(root),
-    new PnpmPackageManager(root),
-  ).execute({ versions: readOwnVersions(), lintStaged: words.lintStaged })
-
-  if (answer._tag === 'Refused') return { code: 1, lines: [answer.error.message], stream: 'stderr' }
+/** The setup's answer as lines: the presets, what it wrote and removed, lint-staged, its runs. */
+const describe = (
+  presetLines: Array<string>,
+  answer: {
+    written: Array<string>
+    removed: Array<string>
+    lintStaged: LintStagedOutcome
+    runs: Array<Run>
+  },
+): Outcome => {
   const changes = [
     ...answer.written.map((path) => `wrote ${path}`),
     ...answer.removed.map((path) => `removed ${path}`),
@@ -110,13 +109,37 @@ const run = (): Outcome => {
   return {
     code: answer.runs.some((step) => step.outcome._tag === 'Failed') ? 3 : 0,
     lines: [
-      `preset: ${answer.preset}`,
+      ...presetLines,
       ...(changes.length > 0 ? changes : [COMMAND_LINE.nothingWritten]),
       describeLintStaged(answer.lintStaged),
       ...answer.runs.map(describeRun),
     ],
     stream: 'stdout',
   }
+}
+
+const run = (): Outcome => {
+  const words = parseWords()
+
+  if (words === undefined) return USAGE_ERROR
+  const root = process.cwd()
+  const project = new NodeProject(root)
+  const packageManager = new PnpmPackageManager(root)
+  const input = { versions: readOwnVersions(), lintStaged: words.lintStaged }
+
+  if (isWorkspace(project.readText(WORKSPACE_PATH))) {
+    const answer = new SetUpMonorepoHandler(project, packageManager).execute(input)
+
+    return describe(
+      answer.presets.map(({ path, preset }) => `preset: ${preset} (${path})`),
+      answer,
+    )
+  }
+  const answer = new SetUpProjectHandler(project, packageManager).execute(input)
+
+  if (answer._tag === 'Refused') return { code: 1, lines: [answer.error.message], stream: 'stderr' }
+
+  return describe([`preset: ${answer.preset}`], answer)
 }
 
 // The exit code is set, never forced with process.exit, so the output is written whole first.

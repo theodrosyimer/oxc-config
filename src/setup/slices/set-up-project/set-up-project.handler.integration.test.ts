@@ -467,6 +467,21 @@ describe(SLICE, () => {
         lintStaged: { _tag: 'InPlace' },
       })
     })
+
+    it("writes nothing the second time when oxfmt formatted the editor's files after the first", () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      setUp(scratch)
+      scratch.project.writeText(
+        '.vscode/extensions.json',
+        '{\n  "recommendations": ["oxc.oxc-vscode"]\n}\n',
+      )
+      scratch.project.writeText(
+        '.vscode/settings.json',
+        '{\n  "editor.defaultFormatter": "oxc.oxc-vscode",\n  "editor.formatOnSave": true,\n  "editor.codeActionsOnSave": { "source.fixAll.oxc": "explicit" }\n}\n',
+      )
+
+      expect(setUp(scratch)).toMatchObject({ written: [] })
+    })
   })
 
   describe('Scenario: Lint problems --fix could not fix', () => {

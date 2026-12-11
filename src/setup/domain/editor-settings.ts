@@ -3,6 +3,8 @@
  * can; the project's other settings and recommendations are kept. `.gitignore` re-includes
  * `.vscode`, which the owner's global git excludes ignore (edec's `.gitignore`, 2026-12-10).
  */
+import { isDeepStrictEqual } from 'node:util'
+
 import { z } from 'zod'
 
 const OXC_EXTENSION = 'oxc.oxc-vscode'
@@ -19,30 +21,33 @@ const OXC_SETTINGS = {
 
 const toText = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 
+/**
+ * The settings with the Oxc extension's; the text as written when it holds them already, so a run
+ * after oxfmt formatted the file writes nothing.
+ */
 export const addOxcSettings = (text: string | undefined): string => {
   const settings = text === undefined ? {} : settingsSchema.parse(JSON.parse(text))
   const actions = z.record(z.string(), z.unknown()).safeParse(settings['editor.codeActionsOnSave'])
-
-  return toText({
+  const updated = {
     ...settings,
     ...OXC_SETTINGS,
     'editor.codeActionsOnSave': {
       ...(actions.success ? actions.data : {}),
       ...OXC_SETTINGS['editor.codeActionsOnSave'],
     },
-  })
+  }
+
+  return text !== undefined && isDeepStrictEqual(updated, settings) ? text : toText(updated)
 }
 
+/** The recommendations with the Oxc extension; the text as written when it recommends it already. */
 export const addOxcRecommendation = (text: string | undefined): string => {
   const extensions = text === undefined ? {} : extensionsSchema.parse(JSON.parse(text))
   const recommendations = extensions.recommendations ?? []
 
-  return toText({
-    ...extensions,
-    recommendations: recommendations.includes(OXC_EXTENSION)
-      ? recommendations
-      : [...recommendations, OXC_EXTENSION],
-  })
+  if (text !== undefined && recommendations.includes(OXC_EXTENSION)) return text
+
+  return toText({ ...extensions, recommendations: [...recommendations, OXC_EXTENSION] })
 }
 
 const REINCLUDE_EDITOR = [

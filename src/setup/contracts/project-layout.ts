@@ -61,7 +61,12 @@ export const PROJECT_LAYOUT = {
   workspace: {
     path: 'pnpm-workspace.yaml',
     description:
-      'A pnpm workspace when it lists `packages`: the monorepo layout, which this command does not set up yet.',
+      "A pnpm workspace when it lists `packages`: the monorepo layout, whose catalog gains the tools at the setup's versions.",
+  },
+  configPackage: {
+    path: 'packages/config',
+    description:
+      "A monorepo's tooling package (`@<scope>/config`): the setup writes the oxlint configurations there, `oxlint/node.js`, `oxlint/react.js` and `oxlint/react-web.js`, and the oxfmt one, `oxfmt/index.js`, which each workspace and the root read; it creates the package when the monorepo has none.",
   },
   prettierConfigurations: {
     paths: [
@@ -130,3 +135,4 @@ export const WORKFLOWS_FOLDER_PATH = PROJECT_LAYOUT.workflowsFolder.path
 export const CHANGELOG_PATH = PROJECT_LAYOUT.changelog.path
 export const OTHER_LINT_STAGED_CONFIGURATION_PATHS =
   PROJECT_LAYOUT.otherLintStagedConfigurations.paths
+export const CONFIG_PACKAGE_PATH = PROJECT_LAYOUT.configPackage.path

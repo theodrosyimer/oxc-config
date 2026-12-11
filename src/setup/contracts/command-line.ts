@@ -10,7 +10,7 @@ export const COMMAND_LINE = {
     setup: {
       arguments: '[--lint-staged | --no-lint-staged]',
       description:
-        "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). Run again, it writes nothing it already wrote.",
+        "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. Run again, it writes nothing it already wrote.",
     },
   },
   options: {
@@ -18,7 +18,7 @@ export const COMMAND_LINE = {
       '`--no-lint-staged` opts the project out of lint-staged, recorded in package.json (`oxc-config.lintStaged: false`) so a later run keeps it; `--lint-staged` opts it in again. With neither, a project that did not opt out gets it.',
   },
   output:
-    'What the command wrote and removed, one line each, then what it ran, on standard output; a refusal on standard error.',
+    'The preset it chose (in a monorepo, one line per workspace holding code: `preset: <preset> (<folder>)`), what the command wrote and removed, one line each, then what it ran, on standard output; a refusal on standard error.',
   exitCodes: {
     '0': 'The project is set up, formatted, and lints clean, or already was.',
     '1': 'Refused, writing nothing: no package.json.',
@@ -35,6 +35,19 @@ export const COMMAND_LINE = {
     'lint:check': {
       command: 'oxlint --type-aware --type-check --max-warnings=0',
       description: 'Fails on any problem or warning, with type-aware rules; what CI runs.',
+    },
+  },
+  monorepoScripts: {
+    lint: {
+      command: 'oxlint --fix --disable-nested-config && turbo run lint',
+      description:
+        "In a monorepo's root: lints the root's own tooling, then every workspace through its `lint` script, fixing what it can.",
+    },
+    'lint:check': {
+      command:
+        'oxlint --type-aware --type-check --max-warnings=0 --disable-nested-config && turbo run lint:check',
+      description:
+        "In a monorepo's root: fails on any problem or warning in the root's own tooling, then in every workspace through its `lint:check` script; what CI runs.",
     },
   },
   lintStaged: {

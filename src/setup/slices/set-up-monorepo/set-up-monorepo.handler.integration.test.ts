@@ -1,0 +1,259 @@
+/**
+ * The monorepo slice's scenarios (src/setup/prd.json), each in a scratch pnpm + Turborepo
+ * workspace on the real disk: its Given written as files, its When run through the handler, the
+ * package manager a fake.
+ */
+import { afterEach, describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
+import { z } from 'zod'
+
+import { PackageManagerFake } from '#/setup/infrastructure/pnpm/package-manager.fake'
+import {
+  type ScratchProject,
+  createPackageJsonFixture,
+  createScratchProjectFixture,
+} from '#/setup/infrastructure/project/scratch-project.fixture'
+import { SetUpMonorepoHandler } from '#/setup/slices/set-up-monorepo/set-up-monorepo.handler'
+
+const SLICE = 'oxc-config/setup/set-up-monorepo'
+
+const VERSIONS = {
+  oxfmt: '0.64.0',
+  oxlint: '1.79.0',
+  oxlintTsgolint: '7.0.2001',
+  lintStaged: '17.6.0',
+  oxcConfig: '4.3.0',
+  typescript: '6.0.3',
+}
+
+const scratches: Array<ScratchProject> = []
+
+afterEach(() => {
+  for (const scratch of scratches.splice(0)) scratch.remove()
+})
+
+/** The acme monorepo: a Node package, a React web app and a React Native app, with turbo. */
+const createMonorepoFiles = (): Record<string, string> => ({
+  'package.json': createPackageJsonFixture({ name: 'acme', private: true }),
+  'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n  - 'apps/*'\n",
+  'turbo.json': `${JSON.stringify({ tasks: { build: { dependsOn: ['^build'] } } }, null, 2)}\n`,
+  'packages/core/package.json': createPackageJsonFixture({ name: '@acme/core' }),
+  'packages/core/src/index.ts': 'export const core = 1\n',
+  'apps/web/package.json': createPackageJsonFixture({
+    name: '@acme/web',
+    dependencies: { react: '19.3.0', vite: '8.4.2' },
+  }),
+  'apps/web/src/main.tsx': 'export const main = 1\n',
+  'apps/mobile/package.json': createPackageJsonFixture({
+    name: '@acme/mobile',
+    dependencies: { react: '19.3.0', 'react-native': '0.87.1' },
+  }),
+  'apps/mobile/src/app.tsx': 'export const app = 1\n',
+})
+
+const createScratch = (files: Record<string, string>): ScratchProject => {
+  const scratch = createScratchProjectFixture(files)
+  scratches.push(scratch)
+
+  return scratch
+}
+
+const setUp = (scratch: ScratchProject, packageManager = new PackageManagerFake()) =>
+  new SetUpMonorepoHandler(scratch.project, packageManager).execute({ versions: VERSIONS })
+
+const packageJsonSchema = z.looseObject({
+  name: z.string().optional(),
+  exports: z.record(z.string(), z.unknown()).optional(),
+  scripts: z.record(z.string(), z.string()).optional(),
+  dependencies: z.record(z.string(), z.string()).optional(),
+  devDependencies: z.record(z.string(), z.string()).optional(),
+})
+
+const readPackageJson = (scratch: ScratchProject, path: string) =>
+  packageJsonSchema.parse(JSON.parse(scratch.project.readText(path) ?? 'null'))
+
+const getConfigurationOf = (preset: string): string =>
+  [
+    `import { baseIgnorePatterns, baseSettings, ${preset}, turboAddon } from '@thyi/oxc-config'`,
+    "import { defineConfig } from 'oxlint'",
+    '',
+    'export default defineConfig({',
+    `  extends: [${preset}, turboAddon],`,
+    '  ignorePatterns: baseIgnorePatterns,',
+    '  settings: baseSettings,',
+    '})',
+    '',
+  ].join('\n')
+
+const WORKSPACE_SCRIPTS = {
+  lint: 'oxlint --fix',
+  'lint:check': 'oxlint --type-aware --type-check --max-warnings=0',
+}
+
+const WORKSPACE_TOOLS = {
+  '@acme/config': 'workspace:*',
+  oxlint: 'catalog:',
+  'oxlint-tsgolint': 'catalog:',
+  typescript: 'catalog:',
+}
+
+describe(SLICE, () => {
+  describe('Scenario: The owner sets up a monorepo', () => {
+    it('creates packages/config with the oxlint and oxfmt configurations and gives the root and every workspace its own, then installs, lints and formats', () => {
+      const scratch = createScratch(createMonorepoFiles())
+      const packageManager = new PackageManagerFake()
+
+      expect(setUp(scratch, packageManager)).toMatchObject({
+        _tag: 'SetUp',
+        presets: [
+          { path: 'apps/mobile', preset: 'reactConfig' },
+          { path: 'apps/web', preset: 'reactWebConfig' },
+          { path: 'packages/config', preset: 'defaultConfig' },
+          { path: 'packages/core', preset: 'defaultConfig' },
+        ],
+      })
+
+      const read = (path: string): string | undefined => scratch.project.readText(path)
+
+      expect({
+        node: read('packages/config/oxlint/node.js'),
+        react: read('packages/config/oxlint/react.js'),
+        reactWeb: read('packages/config/oxlint/react-web.js'),
+        own: read('packages/config/oxlint.config.ts'),
+      }).toEqual({
+        node: getConfigurationOf('defaultConfig'),
+        react: getConfigurationOf('reactConfig'),
+        reactWeb: getConfigurationOf('reactWebConfig'),
+        own: "export { default } from '@acme/config/oxlint/node'\n",
+      })
+      expect(read('packages/config/oxfmt/index.js')).toContain(
+        "import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'",
+      )
+      expect(read('packages/config/oxlint/config.d.ts')).toContain(
+        'declare const config: OxlintConfig',
+      )
+      expect(read('packages/config/oxfmt/index.d.ts')).toContain(
+        'declare const config: OxfmtConfig',
+      )
+      expect(readPackageJson(scratch, 'packages/config/package.json')).toMatchObject({
+        name: '@acme/config',
+        exports: {
+          './oxlint/*': { types: './oxlint/config.d.ts', default: './oxlint/*.js' },
+          './oxfmt': { types: './oxfmt/index.d.ts', default: './oxfmt/index.js' },
+        },
+        scripts: WORKSPACE_SCRIPTS,
+        dependencies: {
+          '@thyi/oxc-config': 'catalog:',
+          oxfmt: 'catalog:',
+          oxlint: 'catalog:',
+          'oxlint-tsgolint': 'catalog:',
+        },
+        devDependencies: { typescript: 'catalog:' },
+      })
+
+      expect(read('oxlint.config.ts')).toContain("import node from '@acme/config/oxlint/node'")
+      expect(read('oxlint.config.ts')).toContain("'packages/', 'apps/', 'infra/'")
+      expect(read('oxfmt.config.ts')).toContain("import config from '@acme/config/oxfmt'")
+      expect(readPackageJson(scratch, 'package.json')).toMatchObject({
+        scripts: {
+          format: 'oxfmt',
+          'format:check': 'oxfmt --check',
+          lint: 'oxlint --fix --disable-nested-config && turbo run lint',
+          'lint:check':
+            'oxlint --type-aware --type-check --max-warnings=0 --disable-nested-config && turbo run lint:check',
+        },
+        devDependencies: {
+          '@acme/config': 'workspace:*',
+          'lint-staged': 'catalog:',
+          oxfmt: 'catalog:',
+          oxlint: 'catalog:',
+          'oxlint-tsgolint': 'catalog:',
+          typescript: 'catalog:',
+        },
+      })
+
+      expect({
+        core: read('packages/core/oxlint.config.ts'),
+        web: read('apps/web/oxlint.config.ts'),
+        mobile: read('apps/mobile/oxlint.config.ts'),
+      }).toEqual({
+        core: "export { default } from '@acme/config/oxlint/node'\n",
+        web: "export { default } from '@acme/config/oxlint/react-web'\n",
+        mobile: "export { default } from '@acme/config/oxlint/react'\n",
+      })
+      expect(readPackageJson(scratch, 'apps/web/package.json')).toMatchObject({
+        scripts: WORKSPACE_SCRIPTS,
+        devDependencies: WORKSPACE_TOOLS,
+      })
+
+      expect(parse(read('pnpm-workspace.yaml') ?? '')).toMatchObject({
+        catalog: {
+          '@thyi/oxc-config': '4.3.0',
+          'lint-staged': '17.6.0',
+          oxfmt: '0.64.0',
+          oxlint: '1.79.0',
+          'oxlint-tsgolint': '7.0.2001',
+          typescript: '6.0.3',
+        },
+      })
+      expect(JSON.parse(read('turbo.json') ?? 'null')).toEqual({
+        tasks: {
+          build: { dependsOn: ['^build'] },
+          lint: { dependsOn: ['^lint'] },
+          'lint:check': { dependsOn: ['^build', '^lint:check'] },
+        },
+      })
+      expect(packageManager.calls).toEqual(['install', 'lint', 'format'])
+    })
+  })
+
+  describe('Scenario: A monorepo whose packages/config holds other tooling', () => {
+    it('keeps its name and its exports, and adds the oxlint and oxfmt configurations', () => {
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'packages/config/package.json': createPackageJsonFixture({
+          name: '@acme/config',
+          exports: { './typescript/*': './typescript/*.json' },
+        }),
+        'packages/config/typescript/node.json': '{}\n',
+      })
+
+      setUp(scratch)
+
+      expect(readPackageJson(scratch, 'packages/config/package.json')).toMatchObject({
+        name: '@acme/config',
+        exports: {
+          './typescript/*': './typescript/*.json',
+          './oxlint/*': { types: './oxlint/config.d.ts', default: './oxlint/*.js' },
+          './oxfmt': { types: './oxfmt/index.d.ts', default: './oxfmt/index.js' },
+        },
+      })
+      expect(scratch.project.readText('packages/config/oxlint/node.js')).toBe(
+        getConfigurationOf('defaultConfig'),
+      )
+    })
+  })
+
+  describe('Scenario: A workspace holding only a package.json', () => {
+    it('gives it no oxlint configuration and no lint scripts', () => {
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'packages/docs/package.json': createPackageJsonFixture({ name: '@acme/docs' }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('packages/docs/oxlint.config.ts')).toBeUndefined()
+      expect(readPackageJson(scratch, 'packages/docs/package.json').scripts).toBeUndefined()
+    })
+  })
+
+  describe('Scenario: A monorepo already set up', () => {
+    it('writes nothing the second time', () => {
+      const scratch = createScratch(createMonorepoFiles())
+      setUp(scratch)
+
+      expect(setUp(scratch)).toMatchObject({ _tag: 'SetUp', written: [] })
+    })
+  })
+})

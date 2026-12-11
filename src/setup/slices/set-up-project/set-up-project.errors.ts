@@ -12,7 +12,7 @@ export class WorkspaceNotSetUpYetError extends Error {
 
   constructor() {
     super(
-      'a pnpm workspace (pnpm-workspace.yaml lists packages): the monorepo layout is not set up by this version yet',
+      'a pnpm workspace (pnpm-workspace.yaml lists packages): the monorepo slice sets it up, which the command line runs for one',
     )
   }
 }

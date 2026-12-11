@@ -8,4 +8,6 @@ export interface ProjectPort {
   removeFile: (path: string) => void
   /** The names of the files in a folder, none when the folder does not exist. */
   listFiles: (folder: string) => Array<string>
+  /** The names of the folders in a folder, none when the folder does not exist. */
+  listFolders: (folder: string) => Array<string>
 }
