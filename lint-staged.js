@@ -9,10 +9,15 @@
  * oxfmt 0.64.0 and oxlint 1.79.0, 2026-12-10).
  */
 
-/** @type {Record<string, string>} */
+/**
+ * One glob, so the two run in order on each file: oxlint first, then oxfmt, which formats what
+ * oxlint's fixes wrote (two globs ran at once, or oxfmt first, and a fix could leave a file the
+ * format check refuses). oxlint skips a file it does not read (measured on Markdown and JSON).
+ *
+ * @type {Record<string, string[]>}
+ */
 export const lintStagedConfig = {
-  "*": "oxfmt --no-error-on-unmatched-pattern",
-  "*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}": "oxlint --fix --no-error-on-unmatched-pattern",
+  "*": ["oxlint --fix --no-error-on-unmatched-pattern", "oxfmt --no-error-on-unmatched-pattern"],
 };
 
 export default lintStagedConfig;

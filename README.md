@@ -143,8 +143,7 @@ export default defineConfig({
 ```jsonc
 {
   "lint-staged": {
-    "*": "oxfmt --no-error-on-unmatched-pattern",
-    "*.{ts,tsx,js,jsx}": "oxlint --fix --no-error-on-unmatched-pattern",
+    "*": ["oxlint --fix --no-error-on-unmatched-pattern", "oxfmt --no-error-on-unmatched-pattern"],
   },
 }
 ```

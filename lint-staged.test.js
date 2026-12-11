@@ -7,10 +7,12 @@ import { describe, expect, it } from "vitest";
 import { lintStagedConfig } from "./lint-staged.js";
 
 describe("the lint-staged preset", () => {
-  it("formats every staged file and lints the staged code, skipping what neither tool reads", () => {
+  it("lints each staged file, then formats it, so oxlint's fixes are formatted; skips what neither tool reads", () => {
     expect(lintStagedConfig).toEqual({
-      "*": "oxfmt --no-error-on-unmatched-pattern",
-      "*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}": "oxlint --fix --no-error-on-unmatched-pattern",
+      "*": [
+        "oxlint --fix --no-error-on-unmatched-pattern",
+        "oxfmt --no-error-on-unmatched-pattern",
+      ],
     });
   });
 });
