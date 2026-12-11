@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.4.7](https://github.com/theodrosyimer/oxc-config/compare/4.4.6...4.4.7) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* ignore the changelog before the first release ([fcedb33](https://github.com/theodrosyimer/oxc-config/commit/fcedb338f191d29f44bc4997213a26498a97939f))
+
 ## [4.4.6](https://github.com/theodrosyimer/oxc-config/compare/4.4.5...4.4.6) (2026-12-11)
 
 ### 🐛 Bug Fixes
