@@ -64,11 +64,12 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
 - **The setup is built as release-it-config's and renovate-config's are**: a `prd.json`
   blueprint, one test per scenario, a recorded contract, a published command (owner,
   2026-12-10: "the same type of script").
-- **A git hook is not this package's concern**: release-it-config's setup owns every project's
-  hooks, in git's own hooks folder, `.githooks` (owner, 2026-12-10: "That tool should own the
-  hooks alone"; never husky, owner, 2026-12-11); this package owns
-  what its pre-commit hook runs, the lint-staged preset (`lint-staged.js`), which lints each
-  staged file, then formats it.
+- **This package's setup owns every project's git hooks** (owner, 2026-12-11, moving them here
+  from release-it-config, whose setup a deployed application never runs): in git's own hooks
+  folder, `.githooks`, never husky; the pre-commit hook runs the lint-staged preset
+  (`lint-staged.js`), which lints each staged file, then formats it; the commit-msg hook runs
+  commitlint, whose commit types are this package's own list, which release-it-config's release
+  types follow. Until the move is built (`plan.md`), release-it-config's setup still writes them.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
   the names the owner's projects build to (`dist/`), and a `lib/` folder is source, as webcapt's
   `src/lib`; a project that builds to `lib/` lists it in its own `ignorePatterns`.
