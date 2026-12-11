@@ -6,7 +6,7 @@ config — same rules, same severities, same path-based exceptions, ported to th
 Oxc toolchain.[^1][^2] The rules with no Oxlint port are listed under
 [Known caveats](#known-caveats).
 
-Validated against `oxlint@1.79.0`, `oxfmt@0.64.0`, `oxlint-tsgolint`,
+Validated against `oxlint@1.97.0`, `oxfmt@0.82.0`, `oxlint-tsgolint@7.0.2009`,
 TypeScript 7.0.2.
 
 ## What replaced what
@@ -64,8 +64,8 @@ paths are rejected by Oxlint's TS-config loader.
 ### Node.js / NestJS / CLI — `oxlint.config.ts`
 
 ```ts
-import { defineConfig } from 'oxlint'
 import defaultConfig, { baseIgnorePatterns, baseSettings } from '@thyi/oxc-config'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [defaultConfig],
@@ -80,8 +80,8 @@ export default defineConfig({
 ### Expo / React Native — `oxlint.config.ts`
 
 ```ts
-import { defineConfig } from 'oxlint'
 import { baseIgnorePatterns, baseSettings, reactConfig } from '@thyi/oxc-config'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [reactConfig],
@@ -100,8 +100,8 @@ The React config without the React Native plugin (`react-native/`) and its
 Expo allowances; browser globals instead.
 
 ```ts
-import { defineConfig } from 'oxlint'
 import { baseIgnorePatterns, baseSettings, reactWebConfig } from '@thyi/oxc-config'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [reactWebConfig],
@@ -117,8 +117,8 @@ export default defineConfig({
 ### Turborepo env-var check (addon, composable with either)
 
 ```ts
-import { defineConfig } from 'oxlint'
 import defaultConfig, { baseIgnorePatterns, baseSettings, turboAddon } from '@thyi/oxc-config'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [defaultConfig, turboAddon],
@@ -130,8 +130,8 @@ export default defineConfig({
 ### Formatter — `oxfmt.config.ts`
 
 ```ts
-import { defineConfig } from 'oxfmt'
 import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'
+import { defineConfig } from 'oxfmt'
 
 export default defineConfig({
   ...oxfmtConfig,
@@ -258,8 +258,8 @@ re-exported (never put under `extends`) by the packages, because
 
 ```js
 // packages/config/oxlint/node.js
-import { defineConfig } from 'oxlint'
 import { baseIgnorePatterns, baseSettings, defaultConfig, turboAddon } from '@thyi/oxc-config'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [defaultConfig, turboAddon],
@@ -270,8 +270,8 @@ export default defineConfig({
 
 ```js
 // packages/config/oxlint/react.js — react-web.js is the same with reactWebConfig
-import { defineConfig } from 'oxlint'
 import { baseIgnorePatterns, baseSettings, reactConfig, turboAddon } from '@thyi/oxc-config'
+import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [reactConfig, turboAddon],
@@ -282,8 +282,8 @@ export default defineConfig({
 
 ```js
 // packages/config/oxfmt/index.js
-import { defineConfig } from 'oxfmt'
 import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'
+import { defineConfig } from 'oxfmt'
 
 export default defineConfig({ ...oxfmtConfig })
 ```
@@ -423,7 +423,7 @@ follows is the same by hand.
    JS/TS.[^2] Inline lint disables become
    `// oxlint-disable-next-line <plugin>/<rule> -- reason`.
 5. Optional cross-check before deleting ESLint: `npx @oxlint/migrate
-eslint.config.js --type-aware` and diff its output against this package.[^1]
+   eslint.config.js --type-aware` and diff its output against this package.[^1]
 
 ## Known caveats
 
