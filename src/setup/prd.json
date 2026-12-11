@@ -103,7 +103,9 @@
             },
             {
               "scenario": "A project released by release-it",
-              "given": ["A package with release-it in its devDependencies and a CHANGELOG.md"],
+              "given": [
+                "A package with release-it in its devDependencies, before its first release writes CHANGELOG.md"
+              ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "oxfmt.config.ts's ignorePatterns hold CHANGELOG.md, which release-it writes in a form the format check refuses"

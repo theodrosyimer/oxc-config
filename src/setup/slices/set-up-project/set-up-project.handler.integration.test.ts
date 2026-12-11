@@ -254,7 +254,6 @@ describe(SLICE, () => {
     it("lists CHANGELOG.md among oxfmt's ignore patterns", () => {
       const scratch = createScratch({
         "package.json": createPackageJsonFixture({ devDependencies: { "release-it": "21.1.3" } }),
-        "CHANGELOG.md": "# Changelog\n",
       });
 
       setUp(scratch);

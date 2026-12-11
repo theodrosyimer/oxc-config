@@ -204,9 +204,8 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     ).map((pattern): IgnoreLine => ({ _tag: "Entry", pattern }));
     const fromPrettierIgnore =
       prettierIgnore === undefined ? [] : readPrettierIgnore(prettierIgnore);
-    const releasedByReleaseIt =
-      packageJson.devDependencies?.["release-it"] !== undefined &&
-      this.project.readText(CHANGELOG_PATH) !== undefined;
+    // Before the first release too: the changelog that release writes would fail the next check.
+    const releasedByReleaseIt = packageJson.devDependencies?.["release-it"] !== undefined;
     const fromRelease: IgnoreLine[] = releasedByReleaseIt
       ? [{ _tag: "Entry", pattern: CHANGELOG_PATH }]
       : [];
