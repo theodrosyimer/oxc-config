@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.4.8](https://github.com/theodrosyimer/oxc-config/compare/4.4.7...4.4.8) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* format staged files after their lint fixes ([5d0c678](https://github.com/theodrosyimer/oxc-config/commit/5d0c6787b1488d6a99b8455e258019a3928d84ed))
+* lint the code of lib folders ([02b641a](https://github.com/theodrosyimer/oxc-config/commit/02b641abee8fe8da3e8394c624ea0859abd6088f))
+
 ## [4.4.7](https://github.com/theodrosyimer/oxc-config/compare/4.4.6...4.4.7) (2026-12-11)
 
 ### 🐛 Bug Fixes
