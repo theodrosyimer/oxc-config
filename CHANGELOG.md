@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.5.0](https://github.com/theodrosyimer/oxc-config/compare/4.4.10...4.5.0) (2026-12-11)
+
+### ✨ Features
+
+* set up a pnpm and turborepo monorepo ([5533224](https://github.com/theodrosyimer/oxc-config/commit/5533224bd8a890f4d4af6b10b40e1318b54c2503))
+
+### 📚 Documentation
+
+* record where a monorepo's config lives ([0d1a129](https://github.com/theodrosyimer/oxc-config/commit/0d1a129e2b95b56d2b948ef73479d8cbeccf5c16))
+
 ## [4.4.10](https://github.com/theodrosyimer/oxc-config/compare/4.4.9...4.4.10) (2026-12-11)
 
 ### 🐛 Bug Fixes
