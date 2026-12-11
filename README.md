@@ -28,6 +28,23 @@ TypeScript 7.0.2.
 | `eslint-config-prettier`                           | Dropped — nothing to disable                                                                                                                                                                                      |
 | Prettier + `prettier-plugin-pkg`                   | Oxfmt (`./oxfmt` export); native `sortPackageJson`                                                                                                                                                                |
 
+## Set a project up
+
+```sh
+pnpm dlx @thyi/oxc-config setup
+```
+
+Run once at a project's root, it does everything this README describes by
+hand, for a single package and for a pnpm + Turborepo monorepo (where the
+configuration goes into `packages/config`): the configuration files, the
+scripts, the tools at the versions this package is validated with, lint-staged,
+the editor's settings, Prettier and the project's own ESLint removed, CI's runs
+turned into checks; then it installs, lints and formats. Run again, it writes
+nothing it already wrote. What it reads and writes, its options and its exit
+codes: [docs/contract-reference.md](docs/contract-reference.md).
+
+The sections below are what it writes, for reading or for doing it by hand.
+
 ## Install (per project)
 
 ```sh
@@ -385,6 +402,9 @@ reads it too, on top of `baseIgnorePatterns`.
   `.gitignore`.
 
 ## Migration checklist (from eslint-config v3 + Prettier)
+
+`oxc-config setup` does steps 1 and 2 (see [Set a project up](#set-a-project-up)); what
+follows is the same by hand.
 
 1. Remove: `@thyi/eslint-config`, `eslint`, `prettier`,
    `prettier-plugin-pkg`, `eslint.config.*`, `prettier.config.*`,
