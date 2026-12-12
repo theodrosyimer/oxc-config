@@ -214,7 +214,7 @@
               ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "tsconfig.json's include gains scripts and tools, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added; a tsconfig.json with no include, which already holds every file, is left as written"
+                "entity": "tsconfig.json's include gains scripts and tools, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added; a tsconfig.json with no include, which holds every file or only the files it names, is left as written"
               }
             },
             {

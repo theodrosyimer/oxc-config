@@ -39,7 +39,10 @@ hand, for a single package and for a pnpm + Turborepo monorepo (where the
 configuration goes into `packages/config`): the configuration files, the
 scripts, the tools at the versions this package is validated with, lint-staged,
 the editor's settings, Prettier and the project's own ESLint removed, CI's runs
-turned into checks; then it installs, lints and formats. Run again, it writes
+turned into checks, a format script under another name (`fmt`) folded into
+`format` with its callers, and `tsconfig.json`'s `include` given every folder
+holding TypeScript Oxlint lints, so `lint:check`'s type check reads it with the
+project's options; then it installs, lints and formats. Run again, it writes
 nothing it already wrote. What it reads and writes, its options and its exit
 codes: [docs/contract-reference.md](docs/contract-reference.md).
 

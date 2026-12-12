@@ -93,7 +93,7 @@
     },
     "tsconfig": {
       "path": "tsconfig.json",
-      "description": "When its `include` lists what it holds, it gains each folder, and each file at the root, that holds TypeScript oxlint lints and the include leaves out, its comments kept: `lint:check`'s `--type-check` reads a file outside the tsconfig with no compiler options (no Node types). A folder the project excludes, one the presets ignore (`dist`, `node_modules`…) and one `.gitignore` names are not added; a tsconfig with no `include` holds every file already and stays as written."
+      "description": "When its `include` lists what it holds, it gains each folder, and each file at the root, that holds TypeScript oxlint lints and the include leaves out, its comments kept: `lint:check`'s `--type-check` reads a file outside the tsconfig with no compiler options (no Node types). A folder the project excludes, one the presets ignore (`dist`, `node_modules`…) and one `.gitignore` names are not added; a tsconfig with no `include` stays as written: it holds every file, or only the `files` it names (a monorepo root's solution file, whose `\"files\": []` is the project's choice)."
     },
     "gitHooksFolders": {
       "paths": [".githooks", ".husky"],

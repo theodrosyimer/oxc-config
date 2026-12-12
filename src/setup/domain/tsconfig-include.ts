@@ -5,7 +5,8 @@
  * file at the root, that holds TypeScript oxlint lints and the include leaves out, by editing the
  * text, so the project's comments stay. It adds nothing the project excludes, nothing the presets
  * or `.gitignore` ignore (oxlint skips both: measured on oxlint 1.97.0, which lints hidden folders
- * but not gitignored ones), and nothing to a tsconfig with no `include`, which holds every file.
+ * but not gitignored ones), and nothing to a tsconfig with no `include`: it holds every file, or
+ * only the `files` it names (a monorepo root's solution file, `"files": []`), the project's choice.
  */
 import { baseIgnorePatterns } from '@thyi/oxc-config'
 
