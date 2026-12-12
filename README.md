@@ -148,12 +148,11 @@ export default defineConfig({
 ```jsonc
 {
   "scripts": {
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    // replaces `tsc --noEmit && lint` in one pass:
-    "check": "oxlint --type-aware --type-check && oxfmt --check",
+    "lint": "oxlint --fix",
+    // type-aware rules and the type check in one pass, as CI runs it:
+    "lint:check": "oxlint --type-aware --type-check --max-warnings=0",
   },
 }
 ```
