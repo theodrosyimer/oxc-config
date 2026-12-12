@@ -1,1 +1,1 @@
-export default { extends: ['./node_modules/@thyi/release-it-config/commitlint.config.js'] }
+export { default } from '@thyi/oxc-config/commitlint'

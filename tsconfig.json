@@ -16,5 +16,18 @@
     "noImplicitOverride": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "scripts",
+    "vitest.config.ts",
+    "base.d.ts",
+    "commitlint.d.ts",
+    "default.d.ts",
+    "index.d.ts",
+    "lint-staged.d.ts",
+    "oxfmt.d.ts",
+    "react-web.d.ts",
+    "react.d.ts",
+    "turbo.d.ts"
+  ]
 }
