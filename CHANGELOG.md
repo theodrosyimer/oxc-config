@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.6.3](https://github.com/theodrosyimer/oxc-config/compare/4.6.2...4.6.3) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **oxfmt:** settle every file in one pass ([464f765](https://github.com/theodrosyimer/oxc-config/commit/464f7659edad2a54108f23c44700bda710b98a28))
+
+### 💎 Style Changes
+
+* collapse the objects that fit on one line ([ea551e5](https://github.com/theodrosyimer/oxc-config/commit/ea551e57c9d7b5d79d4c406098d6da7eb2fa7573))
+
 ## [4.6.2](https://github.com/theodrosyimer/oxc-config/compare/4.6.1...4.6.2) (2026-12-12)
 
 ### 🐛 Bug Fixes
