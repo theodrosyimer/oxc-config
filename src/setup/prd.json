@@ -22,15 +22,15 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "No package.json; A pnpm workspace, which the monorepo slice sets up",
-            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A project with its own commitlint configuration, A project with another hook manager, The owner opts out of git hooks",
+            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include",
             "boundary": "A project on TypeScript 6 keeps it",
             "zero-one-many": "The owner sets up a Node package (no formatter, no linter before), A CI workflow running the old tools (many steps)",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out, The commit-msg hook runs the preset, The pre-commit hook with and without lint-staged, A project with a prepare script and no git hooks",
-            "invalid-input": "An unknown option is a usage error of the command line",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out, A conventional commit message passes the commit-msg hook, A message the commitlint preset refuses stops the commit, The pre-commit hook with lint-staged installed, The pre-commit hook without lint-staged, A project with a prepare script and no git hooks, The setup's answer, as the command line prints it, The command line's options reach the setup",
+            "invalid-input": "An unknown option is a usage error of the command line, No command is a usage error, An unknown command is a usage error, An argument setup does not take is a usage error",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
           "minimalDataSchema": {
@@ -215,7 +215,17 @@
               ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "tsconfig.json's include gains scripts and tools, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added; a tsconfig.json with no include, which holds every file or only the files it names, is left as written"
+                "entity": "tsconfig.json's include gains scripts and tools, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added"
+              }
+            },
+            {
+              "scenario": "A tsconfig with no include",
+              "given": [
+                "A package whose tsconfig.json has no include, scripts/record.ts beside it"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "tsconfig.json left as written: it holds every file, or only the files it names"
               }
             },
             {
@@ -223,7 +233,23 @@
               "given": ["A package with no lint-staged"],
               "when": "The owner runs oxc-config setup --no-lint-staged at the project's root",
               "then": {
-                "entity": "no lint-staged.config.mjs and no lint-staged devDependency; package.json records oxc-config.lintStaged false; a later run with no flag writes none either; a run with --lint-staged writes them and removes the record"
+                "entity": "no lint-staged.config.mjs and no lint-staged devDependency; package.json records oxc-config.lintStaged false"
+              }
+            },
+            {
+              "scenario": "A project that opted out of lint-staged, set up again",
+              "given": ["A package whose package.json records oxc-config.lintStaged false"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "no lint-staged.config.mjs and no lint-staged devDependency, the record kept"
+              }
+            },
+            {
+              "scenario": "The owner opts back in to lint-staged",
+              "given": ["A package whose package.json records oxc-config.lintStaged false"],
+              "when": "The owner runs oxc-config setup --lint-staged at the project's root",
+              "then": {
+                "entity": "lint-staged.config.mjs and lint-staged written, the record removed"
               }
             },
             {
@@ -247,21 +273,39 @@
               }
             },
             {
-              "scenario": "The commit-msg hook runs the preset",
+              "scenario": "A conventional commit message passes the commit-msg hook",
               "given": ["A package the setup gave its git hooks, @thyi/oxc-config installed"],
-              "when": "The owner commits",
+              "when": "The owner commits with the message feat: add a release target",
               "then": {
-                "entity": "feat: add a release target passes and update stuff is refused: the hook runs commitlint with the commitlint preset, whose own test holds every rule"
+                "entity": "the hook exits 0: the commit happens"
               }
             },
             {
-              "scenario": "The pre-commit hook with and without lint-staged",
+              "scenario": "A message the commitlint preset refuses stops the commit",
+              "given": ["A package the setup gave its git hooks, @thyi/oxc-config installed"],
+              "when": "The owner commits with the message update stuff",
+              "then": {
+                "entity": "the hook exits 1: the commit does not happen; the preset's own test holds every rule"
+              }
+            },
+            {
+              "scenario": "The pre-commit hook with lint-staged installed",
               "given": [
-                "A package the setup gave its git hooks, once with lint-staged installed (node_modules/.bin/lint-staged) and once without, as a project that opted out of it"
+                "A package the setup gave its git hooks, lint-staged installed (node_modules/.bin/lint-staged)"
               ],
               "when": "The owner commits",
               "then": {
-                "entity": "with it, the hook runs pnpm exec lint-staged; without it, the hook runs nothing and passes"
+                "entity": "the hook runs pnpm exec lint-staged"
+              }
+            },
+            {
+              "scenario": "The pre-commit hook without lint-staged",
+              "given": [
+                "A package the setup gave its git hooks, lint-staged not installed, as a project that opted out of it"
+              ],
+              "when": "The owner commits",
+              "then": {
+                "entity": "the hook runs nothing and exits 0"
               }
             },
             {
@@ -312,12 +356,18 @@
             },
             {
               "scenario": "A project with another hook manager",
-              "given": [
-                "A package holding lefthook.yml; another whose git sets core.hooksPath to tools/hooks"
-              ],
+              "given": ["A package holding lefthook.yml"],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "no hook, commitlint configuration or prepare written; the answer names lefthook.yml, and git's core.hooksPath, as kept"
+                "entity": "no hook, commitlint configuration or prepare written; the answer names lefthook.yml as kept"
+              }
+            },
+            {
+              "scenario": "A project whose git points at its own hooks",
+              "given": ["A package whose git sets core.hooksPath to tools/hooks"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "no hook, commitlint configuration or prepare written; the answer names git's core.hooksPath (tools/hooks) as kept"
               }
             },
             {
@@ -325,7 +375,23 @@
               "given": ["A package with no git hooks"],
               "when": "The owner runs oxc-config setup --no-git-hooks at the project's root",
               "then": {
-                "entity": "no hook, commitlint configuration, prepare or @commitlint/cli written; package.json records oxc-config.gitHooks false; a later run with no flag writes none either; a run with --git-hooks writes them and removes the record"
+                "entity": "no hook, commitlint configuration, prepare or @commitlint/cli written; package.json records oxc-config.gitHooks false"
+              }
+            },
+            {
+              "scenario": "A project that opted out of git hooks, set up again",
+              "given": ["A package whose package.json records oxc-config.gitHooks false"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "no hook, commitlint configuration, prepare or @commitlint/cli written, the record kept"
+              }
+            },
+            {
+              "scenario": "The owner opts back in to git hooks",
+              "given": ["A package whose package.json records oxc-config.gitHooks false"],
+              "when": "The owner runs oxc-config setup --git-hooks at the project's root",
+              "then": {
+                "entity": "the hooks, commitlint.config.mjs, prepare and @commitlint/cli written, the record removed"
               }
             },
             {
@@ -341,7 +407,55 @@
               "given": ["A package whose code holds a lint error oxlint --fix does not fix"],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "the project is set up and formatted, and the answer reports that pnpm lint failed, naming pnpm lint:check to see the problems"
+                "entity": "the project is set up and formatted, and the answer reports that pnpm lint failed, naming pnpm lint:check to see the problems; the command exits 3"
+              }
+            },
+            {
+              "scenario": "An unknown option is a usage error of the command line",
+              "given": ["A package"],
+              "when": "The owner runs oxc-config setup --frobnicate",
+              "then": {
+                "entity": "it exits 2 with the usage on standard error, and writes nothing"
+              }
+            },
+            {
+              "scenario": "No command is a usage error",
+              "given": ["A package"],
+              "when": "The owner runs oxc-config",
+              "then": {
+                "entity": "it exits 2 with the usage on standard error, and writes nothing"
+              }
+            },
+            {
+              "scenario": "An unknown command is a usage error",
+              "given": ["A package"],
+              "when": "The owner runs oxc-config install",
+              "then": {
+                "entity": "it exits 2 with the usage on standard error, and writes nothing"
+              }
+            },
+            {
+              "scenario": "An argument setup does not take is a usage error",
+              "given": ["A package"],
+              "when": "The owner runs oxc-config setup now",
+              "then": {
+                "entity": "it exits 2 with the usage on standard error, and writes nothing"
+              }
+            },
+            {
+              "scenario": "The setup's answer, as the command line prints it",
+              "given": ["A package holding .prettierrc.json, with no git hooks"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "it exits 0 and prints on standard output, one line each: preset: defaultConfig, wrote <path> for each file written, removed .prettierrc.json, lint-staged's line, the git hooks' line, ran pnpm install, ran pnpm lint, ran pnpm format"
+              }
+            },
+            {
+              "scenario": "The command line's options reach the setup",
+              "given": ["A package"],
+              "when": "The owner runs oxc-config setup --no-lint-staged --no-git-hooks at the project's root",
+              "then": {
+                "entity": "package.json records oxc-config.lintStaged and oxc-config.gitHooks false"
               }
             },
             {
@@ -349,7 +463,7 @@
               "given": ["A folder with no package.json"],
               "when": "The owner runs oxc-config setup there",
               "then": {
-                "error": "NoPackageJsonError"
+                "error": "NoPackageJsonError, which the command line prints on standard error, exiting 1"
               }
             },
             {
@@ -375,15 +489,15 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "n/a — a pnpm workspace that lists packages is all the slice needs; a single package is the other slice's",
-            "state-variant": "A monorepo with no packages/config, A monorepo whose packages/config holds other tooling, A monorepo already set up, A monorepo gets its git hooks at its root",
+            "state-variant": "A monorepo with no packages/config, A monorepo whose packages/config holds other tooling, A monorepo already set up, A monorepo gets its git hooks at its root, A monorepo's root records its opt-outs",
             "boundary": "A workspace holding only a package.json gets no lint configuration",
             "zero-one-many": "The owner sets up a monorepo (one workspace per kind: a Node package, a React web app, a React Native app)",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A monorepo already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "The owner sets up a monorepo (each workspace preset chosen from its own dependencies), A monorepo with a format script under another name and TypeScript its tsconfigs leave out",
-            "invalid-input": "n/a — the options are the other slice's, parsed by the same command line",
+            "rule-combination": "The owner sets up a monorepo (each workspace preset chosen from its own dependencies), A monorepo's format script under another name, TypeScript a monorepo's tsconfigs leave out",
+            "invalid-input": "n/a — the options are the other slice's, parsed by the same command line; its answer as printed: A monorepo's answer, as the command line prints it",
             "format-at-the-boundary": "n/a in Gherkin — a package.json or a pnpm-workspace.yaml its schema refuses is refused at the boundary"
           },
           "minimalDataSchema": {
@@ -420,21 +534,47 @@
               }
             },
             {
-              "scenario": "A monorepo with a format script under another name and TypeScript its tsconfigs leave out",
+              "scenario": "A monorepo's format script under another name",
               "given": [
-                "A monorepo whose root scripts fmt runs oxfmt ., called by its .githooks/pre-commit as pnpm fmt; its root tsconfig.json includes scripts, with tools/release.ts beside it; @acme/core's tsconfig.json includes src, with packages/core/scripts/generate.ts beside it"
+                "A monorepo whose root scripts fmt runs oxfmt ., called by its .githooks/pre-commit as pnpm fmt"
               ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "fmt removed from the root, its hook calling pnpm format; the root tsconfig.json's include gains tools and none of packages, apps and infra, which the root's oxlint leaves to each workspace; packages/core/tsconfig.json's include gains scripts"
+                "entity": "fmt removed from the root, its hook calling pnpm format"
+              }
+            },
+            {
+              "scenario": "TypeScript a monorepo's tsconfigs leave out",
+              "given": [
+                "A monorepo whose root tsconfig.json includes scripts, with tools/release.ts beside it; @acme/core's tsconfig.json includes src, with packages/core/scripts/generate.ts beside it"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "the root tsconfig.json's include gains tools and none of packages, apps and infra, which the root's oxlint leaves to each workspace; packages/core/tsconfig.json's include gains scripts"
               }
             },
             {
               "scenario": "A monorepo gets its git hooks at its root",
               "given": ["The acme monorepo, with no git hooks"],
-              "when": "The owner runs oxc-config setup at the project's root, then again with --no-git-hooks --no-lint-staged",
+              "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": "the first run writes .githooks/pre-commit, .githooks/commit-msg and commitlint.config.mjs at the root, the root's prepare is git config core.hooksPath .githooks, its devDependencies hold @commitlint/cli from the catalog and the catalog holds the setup's version; the second records oxc-config.gitHooks and oxc-config.lintStaged false in the root's package.json, as a single package records them"
+                "entity": ".githooks/pre-commit, .githooks/commit-msg and commitlint.config.mjs written at the root, the root's prepare is git config core.hooksPath .githooks, its devDependencies hold @commitlint/cli from the catalog and the catalog holds the setup's version"
+              }
+            },
+            {
+              "scenario": "A monorepo's root records its opt-outs",
+              "given": ["The acme monorepo"],
+              "when": "The owner runs oxc-config setup --no-git-hooks --no-lint-staged at the project's root",
+              "then": {
+                "entity": "the root's package.json records oxc-config.gitHooks and oxc-config.lintStaged false, as a single package records them"
+              }
+            },
+            {
+              "scenario": "A monorepo's answer, as the command line prints it",
+              "given": ["The acme monorepo"],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "it exits 0 and prints one preset: <preset> (<folder>) line for each workspace holding code, packages/config among them, before what it wrote"
               }
             },
             {

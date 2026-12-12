@@ -555,45 +555,69 @@ describe(SLICE, () => {
         'dist/index.ts': 'export {}\n',
         'tmp/probe.ts': 'export {}\n',
       })
-      const withoutInclude = createScratch({
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('tsconfig.json')).toBe(
+        tsconfig('"src", "vitest.config.ts", "scripts", "tools"'),
+      )
+    })
+  })
+
+  describe('Scenario: A tsconfig with no include', () => {
+    it('leaves it as written', () => {
+      const tsconfig = '{ "compilerOptions": { "strict": true } }\n'
+      const scratch = createScratch({
         'package.json': createPackageJsonFixture(),
-        'tsconfig.json': '{ "compilerOptions": { "strict": true } }\n',
+        'tsconfig.json': tsconfig,
         'scripts/record.ts': 'export {}\n',
       })
 
       setUp(scratch)
-      setUp(withoutInclude)
 
-      expect({
-        tsconfig: scratch.project.readText('tsconfig.json'),
-        withoutInclude: withoutInclude.project.readText('tsconfig.json'),
-      }).toEqual({
-        tsconfig: tsconfig('"src", "vitest.config.ts", "scripts", "tools"'),
-        withoutInclude: '{ "compilerOptions": { "strict": true } }\n',
-      })
+      expect(scratch.project.readText('tsconfig.json')).toBe(tsconfig)
     })
   })
 
   describe('Scenario: The owner opts out of lint-staged', () => {
-    it('writes none, records the choice, keeps it on a later run, and lets --lint-staged opt in again', () => {
+    it('writes none and records the choice', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const optedOut = setUp(scratch, { lintStaged: false })
-      const later = setUp(scratch)
-      const afterLater = readPackageJson(scratch)
-      const configurationAfterLater = scratch.project.readText('lint-staged.config.mjs')
-      const optedIn = setUp(scratch, { lintStaged: true })
+      const answer = setUp(scratch, { lintStaged: false })
 
-      expect([optedOut, later, optedIn]).toMatchObject([
-        { lintStaged: { _tag: 'OptedOut' } },
-        { lintStaged: { _tag: 'OptedOut' } },
-        { lintStaged: { _tag: 'Written' } },
-      ])
-      expect(afterLater).toMatchObject({ 'oxc-config': { lintStaged: false } })
-      expect(afterLater.devDependencies).not.toHaveProperty('lint-staged')
-      expect(configurationAfterLater).toBeUndefined()
-      expect(readPackageJson(scratch)).not.toHaveProperty('oxc-config')
+      expect(answer).toMatchObject({ lintStaged: { _tag: 'OptedOut' } })
+      expect(scratch.project.readText('lint-staged.config.mjs')).toBeUndefined()
+      expect(readPackageJson(scratch)).toMatchObject({ 'oxc-config': { lintStaged: false } })
+      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty('lint-staged')
+    })
+  })
+
+  describe('Scenario: A project that opted out of lint-staged, set up again', () => {
+    it('writes none and keeps the record', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ 'oxc-config': { lintStaged: false } }),
+      })
+
+      const answer = setUp(scratch)
+
+      expect(answer).toMatchObject({ lintStaged: { _tag: 'OptedOut' } })
+      expect(scratch.project.readText('lint-staged.config.mjs')).toBeUndefined()
+      expect(readPackageJson(scratch)).toMatchObject({ 'oxc-config': { lintStaged: false } })
+      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty('lint-staged')
+    })
+  })
+
+  describe('Scenario: The owner opts back in to lint-staged', () => {
+    it('writes it and removes the record', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ 'oxc-config': { lintStaged: false } }),
+      })
+
+      const answer = setUp(scratch, { lintStaged: true })
+
+      expect(answer).toMatchObject({ lintStaged: { _tag: 'Written' } })
       expect(scratch.project.readText('lint-staged.config.mjs')).toBeDefined()
+      expect(readPackageJson(scratch)).not.toHaveProperty('oxc-config')
     })
   })
 
@@ -644,32 +668,46 @@ describe(SLICE, () => {
     })
   })
 
-  describe('Scenario: The commit-msg hook runs the preset', () => {
-    it('lets a conventional commit through and refuses another', () => {
+  describe('Scenario: A conventional commit message passes the commit-msg hook', () => {
+    it('exits 0, so the commit happens', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
       setUp(scratch)
       linkThisPackage(scratch)
 
-      expect(
-        ['feat: add a release target', 'update stuff'].map((message) =>
-          runCommitMessageHook(scratch, message),
-        ),
-      ).toEqual([0, 1])
+      expect(runCommitMessageHook(scratch, 'feat: add a release target')).toBe(0)
     })
   })
 
-  describe('Scenario: The pre-commit hook with and without lint-staged', () => {
-    it('runs lint-staged when the project installs it, and nothing otherwise', () => {
+  describe('Scenario: A message the commitlint preset refuses stops the commit', () => {
+    it('exits 1, so the commit does not happen', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
       setUp(scratch)
-      const without = runHook(scratch, '.githooks/pre-commit', [])
+      linkThisPackage(scratch)
+
+      expect(runCommitMessageHook(scratch, 'update stuff')).toBe(1)
+    })
+  })
+
+  describe('Scenario: The pre-commit hook with lint-staged installed', () => {
+    it('runs lint-staged', () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      setUp(scratch)
       scratch.project.writeText('node_modules/.bin/lint-staged', '#!/bin/sh\n')
       chmodSync(join(scratch.root, 'node_modules/.bin/lint-staged'), 0o755)
 
-      expect([without, runHook(scratch, '.githooks/pre-commit', [])]).toEqual([
-        { status: 0, calls: [] },
-        { status: 0, calls: ['exec lint-staged'] },
-      ])
+      expect(runHook(scratch, '.githooks/pre-commit', [])).toEqual({
+        status: 0,
+        calls: ['exec lint-staged'],
+      })
+    })
+  })
+
+  describe('Scenario: The pre-commit hook without lint-staged', () => {
+    it('runs nothing and passes', () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      setUp(scratch)
+
+      expect(runHook(scratch, '.githooks/pre-commit', [])).toEqual({ status: 0, calls: [] })
     })
   })
 
@@ -785,47 +823,81 @@ describe(SLICE, () => {
 
   describe('Scenario: A project with another hook manager', () => {
     it('keeps it, and writes no hook', () => {
-      const lefthook = createScratch({
+      const scratch = createScratch({
         'package.json': createPackageJsonFixture(),
         'lefthook.yml': 'pre-commit:\n  commands: {}\n',
       })
-      const ownPath = createScratch({ 'package.json': createPackageJsonFixture() })
-      ownPath.setHooksPath('tools/hooks')
 
-      expect([setUp(lefthook), setUp(ownPath)]).toMatchObject([
-        { gitHooks: { _tag: 'Kept', place: 'lefthook.yml' } },
-        { gitHooks: { _tag: 'Kept', place: "git's core.hooksPath (tools/hooks)" } },
-      ])
-      expect(
-        [lefthook, ownPath].flatMap((scratch) => [
-          scratch.project.readText('.githooks/pre-commit'),
-          scratch.project.readText('commitlint.config.mjs'),
-          readPackageJson(scratch).scripts?.['prepare'],
-        ]),
-      ).toEqual([undefined, undefined, undefined, undefined, undefined, undefined])
+      expect(setUp(scratch)).toMatchObject({ gitHooks: { _tag: 'Kept', place: 'lefthook.yml' } })
+      expect([
+        scratch.project.readText('.githooks/pre-commit'),
+        scratch.project.readText('commitlint.config.mjs'),
+        readPackageJson(scratch).scripts?.['prepare'],
+      ]).toEqual([undefined, undefined, undefined])
+    })
+  })
+
+  describe('Scenario: A project whose git points at its own hooks', () => {
+    it('keeps them, and writes no hook', () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      scratch.setHooksPath('tools/hooks')
+
+      expect(setUp(scratch)).toMatchObject({
+        gitHooks: { _tag: 'Kept', place: "git's core.hooksPath (tools/hooks)" },
+      })
+      expect([
+        scratch.project.readText('.githooks/pre-commit'),
+        scratch.project.readText('commitlint.config.mjs'),
+        readPackageJson(scratch).scripts?.['prepare'],
+      ]).toEqual([undefined, undefined, undefined])
     })
   })
 
   describe('Scenario: The owner opts out of git hooks', () => {
-    it('writes none, records the choice, keeps it on a later run, and lets --git-hooks opt in again', () => {
+    it('writes none of the hooks and records the choice', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const optedOut = setUp(scratch, { gitHooks: false })
-      const later = setUp(scratch)
-      const afterLater = readPackageJson(scratch)
-      const hookAfterLater = scratch.project.readText('.githooks/pre-commit')
-      const optedIn = setUp(scratch, { gitHooks: true })
+      const answer = setUp(scratch, { gitHooks: false })
 
-      expect([optedOut, later, optedIn]).toMatchObject([
-        { gitHooks: { _tag: 'OptedOut' } },
-        { gitHooks: { _tag: 'OptedOut' } },
-        { gitHooks: { _tag: 'Written' } },
-      ])
-      expect(afterLater).toMatchObject({ 'oxc-config': { gitHooks: false } })
-      expect(afterLater.devDependencies).not.toHaveProperty('@commitlint/cli')
-      expect(afterLater.scripts).not.toHaveProperty('prepare')
-      expect(hookAfterLater).toBeUndefined()
+      expect(answer).toMatchObject({ gitHooks: { _tag: 'OptedOut' } })
+      expect(scratch.project.readText('.githooks/pre-commit')).toBeUndefined()
+      expect(readPackageJson(scratch)).toMatchObject({ 'oxc-config': { gitHooks: false } })
+      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty('@commitlint/cli')
+      expect(readPackageJson(scratch).scripts).not.toHaveProperty('prepare')
+    })
+  })
+
+  describe('Scenario: A project that opted out of git hooks, set up again', () => {
+    it('writes none of the hooks and keeps the record', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ 'oxc-config': { gitHooks: false } }),
+      })
+
+      const answer = setUp(scratch)
+
+      expect(answer).toMatchObject({ gitHooks: { _tag: 'OptedOut' } })
+      expect(scratch.project.readText('.githooks/pre-commit')).toBeUndefined()
+      expect(readPackageJson(scratch)).toMatchObject({ 'oxc-config': { gitHooks: false } })
+      expect(readPackageJson(scratch).devDependencies).not.toHaveProperty('@commitlint/cli')
+      expect(readPackageJson(scratch).scripts).not.toHaveProperty('prepare')
+    })
+  })
+
+  describe('Scenario: The owner opts back in to git hooks', () => {
+    it('writes the hooks and removes the record', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ 'oxc-config': { gitHooks: false } }),
+      })
+
+      const answer = setUp(scratch, { gitHooks: true })
+
+      expect(answer).toMatchObject({ gitHooks: { _tag: 'Written' } })
+      expect(scratch.project.readText('.githooks/pre-commit')).toBeDefined()
       expect(readPackageJson(scratch)).not.toHaveProperty('oxc-config')
+      expect(readPackageJson(scratch)).toMatchObject({
+        scripts: { prepare: 'git config core.hooksPath .githooks' },
+        devDependencies: { '@commitlint/cli': '21.3.0' },
+      })
     })
   })
 

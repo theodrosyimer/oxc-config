@@ -261,10 +261,9 @@ describe(SLICE, () => {
     })
   })
 
-  describe('Scenario: A monorepo with a format script under another name and TypeScript its tsconfigs leave out', () => {
-    it("removes the root's other format script, moves its hook, and gives the root's and each workspace's include what its oxlint lints", () => {
+  describe("Scenario: A monorepo's format script under another name", () => {
+    it("removes the root's other format script and moves its hook to the setup's name", () => {
       const hook = (command: string) => ['#!/bin/sh', command, ''].join('\n')
-      const tsconfig = (include: string) => `{ "include": [${include}] }\n`
       const scratch = createScratch({
         ...createMonorepoFiles(),
         'package.json': createPackageJsonFixture({
@@ -273,6 +272,25 @@ describe(SLICE, () => {
           scripts: { fmt: 'oxfmt .' },
         }),
         '.githooks/pre-commit': hook('pnpm fmt'),
+      })
+
+      setUp(scratch)
+
+      expect({
+        rootScripts: Object.keys(readPackageJson(scratch, 'package.json').scripts ?? {}),
+        hook: scratch.project.readText('.githooks/pre-commit'),
+      }).toEqual({
+        rootScripts: ['format', 'format:check', 'lint', 'lint:check', 'prepare'],
+        hook: hook('pnpm format'),
+      })
+    })
+  })
+
+  describe("Scenario: TypeScript a monorepo's tsconfigs leave out", () => {
+    it("gives the root's and each workspace's include what its oxlint lints", () => {
+      const tsconfig = (include: string) => `{ "include": [${include}] }\n`
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
         'tsconfig.json': tsconfig('"scripts"'),
         'scripts/check.ts': 'export {}\n',
         'tools/release.ts': 'export {}\n',
@@ -283,13 +301,9 @@ describe(SLICE, () => {
       setUp(scratch)
 
       expect({
-        rootScripts: Object.keys(readPackageJson(scratch, 'package.json').scripts ?? {}),
-        hook: scratch.project.readText('.githooks/pre-commit'),
         rootTsconfig: scratch.project.readText('tsconfig.json'),
         coreTsconfig: scratch.project.readText('packages/core/tsconfig.json'),
       }).toEqual({
-        rootScripts: ['format', 'format:check', 'lint', 'lint:check', 'prepare'],
-        hook: hook('pnpm format'),
         rootTsconfig: tsconfig('"scripts", "tools"'),
         coreTsconfig: tsconfig('"src", "scripts"'),
       })
@@ -297,22 +311,20 @@ describe(SLICE, () => {
   })
 
   describe('Scenario: A monorepo gets its git hooks at its root', () => {
-    it('writes them with prepare and commitlint from the catalog, and records the opt-outs as a single package does', () => {
+    it('writes them with prepare, and commitlint from the catalog', () => {
       const scratch = createScratch(createMonorepoFiles())
 
       const answer = setUp(scratch)
       const catalog: unknown = parse(scratch.project.readText('pnpm-workspace.yaml') ?? '')
-      const afterFirst = {
+
+      expect(answer).toMatchObject({ gitHooks: { _tag: 'Written' } })
+      expect({
         hooks: ['.githooks/pre-commit', '.githooks/commit-msg', 'commitlint.config.mjs'].map(
           (path) => scratch.project.readText(path) !== undefined,
         ),
         root: readPackageJson(scratch, 'package.json'),
         catalog,
-      }
-      setUp(scratch, new PackageManagerFake(), { gitHooks: false, lintStaged: false })
-
-      expect(answer).toMatchObject({ gitHooks: { _tag: 'Written' } })
-      expect(afterFirst).toMatchObject({
+      }).toMatchObject({
         hooks: [true, true, true],
         root: {
           scripts: { prepare: 'git config core.hooksPath .githooks' },
@@ -320,6 +332,15 @@ describe(SLICE, () => {
         },
         catalog: { catalog: { '@commitlint/cli': '21.3.0' } },
       })
+    })
+  })
+
+  describe("Scenario: A monorepo's root records its opt-outs", () => {
+    it('records both in the root package.json, as a single package records them', () => {
+      const scratch = createScratch(createMonorepoFiles())
+
+      setUp(scratch, new PackageManagerFake(), { gitHooks: false, lintStaged: false })
+
       expect(readPackageJson(scratch, 'package.json')).toMatchObject({
         'oxc-config': { gitHooks: false, lintStaged: false },
       })
