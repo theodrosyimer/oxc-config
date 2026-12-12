@@ -93,10 +93,7 @@ export default defineConfig({
   extends: [reactConfig],
   ignorePatterns: baseIgnorePatterns,
   // Your Tailwind CSS entry file (Uniwind: `global.css` at the project root).
-  settings: {
-    ...baseSettings,
-    'better-tailwindcss': { entryPoint: 'global.css' },
-  },
+  settings: { ...baseSettings, 'better-tailwindcss': { entryPoint: 'global.css' } },
 })
 ```
 
@@ -113,10 +110,7 @@ export default defineConfig({
   extends: [reactWebConfig],
   ignorePatterns: baseIgnorePatterns,
   // Your Tailwind CSS entry file.
-  settings: {
-    ...baseSettings,
-    'better-tailwindcss': { entryPoint: 'src/styles.css' },
-  },
+  settings: { ...baseSettings, 'better-tailwindcss': { entryPoint: 'src/styles.css' } },
 })
 ```
 
@@ -145,6 +139,12 @@ export default defineConfig({
   // sortTailwindcss: true,
 })
 ```
+
+The preset sets `objectWrap: 'collapse'`: an object goes on one line whenever it fits, however the
+source breaks it. With oxfmt's default, `preserve`, a line break after an object's `{` keeps it
+multi-line, and one pass was not final: a long method chain with an object argument took two
+passes to settle, so a file the pre-commit hook had just formatted could still fail
+`format:check` (oxfmt 0.82.0).
 
 ### package.json scripts
 
@@ -191,18 +191,14 @@ One extension covers both tools: `oxc.oxc-vscode`. It runs `oxlint --lsp` /
 `.vscode/extensions.json`
 
 ```json
-{
-  "recommendations": ["oxc.oxc-vscode"]
-}
+{ "recommendations": ["oxc.oxc-vscode"] }
 ```
 
 `.vscode/settings.json`
 
 ```jsonc
 {
-  "editor.codeActionsOnSave": {
-    "source.fixAll.oxc": "always",
-  },
+  "editor.codeActionsOnSave": { "source.fixAll.oxc": "always" },
   "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode", "editor.formatOnSave": true },
   "[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode", "editor.formatOnSave": true },
   "[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode", "editor.formatOnSave": true },
@@ -256,10 +252,7 @@ oxfmt.config.ts                    root: the formatter preset, for the whole rep
   "name": "@repo/config",
   "private": true,
   "type": "module",
-  "exports": {
-    "./oxlint/*": "./oxlint/*.js",
-    "./oxfmt": "./oxfmt/index.js",
-  },
+  "exports": { "./oxlint/*": "./oxlint/*.js", "./oxfmt": "./oxfmt/index.js" },
   "dependencies": {
     "@thyi/oxc-config": "^4.0.0",
     "oxfmt": "catalog:",

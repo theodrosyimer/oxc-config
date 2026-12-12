@@ -29,14 +29,19 @@ export const oxfmtConfig = {
   embeddedLanguageFormatting: 'auto',
   endOfLine: 'lf',
   jsxSingleQuote: true,
+  // An object is laid out from what fits, never from a line break in the source. With the default,
+  // `preserve`, an object stays multi-line when the source breaks the line after its `{`, so one
+  // pass was not final: the first broke a long `z.enum([…]).meta({ description })` chain, the
+  // break it put after `.meta({` made the second lay the chain out again, and a file lint-staged
+  // or the setup had just formatted failed `format:check` (measured on oxfmt 0.82.0, 2026-12-12;
+  // `collapse` settles in one pass).
+  objectWrap: 'collapse',
   printWidth: 100,
   semi: false,
   singleAttributePerLine: false,
   singleQuote: true,
   trailingComma: 'all',
-  sortImports: {
-    internalPattern: ['~/', '@/', '#', '@docker/', '@scripts/'],
-  },
+  sortImports: { internalPattern: ['~/', '@/', '#', '@docker/', '@scripts/'] },
   sortPackageJson: true,
   // Prose wraps at `printWidth`, except Markdown, which keeps its line breaks as written so
   // a long table row is never folded into a paragraph (taken from edec, 2026-12-10).
