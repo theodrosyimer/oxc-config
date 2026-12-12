@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.6.2](https://github.com/theodrosyimer/oxc-config/compare/4.6.1...4.6.2) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **setup:** keep a hook the project changed ([a1705cc](https://github.com/theodrosyimer/oxc-config/commit/a1705cc7f9046ac3e29232bfcfcba4ed9e2b5e4a))
+
 ## [4.6.1](https://github.com/theodrosyimer/oxc-config/compare/4.6.0...4.6.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
