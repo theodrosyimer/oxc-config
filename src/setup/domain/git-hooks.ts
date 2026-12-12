@@ -42,13 +42,42 @@ const HUSKY_HOOKS_PATH = '.husky/_'
 /** The line every hook release-it-config's setup wrote carries, in each of its versions. */
 const RELEASE_IT_CONFIG_MARK = "# Written by release-it-config setup; the project's own to change."
 
-/** The commitlint configuration release-it-config's setup wrote, in each of its versions. */
-const RELEASE_IT_CONFIG_COMMITLINT_CONFIGURATION =
-  "export default { extends: ['./node_modules/@thyi/release-it-config/commitlint.config.js'] }\n"
+/**
+ * Each file release-it-config's setup wrote, as it wrote it, in each of its versions (its
+ * `git-hooks.ts` at `38ce6f4`, `a390e94`, `682125f` and `a421131`): its first pre-commit hook, the
+ * later one, its commit-msg hook and its commitlint configuration.
+ */
+const RELEASE_IT_CONFIG_FILES = new Set([
+  [
+    "# lint-staged formats and lints the staged files with the project's lint-staged.config.js,",
+    '# which `oxc-config setup` writes; a project without one commits without it.',
+    RELEASE_IT_CONFIG_MARK,
+    'if [ -f lint-staged.config.js ]; then pnpm exec lint-staged; fi',
+    '',
+  ].join('\n'),
+  [
+    '# lint-staged formats and lints the staged files, as its configuration says (oxc-config setup',
+    '# installs it with its configuration); a project without lint-staged commits without it.',
+    RELEASE_IT_CONFIG_MARK,
+    'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi',
+    '',
+  ].join('\n'),
+  [
+    '# commitlint refuses a message the shared commitlint configuration refuses: only the commit',
+    "# types the release knows, and the owner's header and body rules.",
+    RELEASE_IT_CONFIG_MARK,
+    'pnpm exec commitlint --edit "$1"',
+    '',
+  ].join('\n'),
+  "export default { extends: ['./node_modules/@thyi/release-it-config/commitlint.config.js'] }\n",
+])
 
-/** Whether release-it-config's setup wrote the text: this setup's own since the hooks moved here. */
-const isWrittenByReleaseItConfig = (text: string): boolean =>
-  text.includes(RELEASE_IT_CONFIG_MARK) || text === RELEASE_IT_CONFIG_COMMITLINT_CONFIGURATION
+/**
+ * Whether release-it-config's setup wrote the text as it stands: this setup's own since the hooks
+ * moved here. A file the project changed afterwards, its mark line still in it, is the project's
+ * (contract's pre-commit hook, its contract checks added after release-it-config's lines).
+ */
+const isWrittenByReleaseItConfig = (text: string): boolean => RELEASE_IT_CONFIG_FILES.has(text)
 
 /** What points git at the hooks folder: one command, run by `prepare` at every install. */
 const ENABLE_HOOKS = `git config core.hooksPath ${HOOKS_FOLDER_PATH}`

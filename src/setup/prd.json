@@ -22,7 +22,7 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "No package.json; A pnpm workspace, which the monorepo slice sets up",
-            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include, An include list holding a bracket in a comment, TypeScript git ignores by a deeper path, TypeScript a negated .gitignore line keeps",
+            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A release-it-config hook the project extended, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include, An include list holding a bracket in a comment, TypeScript git ignores by a deeper path, TypeScript a negated .gitignore line keeps",
             "boundary": "A project on TypeScript 6 keeps it",
             "zero-one-many": "The owner sets up a Node package (no formatter, no linter before), A CI workflow running the old tools (many steps)",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
@@ -369,11 +369,21 @@
             {
               "scenario": "Hooks release-it-config's setup wrote",
               "given": [
-                "A package whose .githooks/pre-commit and .githooks/commit-msg carry release-it-config's line # Written by release-it-config setup; the project's own to change., and whose commitlint.config.mjs extends ./node_modules/@thyi/release-it-config/commitlint.config.js, as this repository had; its .husky/pre-commit, from release-it-config 1.0, carrying the same line"
+                "A package whose .githooks/pre-commit, .githooks/commit-msg and commitlint.config.mjs are exactly as release-it-config's setup wrote them, in any of its versions, as this repository had; its .husky/pre-commit as release-it-config 1.0 wrote it"
               ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "each replaced by the one this setup writes, never kept as the project's own: the git hooks left release-it-config's setup for this one"
+              }
+            },
+            {
+              "scenario": "A release-it-config hook the project extended",
+              "given": [
+                "A package whose .githooks/pre-commit is release-it-config's hook with the project's own line pnpm contract check added after it, as contract has"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": ".githooks/pre-commit kept as written: a hook the project changed is its own"
               }
             },
             {

@@ -33,6 +33,33 @@ const VERSIONS = {
   commitlintCli: '21.3.0',
 }
 
+/** The pre-commit hook release-it-config's setup wrote from 1.0.1 on, as it wrote it. */
+const RELEASE_IT_CONFIG_PRE_COMMIT_HOOK = [
+  '# lint-staged formats and lints the staged files, as its configuration says (oxc-config setup',
+  '# installs it with its configuration); a project without lint-staged commits without it.',
+  "# Written by release-it-config setup; the project's own to change.",
+  'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi',
+  '',
+].join('\n')
+
+/** The pre-commit hook release-it-config's first setup wrote, in husky's folder. */
+const RELEASE_IT_CONFIG_FIRST_PRE_COMMIT_HOOK = [
+  "# lint-staged formats and lints the staged files with the project's lint-staged.config.js,",
+  '# which `oxc-config setup` writes; a project without one commits without it.',
+  "# Written by release-it-config setup; the project's own to change.",
+  'if [ -f lint-staged.config.js ]; then pnpm exec lint-staged; fi',
+  '',
+].join('\n')
+
+/** The commit-msg hook release-it-config's setup wrote, the same in each of its versions. */
+const RELEASE_IT_CONFIG_COMMIT_MESSAGE_HOOK = [
+  '# commitlint refuses a message the shared commitlint configuration refuses: only the commit',
+  "# types the release knows, and the owner's header and body rules.",
+  "# Written by release-it-config setup; the project's own to change.",
+  'pnpm exec commitlint --edit "$1"',
+  '',
+].join('\n')
+
 /** This repository's root: the package a scratch project installs, with its own tools. */
 const OWN_ROOT = resolve(import.meta.dirname, '../../../..')
 
@@ -832,22 +859,11 @@ describe(SLICE, () => {
 
   describe("Scenario: Hooks release-it-config's setup wrote", () => {
     it('replaces each with the one this setup writes', () => {
-      const marked = (command: string) =>
-        [
-          '# What the hook does.',
-          "# Written by release-it-config setup; the project's own to change.",
-          command,
-          '',
-        ].join('\n')
       const scratch = createScratch({
         'package.json': createPackageJsonFixture(),
-        '.githooks/pre-commit': marked(
-          'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi',
-        ),
-        '.githooks/commit-msg': marked('pnpm exec commitlint --edit "$1"'),
-        '.husky/pre-commit': marked(
-          'if [ -f lint-staged.config.js ]; then pnpm exec lint-staged; fi',
-        ),
+        '.githooks/pre-commit': RELEASE_IT_CONFIG_PRE_COMMIT_HOOK,
+        '.githooks/commit-msg': RELEASE_IT_CONFIG_COMMIT_MESSAGE_HOOK,
+        '.husky/pre-commit': RELEASE_IT_CONFIG_FIRST_PRE_COMMIT_HOOK,
         'commitlint.config.mjs':
           "export default { extends: ['./node_modules/@thyi/release-it-config/commitlint.config.js'] }\n",
       })
@@ -861,7 +877,20 @@ describe(SLICE, () => {
           project.project.readText(path),
         )
       expect(read(scratch)).toEqual(read(reference))
-      expect(read(scratch).join('')).not.toContain('release-it-config')
+    })
+  })
+
+  describe('Scenario: A release-it-config hook the project extended', () => {
+    it('keeps it as written', () => {
+      const extended = `${RELEASE_IT_CONFIG_PRE_COMMIT_HOOK}pnpm contract check\n`
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        '.githooks/pre-commit': extended,
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('.githooks/pre-commit')).toBe(extended)
     })
   })
 

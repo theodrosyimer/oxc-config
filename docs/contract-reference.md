@@ -83,13 +83,13 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: In each git hook, a call of a format script under another name comes to run `format` or `format:check`, as in package.json.
 - **preCommitHook**:
   - **path**: .githooks/pre-commit
-  - **description**: The pre-commit hook, in git's own hooks folder, which package.json's `prepare` points git at (`git config core.hooksPath .githooks`): it runs `pnpm exec lint-staged` when lint-staged is installed (`node_modules/.bin/lint-staged`), and nothing in a project that opted out of it. Written executable when absent, or when release-it-config's setup wrote it (its line `# Written by release-it-config setup`), as the hooks moved from that setup to this one; one of the project's own is kept as written.
+  - **description**: The pre-commit hook, in git's own hooks folder, which package.json's `prepare` points git at (`git config core.hooksPath .githooks`): it runs `pnpm exec lint-staged` when lint-staged is installed (`node_modules/.bin/lint-staged`), and nothing in a project that opted out of it. Written executable when absent, or when its text is exactly one release-it-config's setup wrote, in any of its versions, as the hooks moved from that setup to this one; one of the project's own is kept as written, a release-it-config hook the project changed included.
 - **commitMessageHook**:
   - **path**: .githooks/commit-msg
   - **description**: The commit-msg hook: it runs `pnpm exec commitlint --edit "$1"`, so a commit whose message the commitlint preset refuses never happens. Written executable as the pre-commit hook is.
 - **huskyHooks**:
   - **path**: .husky
-  - **description**: Husky's folder (husky is no longer maintained): each hook it holds moves to `.githooks` as written, unless `.githooks` holds one by that name or release-it-config's setup wrote it, then the folder goes, with husky from devDependencies and `prepare`.
+  - **description**: Husky's folder (husky is no longer maintained): each hook it holds moves to `.githooks` as written, unless `.githooks` holds one by that name or the hook is exactly one release-it-config's setup wrote, then the folder goes, with husky from devDependencies and `prepare`.
 - **commitlintConfiguration**:
   - **path**: commitlint.config.mjs
   - **description**: Re-exports `@thyi/oxc-config/commitlint`: the commit types the release configuration knows, and edec's rules for the header and the body. Written when the project has no commitlint configuration of its own; the one release-it-config's setup wrote (extending `./node_modules/@thyi/release-it-config/commitlint.config.js`) is replaced.
