@@ -46,7 +46,9 @@
     "!react-native/**/*.test.js",
     "dist",
     "lint-staged.d.ts",
-    "lint-staged.js"
+    "lint-staged.js",
+    "commitlint.d.ts",
+    "commitlint.js"
   ],
   "type": "module",
   "main": "index.js",
@@ -81,6 +83,10 @@
     "./lint-staged": {
       "types": "./lint-staged.d.ts",
       "default": "./lint-staged.js"
+    },
+    "./commitlint": {
+      "types": "./commitlint.d.ts",
+      "default": "./commitlint.js"
     }
   },
   "publishConfig": {
@@ -103,6 +109,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
+    "@commitlint/config-conventional": "21.3.0",
     "@oxlint/plugins": "^1.97.0",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@tanstack/eslint-plugin-query": "^5.108.7",
@@ -117,6 +124,8 @@
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
+    "@commitlint/lint": "21.3.0",
+    "@commitlint/load": "21.3.0",
     "@release-it/conventional-changelog": "12.0.2",
     "@thyi/release-it-config": "1.1.2",
     "@types/node": "26.6.11",

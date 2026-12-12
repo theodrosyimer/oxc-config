@@ -168,6 +168,19 @@ export default defineConfig({
 }
 ```
 
+### commitlint — `commitlint.config.mjs`
+
+```js
+export { default } from '@thyi/oxc-config/commitlint'
+```
+
+The commit messages every project accepts: the commit types the release
+configuration knows (`COMMIT_TYPES`, exported beside it), a lower-case subject,
+a header of at most 50 characters, a blank line before the body, body lines of
+at most 72. It extends `@commitlint/config-conventional` by its path inside this
+package, so a pnpm project needs only `@commitlint/cli`; the commit-msg hook
+runs `pnpm exec commitlint --edit "$1"`.
+
 ## Editor setup (VS Code / Cursor)
 
 One extension covers both tools: `oxc.oxc-vscode`. It runs `oxlint --lsp` /
