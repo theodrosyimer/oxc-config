@@ -579,6 +579,64 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: An include list holding a bracket in a comment', () => {
+    it('adds the folder after the last entry and keeps the comment', () => {
+      const tsconfig = (entries: string) =>
+        [
+          '{',
+          '  "include": [',
+          '    // the command line [and its tests]',
+          `    ${entries}`,
+          '  ]',
+          '}',
+          '',
+        ].join('\n')
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': tsconfig('"src"'),
+        'src/cli.ts': 'export {}\n',
+        'scripts/record.ts': 'export {}\n',
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('tsconfig.json')).toBe(tsconfig('"src", "scripts"'))
+    })
+  })
+
+  describe('Scenario: TypeScript git ignores by a deeper path', () => {
+    it('leaves the tsconfig as written: oxlint lints nothing in the folder', () => {
+      const tsconfig = '{ "include": ["src"] }\n'
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': tsconfig,
+        '.gitignore': 'tools/generated/\n',
+        'src/cli.ts': 'export {}\n',
+        'tools/generated/client.ts': 'export {}\n',
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('tsconfig.json')).toBe(tsconfig)
+    })
+  })
+
+  describe('Scenario: TypeScript a negated .gitignore line keeps', () => {
+    it('adds the folder holding the file git keeps', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': '{ "include": ["src"] }\n',
+        '.gitignore': '*.ts\n!keep.ts\n',
+        'src/cli.ts': 'export {}\n',
+        'scripts/keep.ts': 'export {}\n',
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('tsconfig.json')).toBe('{ "include": ["src", "scripts"] }\n')
+    })
+  })
+
   describe('Scenario: The owner opts out of lint-staged', () => {
     it('writes none and records the choice', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })

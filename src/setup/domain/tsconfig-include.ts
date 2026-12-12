@@ -2,55 +2,76 @@
  * tsconfig.json's `include`, grown to every file oxlint lints: `lint:check`'s `--type-check` reads
  * a file outside the tsconfig with no compiler options, so release-it-config's `scripts/`, which
  * its include left out, failed with no Node types (`TS2591`). The setup adds each folder, and each
- * file at the root, that holds TypeScript oxlint lints and the include leaves out, by editing the
- * text, so the project's comments stay. It adds nothing the project excludes, nothing the presets
- * or `.gitignore` ignore (oxlint skips both: measured on oxlint 1.97.0, which lints hidden folders
- * but not gitignored ones), and nothing to a tsconfig with no `include`: it holds every file, or
- * only the `files` it names (a monorepo root's solution file, `"files": []`), the project's choice.
+ * file at the root, that holds TypeScript oxlint lints and the include leaves out, the list edited
+ * in the text (`jsonc-list.ts`), so the project's comments stay. It adds nothing the project
+ * excludes, nothing the presets or `.gitignore` ignore, read as git reads it (`ignore`: a negated
+ * line, a deeper path), since oxlint skips both (measured on oxlint 1.97.0, which lints hidden
+ * folders and `.d.ts` files but not gitignored ones), and nothing to a tsconfig with no `include`:
+ * it holds every file, or only the `files` it names (a monorepo root's solution file,
+ * `"files": []`), the project's choice.
  */
 import { baseIgnorePatterns } from '@thyi/oxc-config'
+import ignore from 'ignore'
 
 import { GITIGNORE_PATH, TSCONFIG_PATH } from '#/setup/contracts/project-layout'
+import { addToJsoncList, findJsoncList } from '#/setup/domain/jsonc-list'
 import type { ProjectPort } from '#/setup/domain/project.port'
 
 const TYPESCRIPT_FILE = /\.[cm]?tsx?$/
-const INCLUDE_LIST = /("include"\s*:\s*\[)([^\]]*?)(\s*\])/
-const EXCLUDE_LIST = /"exclude"\s*:\s*\[([^\]]*)\]/
-const QUOTED = /"([^"]*)"/g
 const GLOB_SEGMENT = /[*?[{]/
 const ANY_DEPTH_FOLDER = /^\*\*\/([^*/]+)\/\*\*$/
 
-const escapeForPattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** The folders the presets ignore wherever they are (`**\/dist/**`): never walked into. */
+const PRESET_IGNORED_FOLDERS = new Set(
+  baseIgnorePatterns.flatMap((pattern) => {
+    const folder = ANY_DEPTH_FOLDER.exec(pattern)?.[1]
 
-/** A name pattern of `.gitignore` or the presets (`oxlint.config.*`) as a regular expression. */
-const toNamePattern = (glob: string): RegExp =>
-  new RegExp(`^${glob.split('*').map(escapeForPattern).join('[^/]*')}$`)
+    return folder === undefined ? [] : [folder]
+  }),
+)
 
-/** The names the presets ignore wherever they are: `**\/dist/**` and `oxlint.config.*`. */
-const PRESET_IGNORED_NAMES: Array<RegExp> = baseIgnorePatterns.flatMap((pattern) => {
-  const folder = ANY_DEPTH_FOLDER.exec(pattern)?.[1]
-
-  if (folder !== undefined) return [toNamePattern(folder)]
-
-  return pattern.includes('/') ? [] : [toNamePattern(pattern)]
-})
+/** Whether oxlint skips a path, given from the folder it runs in; a folder's path ends with `/`. */
+type IsIgnored = (path: string) => boolean
 
 /**
- * The names `.gitignore` ignores wherever they are: a line with no slash inside it (`tmp/`,
- * `*.log`); a negated line and a deeper path are left to git.
+ * What oxlint skips in a folder: `.git`, what the presets ignore and what `.gitignore` names, the
+ * root's and the folder's own, each read from where it sits.
  */
-const readGitignoredNames = (gitignore: string | undefined): Array<RegExp> =>
-  (gitignore ?? '')
-    .split('\n')
-    .map((line) => line.trim().replace(/^\//, '').replace(/\/$/, ''))
-    .filter(
-      (line) =>
-        line !== '' && !line.startsWith('#') && !line.startsWith('!') && !line.includes('/'),
-    )
-    .map(toNamePattern)
+const createIsIgnored = (project: ProjectPort, prefix: string): IsIgnored => {
+  const fromFolder = ignore()
+    .add([...baseIgnorePatterns])
+    .add(prefix === '' ? '' : (project.readText(`${prefix}${GITIGNORE_PATH}`) ?? ''))
+  const fromRoot = ignore().add(project.readText(GITIGNORE_PATH) ?? '')
 
-const readQuoted = (list: string | undefined): Array<string> =>
-  [...(list ?? '').matchAll(QUOTED)].flatMap(([, entry]) => (entry === undefined ? [] : [entry]))
+  return (path) => {
+    const name = path.replace(/\/$/, '').split('/').at(-1) ?? ''
+
+    return (
+      name === '.git' ||
+      (path.endsWith('/') && PRESET_IGNORED_FOLDERS.has(name)) ||
+      fromFolder.ignores(path) ||
+      fromRoot.ignores(`${prefix}${path}`)
+    )
+  }
+}
+
+/** Whether a folder, given from the folder oxlint runs in, holds TypeScript it lints. */
+const holdsLintedTypeScript = (
+  project: ProjectPort,
+  prefix: string,
+  folder: string,
+  isIgnored: IsIgnored,
+): boolean =>
+  project
+    .listFiles(`${prefix}${folder}`)
+    .some((name) => TYPESCRIPT_FILE.test(name) && !isIgnored(`${folder}/${name}`)) ||
+  project
+    .listFolders(`${prefix}${folder}`)
+    .some(
+      (name) =>
+        !isIgnored(`${folder}/${name}/`) &&
+        holdsLintedTypeScript(project, prefix, `${folder}/${name}`, isIgnored),
+    )
 
 /** The part of an include or exclude entry before its first glob: `src/**\/*.ts` is `src`. */
 const getBase = (entry: string): string => {
@@ -70,25 +91,6 @@ const isReached = (path: string, includeBases: Array<string>): boolean =>
 const isExcluded = (path: string, excludeBases: Array<string>): boolean =>
   excludeBases.some((base) => base !== '' && isWithin(path, base))
 
-const isIgnored = (name: string, ignored: Array<RegExp>): boolean =>
-  name === '.git' || ignored.some((pattern) => pattern.test(name))
-
-/** Whether a folder holds, at any depth, a TypeScript file oxlint lints. */
-const holdsLintedTypeScript = (
-  project: ProjectPort,
-  folder: string,
-  ignored: Array<RegExp>,
-): boolean =>
-  project
-    .listFiles(folder)
-    .some((name) => TYPESCRIPT_FILE.test(name) && !isIgnored(name, ignored)) ||
-  project
-    .listFolders(folder)
-    .some(
-      (name) =>
-        !isIgnored(name, ignored) && holdsLintedTypeScript(project, `${folder}/${name}`, ignored),
-    )
-
 /**
  * The tsconfig.json of a folder (`.`, the project's root, or a monorepo's workspace) with what
  * oxlint lints there and its include leaves out added; none when nothing is. `leftToWorkspaces`
@@ -102,44 +104,26 @@ export const planTsconfig = (
   const prefix = folder === '.' ? '' : `${folder}/`
   const path = `${prefix}${TSCONFIG_PATH}`
   const tsconfig = project.readText(path)
-  const includeList = tsconfig === undefined ? undefined : INCLUDE_LIST.exec(tsconfig)
+  const include = tsconfig === undefined ? undefined : findJsoncList(tsconfig, 'include')
 
-  if (tsconfig === undefined || includeList === null || includeList === undefined) return []
-  const includeBases = readQuoted(includeList[2]).map(getBase)
-  const excludeBases = readQuoted(EXCLUDE_LIST.exec(tsconfig)?.[1]).map(getBase)
-  const ignored = [
-    ...PRESET_IGNORED_NAMES,
-    ...readGitignoredNames(project.readText(GITIGNORE_PATH)),
-    ...(prefix === '' ? [] : readGitignoredNames(project.readText(`${prefix}${GITIGNORE_PATH}`))),
-  ]
-  const lintedAtRoot = [
+  if (tsconfig === undefined || include === undefined) return []
+  const includeBases = include.entries.map(getBase)
+  const excludeBases = (findJsoncList(tsconfig, 'exclude')?.entries ?? []).map(getBase)
+  const isIgnored = createIsIgnored(project, prefix)
+  const linted = [
     ...project
       .listFolders(folder)
       .filter(
         (name) =>
           !leftToWorkspaces.includes(name) &&
-          !isIgnored(name, ignored) &&
-          holdsLintedTypeScript(project, `${prefix}${name}`, ignored),
+          !isIgnored(`${name}/`) &&
+          holdsLintedTypeScript(project, prefix, name, isIgnored),
       ),
-    ...project
-      .listFiles(folder)
-      .filter((name) => TYPESCRIPT_FILE.test(name) && !isIgnored(name, ignored)),
+    ...project.listFiles(folder).filter((name) => TYPESCRIPT_FILE.test(name) && !isIgnored(name)),
   ]
-  const missing = lintedAtRoot.filter(
+  const missing = linted.filter(
     (entry) => !isReached(entry, includeBases) && !isExcluded(entry, excludeBases),
   )
 
-  if (missing.length === 0) return []
-  const added = missing.map((entry) => JSON.stringify(entry)).join(', ')
-
-  return [
-    [
-      path,
-      tsconfig.replace(
-        INCLUDE_LIST,
-        (_match, opening: string, entries: string, closing: string) =>
-          `${opening}${entries}${entries.trim() === '' ? '' : ', '}${added}${closing}`,
-      ),
-    ],
-  ]
+  return missing.length === 0 ? [] : [[path, addToJsoncList(tsconfig, include, missing)]]
 }

@@ -22,7 +22,7 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "No package.json; A pnpm workspace, which the monorepo slice sets up",
-            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include",
+            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include, An include list holding a bracket in a comment, TypeScript git ignores by a deeper path, TypeScript a negated .gitignore line keeps",
             "boundary": "A project on TypeScript 6 keeps it",
             "zero-one-many": "The owner sets up a Node package (no formatter, no linter before), A CI workflow running the old tools (many steps)",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
@@ -226,6 +226,36 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "tsconfig.json left as written: it holds every file, or only the files it names"
+              }
+            },
+            {
+              "scenario": "An include list holding a bracket in a comment",
+              "given": [
+                "A package whose tsconfig.json's include list holds the comment // the command line [and its tests] above \"src\", with scripts/record.ts beside src"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "the include list gains scripts after src, the comment kept"
+              }
+            },
+            {
+              "scenario": "TypeScript git ignores by a deeper path",
+              "given": [
+                "A package whose .gitignore holds tools/generated/, tools/generated/client.ts the only TypeScript in tools, and whose tsconfig.json includes src"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "tsconfig.json left as written: oxlint lints nothing in tools"
+              }
+            },
+            {
+              "scenario": "TypeScript a negated .gitignore line keeps",
+              "given": [
+                "A package whose .gitignore holds *.ts and !keep.ts, scripts/keep.ts beside src, and whose tsconfig.json includes src"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "the include gains scripts: oxlint lints scripts/keep.ts"
               }
             },
             {
