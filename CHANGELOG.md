@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.6.1](https://github.com/theodrosyimer/oxc-config/compare/4.6.0...4.6.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **setup:** read tsconfig and .gitignore whole ([a6cae43](https://github.com/theodrosyimer/oxc-config/commit/a6cae435308e982afef987effa5752469b3fe982))
+
 ## [4.6.0](https://github.com/theodrosyimer/oxc-config/compare/4.5.2...4.6.0) (2026-12-12)
 
 ### ✨ Features
