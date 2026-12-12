@@ -27,9 +27,7 @@ const unnecessaryArrayMessage =
 // Tests
 // ------------------------------------------------------------------------------
 const config = {
-  settings: {
-    'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'],
-  },
+  settings: { 'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'] },
 }
 
 const ruleTester = new RuleTester({
@@ -47,21 +45,11 @@ const tests = {
       });
     `,
     },
-    {
-      code: '<App>foo</App>',
-    },
-    {
-      code: '<App style={woop}>foo</App>',
-    },
-    {
-      code: '<App style={{woop: "woop"}}>foo</App>',
-    },
-    {
-      code: '<App style={[woope, wap]}>foo</App>',
-    },
-    {
-      code: '<App className="asdf" style={woop}>foo</App>',
-    },
+    { code: '<App>foo</App>' },
+    { code: '<App style={woop}>foo</App>' },
+    { code: '<App style={{woop: "woop"}}>foo</App>' },
+    { code: '<App style={[woope, wap]}>foo</App>' },
+    { code: '<App className="asdf" style={woop}>foo</App>' },
   ],
 
   invalid: [

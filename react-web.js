@@ -17,15 +17,10 @@ const [lineWrappingSeverity, lineWrappingOptions] =
 /** @type {OxlintConfig} */
 const reactWebConfig = {
   extends: [oxcBase],
-  options: {
-    typeAware: true,
-  },
+  options: { typeAware: true },
   plugins: [...(oxcBase.plugins ?? []), 'react', 'react-perf'],
   jsPlugins: reactJsPlugins,
-  env: {
-    node: true,
-    browser: true,
-  },
+  env: { node: true, browser: true },
   rules: {
     ...reactRules,
     // EXPECTS THE OWNER'S DESIGN-TOKEN SYSTEM in every project (owner, 2026-12-10): class
@@ -62,19 +57,10 @@ const reactWebConfig = {
     ],
     'typescript/no-require-imports': [
       'error',
-      {
-        allow: ['@/scripts/*', 'tailwindcss-animate', 'package.json', 'node:', 'zod', 'dotenv'],
-      },
+      { allow: ['@/scripts/*', 'tailwindcss-animate', 'package.json', 'node:', 'zod', 'dotenv'] },
     ],
   },
-  overrides: [
-    {
-      files: ['**/*.tsx', '**/*.jsx'],
-      rules: {
-        'react/react-in-jsx-scope': 'off',
-      },
-    },
-  ],
+  overrides: [{ files: ['**/*.tsx', '**/*.jsx'], rules: { 'react/react-in-jsx-scope': 'off' } }],
 }
 
 export default reactWebConfig

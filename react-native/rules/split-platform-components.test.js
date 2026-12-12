@@ -107,11 +107,7 @@ const tests = {
         }
       });
     `,
-      options: [
-        {
-          iosPathRegex: '\\.ios(\\.test)?\\.js$',
-        },
-      ],
+      options: [{ iosPathRegex: '\\.ios(\\.test)?\\.js$' }],
       filename: 'Hello.ios.test.js',
     },
     {
@@ -126,11 +122,7 @@ const tests = {
         }
       });
     `,
-      options: [
-        {
-          androidPathRegex: '\\.android(\\.test)?\\.js$',
-        },
-      ],
+      options: [{ androidPathRegex: '\\.android(\\.test)?\\.js$' }],
       filename: 'Hello.android.test.js',
     },
   ],
@@ -149,11 +141,7 @@ const tests = {
       });
     `,
       filename: 'Hello.js',
-      errors: [
-        {
-          message: 'Android components should be placed in android files',
-        },
-      ],
+      errors: [{ message: 'Android components should be placed in android files' }],
     },
     {
       code: `
@@ -168,11 +156,7 @@ const tests = {
       });
     `,
       filename: 'Hello.js',
-      errors: [
-        {
-          message: 'IOS components should be placed in ios files',
-        },
-      ],
+      errors: [{ message: 'IOS components should be placed in ios files' }],
     },
     {
       code: `
@@ -189,12 +173,8 @@ const tests = {
     `,
       filename: 'Hello.js',
       errors: [
-        {
-          message: "IOS and Android components can't be mixed",
-        },
-        {
-          message: "IOS and Android components can't be mixed",
-        },
+        { message: "IOS and Android components can't be mixed" },
+        { message: "IOS and Android components can't be mixed" },
       ],
     },
     {
@@ -204,11 +184,7 @@ const tests = {
       } from 'react-native'
     `,
       filename: 'Hello.js',
-      errors: [
-        {
-          message: 'Android components should be placed in android files',
-        },
-      ],
+      errors: [{ message: 'Android components should be placed in android files' }],
     },
     {
       code: `
@@ -217,11 +193,7 @@ const tests = {
       } from 'react-native'
     `,
       filename: 'Hello.js',
-      errors: [
-        {
-          message: 'IOS components should be placed in ios files',
-        },
-      ],
+      errors: [{ message: 'IOS components should be placed in ios files' }],
     },
     {
       code: `
@@ -232,12 +204,8 @@ const tests = {
     `,
       filename: 'Hello.js',
       errors: [
-        {
-          message: "IOS and Android components can't be mixed",
-        },
-        {
-          message: "IOS and Android components can't be mixed",
-        },
+        { message: "IOS and Android components can't be mixed" },
+        { message: "IOS and Android components can't be mixed" },
       ],
     },
   ],
@@ -261,10 +229,6 @@ const asJs = (name) => name.replace(/\.jsx$/, '.js')
 const seenAsJs = {
   ...rule,
   createOnce: (context) =>
-    rule.createOnce(
-      Object.create(context, {
-        filename: { get: () => asJs(context.filename) },
-      }),
-    ),
+    rule.createOnce(Object.create(context, { filename: { get: () => asJs(context.filename) } })),
 }
 ruleTester.run('split-platform-components', seenAsJs, tests)

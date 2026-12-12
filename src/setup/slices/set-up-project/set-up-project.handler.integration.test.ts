@@ -85,10 +85,7 @@ const setUp = (
     scratch.project,
     packageManager,
     new GitCliRepository(scratch.root),
-  ).execute({
-    versions: VERSIONS,
-    ...input,
-  })
+  ).execute({ versions: VERSIONS, ...input })
 
 /** This package installed in the scratch project, as `pnpm install` would: this repository, linked. */
 const linkThisPackage = (scratch: ScratchProject): void => {
@@ -1040,10 +1037,7 @@ describe(SLICE, () => {
     it('refuses, writing nothing', () => {
       const scratch = createScratch({})
 
-      expect(setUp(scratch)).toMatchObject({
-        _tag: 'Refused',
-        error: { code: 'NO_PACKAGE_JSON' },
-      })
+      expect(setUp(scratch)).toMatchObject({ _tag: 'Refused', error: { code: 'NO_PACKAGE_JSON' } })
       expect(scratch.project.readText('oxlint.config.ts')).toBeUndefined()
     })
   })

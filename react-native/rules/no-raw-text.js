@@ -48,14 +48,7 @@ export default defineRule({
     schema: [
       {
         type: 'object',
-        properties: {
-          skip: {
-            type: 'array',
-            items: {
-              type: 'string',
-            },
-          },
-        },
+        properties: { skip: { type: 'array', items: { type: 'string' } } },
         additionalProperties: false,
       },
     ],

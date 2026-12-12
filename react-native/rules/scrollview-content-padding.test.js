@@ -6,9 +6,7 @@ import rule from './scrollview-content-padding.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const message = (cls) =>
   `Padding \`${cls}\` on the ScrollView itself clips its content at the edges. Fix: move it to the content container — \`contentContainerClassName="${cls}"\`.`

@@ -72,9 +72,7 @@ const fragmentText = (node, sourceCode) => {
 export default defineRule({
   meta: {
     type: 'problem',
-    docs: {
-      description: 'Disallow class names built from a value at runtime',
-    },
+    docs: { description: 'Disallow class names built from a value at runtime' },
     schema: [],
   },
   createOnce(context) {

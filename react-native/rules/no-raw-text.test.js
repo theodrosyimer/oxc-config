@@ -137,11 +137,7 @@ const tests = {
           }
         }
       `,
-      errors: [
-        {
-          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
-        },
-      ],
+      errors: [{ message: 'Raw text (some text) cannot be used outside of a <Text> tag' }],
     },
     {
       code: `
@@ -153,9 +149,7 @@ const tests = {
         }
       `,
       errors: [
-        {
-          message: 'Raw text (TemplateLiteral: text) cannot be used outside of a <Text> tag',
-        },
+        { message: 'Raw text (TemplateLiteral: text) cannot be used outside of a <Text> tag' },
       ],
     },
     {
@@ -166,11 +160,7 @@ const tests = {
           }
         }
       `,
-      errors: [
-        {
-          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
-        },
-      ],
+      errors: [{ message: 'Raw text (some text) cannot be used outside of a <Text> tag' }],
     },
     {
       code: `
@@ -180,11 +170,7 @@ const tests = {
           }
         }
       `,
-      errors: [
-        {
-          message: 'Whitespace(s) cannot be used outside of a <Text> tag',
-        },
-      ],
+      errors: [{ message: 'Whitespace(s) cannot be used outside of a <Text> tag' }],
     },
     {
       code: `
@@ -192,11 +178,7 @@ const tests = {
         <Component>some text</Component>
       `,
       options: [{ skip: ['Title'] }],
-      errors: [
-        {
-          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
-        },
-      ],
+      errors: [{ message: 'Raw text (some text) cannot be used outside of a <Text> tag' }],
     },
     {
       code: `
@@ -204,11 +186,7 @@ const tests = {
         <Component>some text</Component>
       `,
       options: [{ skip: ['Component.Text'] }],
-      errors: [
-        {
-          message: 'Raw text (some text) cannot be used outside of a <Text> tag',
-        },
-      ],
+      errors: [{ message: 'Raw text (some text) cannot be used outside of a <Text> tag' }],
     },
     {
       // Tests fix to https://github.com/Intellicode/eslint-plugin-react-native/issues/270
@@ -216,20 +194,14 @@ const tests = {
       code: `
         return <MyComponent myFunctionProp={() => {}}>my children</MyComponent>;
       `,
-      errors: [
-        {
-          message: 'Raw text (my children) cannot be used outside of a <Text> tag',
-        },
-      ],
+      errors: [{ message: 'Raw text (my children) cannot be used outside of a <Text> tag' }],
     },
   ],
 }
 
 const config = {}
 
-const TSConfig = {
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-}
+const TSConfig = { languageOptions: { parserOptions: { lang: 'tsx' } } }
 
 tests.valid.forEach((t) => Object.assign(t, config))
 tests.invalid.forEach((t) => Object.assign(t, config))

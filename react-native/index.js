@@ -33,9 +33,7 @@ import splitPlatformComponents from './rules/split-platform-components.js'
 import withUniwindModuleScope from './rules/with-uniwind-module-scope.js'
 
 export default eslintCompatPlugin({
-  meta: {
-    name: 'react-native',
-  },
+  meta: { name: 'react-native' },
   rules: {
     'animate-transform-opacity': animateTransformOpacity,
     'no-banned-imports': noBannedImports,

@@ -228,9 +228,7 @@ export const reactNativeGlobals = {
 /** @type {OxlintConfig} */
 const reactConfig = {
   extends: [oxcBase],
-  options: {
-    typeAware: true,
-  },
+  options: { typeAware: true },
   plugins: [...(oxcBase.plugins ?? []), 'react', 'react-perf'],
   jsPlugins: [...reactJsPlugins, reactNativePluginPath],
   globals: reactNativeGlobals,
@@ -240,11 +238,7 @@ const reactConfig = {
       'error',
       {
         allowForKnownSafeCalls: [
-          {
-            from: 'package',
-            name: ['preventAutoHideAsync', 'hideAsync'],
-            package: 'expo-router',
-          },
+          { from: 'package', name: ['preventAutoHideAsync', 'hideAsync'], package: 'expo-router' },
           { from: 'package', name: 'init', package: 'i18next' },
           { from: 'file', name: 'invalidateQueries' },
         ],
@@ -294,9 +288,7 @@ const reactConfig = {
         'react-native/no-inline-styles': 'warn',
         'react-native/no-raw-text': [
           'warn',
-          {
-            skip: ['TextInput', 'ThemedText', 'ThemedView', 'ButtonText', 'Button.Text'],
-          },
+          { skip: ['TextInput', 'ThemedText', 'ThemedView', 'ButtonText', 'Button.Text'] },
         ],
       },
     },

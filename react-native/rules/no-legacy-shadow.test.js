@@ -6,9 +6,7 @@ import rule from './no-legacy-shadow.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const message = (prop) =>
   `\`${prop}\` is a legacy shadow style. Fix: use one CSS \`boxShadow\` string instead — \`boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)"\` — or a className token: shadow-elevation-low, shadow-elevation-medium or shadow-elevation-high.`

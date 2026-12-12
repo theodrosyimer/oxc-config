@@ -61,9 +61,7 @@ const returnedObjects = (worklet) => {
 export default defineRule({
   meta: {
     type: 'suggestion',
-    docs: {
-      description: 'Allow only transform and opacity in useAnimatedStyle',
-    },
+    docs: { description: 'Allow only transform and opacity in useAnimatedStyle' },
     schema: [],
   },
   createOnce(context) {

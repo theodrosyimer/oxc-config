@@ -52,9 +52,7 @@ const isStyleObject = (node) => {
 export default defineRule({
   meta: {
     type: 'suggestion',
-    docs: {
-      description: 'Require boxShadow instead of the legacy shadow styles',
-    },
+    docs: { description: 'Require boxShadow instead of the legacy shadow styles' },
     schema: [],
   },
   createOnce(context) {

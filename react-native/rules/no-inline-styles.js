@@ -10,9 +10,7 @@ import { astHelpers } from '../ast-helpers.js'
 import { StyleSheets } from '../style-sheets.js'
 
 export default defineRule({
-  meta: {
-    schema: [],
-  },
+  meta: { schema: [] },
   createOnce(context) {
     let styleSheets
 

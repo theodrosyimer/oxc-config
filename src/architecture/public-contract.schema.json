@@ -20,10 +20,7 @@
       "3": "The project is set up, but a run failed (`runs`): `pnpm install` or `pnpm format` failed, or oxlint reports problems `--fix` could not fix, which `pnpm lint:check` lists."
     },
     "packageScripts": {
-      "format": {
-        "command": "oxfmt",
-        "description": "Formats the project."
-      },
+      "format": { "command": "oxfmt", "description": "Formats the project." },
       "format:check": {
         "command": "oxfmt --check",
         "description": "Fails on a file oxfmt would change; what CI runs."

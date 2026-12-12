@@ -274,9 +274,7 @@ const tests = {
           })
         `,
       errors: [
-        {
-          message: "Expected class names to be in ascending order. 'a' should be before 'b'.",
-        },
+        { message: "Expected class names to be in ascending order. 'a' should be before 'b'." },
       ],
     },
     {
@@ -300,9 +298,7 @@ const tests = {
           })
         `,
       errors: [
-        {
-          message: "Expected class names to be in ascending order. 'c' should be before 'd'.",
-        },
+        { message: "Expected class names to be in ascending order. 'c' should be before 'd'." },
       ],
     },
     {
@@ -319,9 +315,7 @@ const tests = {
           })
         `,
       errors: [
-        {
-          message: "Expected class names to be in ascending order. 'a' should be before 'b'.",
-        },
+        { message: "Expected class names to be in ascending order. 'a' should be before 'b'." },
       ],
     },
     {
@@ -398,9 +392,7 @@ const tests = {
         {
           message: "Expected style properties to be in ascending order. 'c' should be before 'd'.",
         },
-        {
-          message: "Expected class names to be in ascending order. 'c' should be before 'd'.",
-        },
+        { message: "Expected class names to be in ascending order. 'c' should be before 'd'." },
       ],
     },
     {
@@ -446,9 +438,7 @@ const tests = {
         {
           message: "Expected style properties to be in ascending order. 'c' should be before 'd'.",
         },
-        {
-          message: "Expected class names to be in ascending order. 'c' should be before 'd'.",
-        },
+        { message: "Expected class names to be in ascending order. 'c' should be before 'd'." },
       ],
     },
     {
@@ -671,9 +661,7 @@ const tests = {
 }
 
 const config = {
-  settings: {
-    'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'],
-  },
+  settings: { 'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'] },
 }
 
 tests.valid.forEach((t) => Object.assign(t, config))

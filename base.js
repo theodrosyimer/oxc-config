@@ -281,13 +281,7 @@ export const baseRules = {
   // assertions — so `satisfies` + `as const` idioms keep working.
   // The interop exception lives in baseOverrides below, by path.
   'typescript/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
-  'typescript/no-unused-vars': [
-    'error',
-    {
-      argsIgnorePattern: '^_',
-      varsIgnorePattern: '^_',
-    },
-  ],
+  'typescript/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
 }
 
 /**
@@ -298,14 +292,7 @@ export const baseRules = {
  */
 /** @type {NonNullable<OxlintConfig['rules']>} */
 export const baseTypeAwareRules = {
-  'typescript/no-misused-promises': [
-    'error',
-    {
-      checksVoidReturn: {
-        attributes: false,
-      },
-    },
-  ],
+  'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
   'typescript/no-unnecessary-condition': 'error',
   'typescript/no-unsafe-argument': 'warn',
   'typescript/require-await': 'off',
@@ -419,9 +406,7 @@ export const baseOverrides = [
     // Test-specific overrides. `env.jest` covers Vitest's jest-compatible
     // globals (describe/it/expect/vi-adjacent lifecycle hooks).
     files: ['tests/**/*.ts', '**/*spec.ts', '**/*test.ts'],
-    env: {
-      jest: true,
-    },
+    env: { jest: true },
     rules: {
       'typescript/no-explicit-any': 'warn',
       'typescript/no-unsafe-argument': 'off',
@@ -436,9 +421,7 @@ export const baseOverrides = [
     // for `no-undef`, which runs on JavaScript only: Oxlint 1.79.0 drops the `env` of an
     // extended config's root, and keeps an override's.
     files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
-    env: {
-      node: true,
-    },
+    env: { node: true },
     rules: { ...typeAwareOffForJs, ...jsOnlyRules },
   },
   {
@@ -454,9 +437,7 @@ export const baseOverrides = [
     // Deliberately NOT extended to tests: a cast in a test is usually a fixture
     // that should be typed, not interop.
     files: ['**/infrastructure/**/*.ts', '**/infrastructure/**/*.tsx'],
-    rules: {
-      'typescript/consistent-type-assertions': 'off',
-    },
+    rules: { 'typescript/consistent-type-assertions': 'off' },
   },
 ]
 
@@ -471,12 +452,7 @@ export const oxcBase = {
   plugins: basePlugins,
   jsPlugins: baseJsPlugins,
   categories: baseCategories,
-  env: {
-    node: true,
-  },
-  rules: {
-    ...baseRules,
-    ...baseTypeAwareRules,
-  },
+  env: { node: true },
+  rules: { ...baseRules, ...baseTypeAwareRules },
   overrides: baseOverrides,
 }

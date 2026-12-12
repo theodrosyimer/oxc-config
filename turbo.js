@@ -16,7 +16,5 @@ const turboPluginPath = fileURLToPath(import.meta.resolve('eslint-plugin-turbo')
 /** @type {OxlintConfig} */
 export const turboAddon = {
   jsPlugins: [turboPluginPath],
-  rules: {
-    'turbo/no-undeclared-env-vars': 'warn',
-  },
+  rules: { 'turbo/no-undeclared-env-vars': 'warn' },
 }

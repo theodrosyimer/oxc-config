@@ -95,11 +95,7 @@ const tests = {
           }
         });
       `,
-      errors: [
-        {
-          message: "Inline style: { backgroundColor: '#FFFFFF', opacity: 0.5 }",
-        },
-      ],
+      errors: [{ message: "Inline style: { backgroundColor: '#FFFFFF', opacity: 0.5 }" }],
     },
     {
       code: `
@@ -111,11 +107,7 @@ const tests = {
           }
         });
       `,
-      errors: [
-        {
-          message: "Inline style: { backgroundColor: '#FFFFFF' }",
-        },
-      ],
+      errors: [{ message: "Inline style: { backgroundColor: '#FFFFFF' }" }],
     },
     {
       code: `
@@ -127,11 +119,7 @@ const tests = {
           }
         });
       `,
-      errors: [
-        {
-          message: 'Inline style: { height: 12 }',
-        },
-      ],
+      errors: [{ message: 'Inline style: { height: 12 }' }],
     },
     {
       code: `
@@ -143,11 +131,7 @@ const tests = {
           }
         });
       `,
-      errors: [
-        {
-          message: 'Inline style: { marginLeft: -7, height: 12 }',
-        },
-      ],
+      errors: [{ message: 'Inline style: { marginLeft: -7, height: 12 }' }],
     },
     {
       code: `
@@ -159,11 +143,7 @@ const tests = {
           }
         });
       `,
-      errors: [
-        {
-          message: "Inline style: { backgroundColor: '#FFFFFF' }",
-        },
-      ],
+      errors: [{ message: "Inline style: { backgroundColor: '#FFFFFF' }" }],
     },
     {
       code: `
@@ -176,11 +156,7 @@ const tests = {
           }
         });
       `,
-      errors: [
-        {
-          message: "Inline style: { backgroundColor: '#FFFFFF' }",
-        },
-      ],
+      errors: [{ message: "Inline style: { backgroundColor: '#FFFFFF' }" }],
     },
     {
       code: `

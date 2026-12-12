@@ -44,9 +44,7 @@ const nameOf = (node) => (node.type === 'Identifier' ? node.name : node.value)
 export default defineRule({
   meta: {
     type: 'problem',
-    docs: {
-      description: 'Disallow NativeWind and the react-native components the skills replace',
-    },
+    docs: { description: 'Disallow NativeWind and the react-native components the skills replace' },
     schema: [],
   },
   createOnce(context) {

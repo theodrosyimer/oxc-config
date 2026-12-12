@@ -250,11 +250,7 @@ const tests = {
         }
       });
     `,
-      errors: [
-        {
-          message: 'Unused style detected: styles.text',
-        },
-      ],
+      errors: [{ message: 'Unused style detected: styles.text' }],
     },
     {
       code: `
@@ -268,11 +264,7 @@ const tests = {
         }
       }
     `,
-      errors: [
-        {
-          message: 'Unused style detected: styles.bar',
-        },
-      ],
+      errors: [{ message: 'Unused style detected: styles.bar' }],
     },
     {
       code: `
@@ -286,11 +278,7 @@ const tests = {
         }
       }
     `,
-      errors: [
-        {
-          message: 'Unused style detected: styles.bar',
-        },
-      ],
+      errors: [{ message: 'Unused style detected: styles.bar' }],
     },
     {
       code: `
@@ -304,11 +292,7 @@ const tests = {
         }
       }
     `,
-      errors: [
-        {
-          message: 'Unused style detected: styles.bar',
-        },
-      ],
+      errors: [{ message: 'Unused style detected: styles.bar' }],
     },
     {
       code: `
@@ -317,19 +301,13 @@ const tests = {
       })
       const Hello = () => (<><Text style={styles.b}>Hello</Text></>);
     `,
-      errors: [
-        {
-          message: 'Unused style detected: styles.text',
-        },
-      ],
+      errors: [{ message: 'Unused style detected: styles.text' }],
     },
   ],
 }
 
 const config = {
-  settings: {
-    'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'],
-  },
+  settings: { 'react-native/style-sheet-object-names': ['StyleSheet', 'OtherStyleSheet'] },
 }
 
 tests.valid.forEach((t) => Object.assign(t, config))

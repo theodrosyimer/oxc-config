@@ -36,14 +36,7 @@ export default defineRule({
     schema: [
       {
         type: 'object',
-        properties: {
-          androidPathRegex: {
-            type: 'string',
-          },
-          iosPathRegex: {
-            type: 'string',
-          },
-        },
+        properties: { androidPathRegex: { type: 'string' }, iosPathRegex: { type: 'string' } },
         additionalProperties: false,
       },
     ],

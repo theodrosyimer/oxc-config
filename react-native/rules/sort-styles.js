@@ -11,18 +11,12 @@ export default defineRule({
   meta: {
     fixable: 'code',
     schema: [
-      {
-        enum: ['asc', 'desc'],
-      },
+      { enum: ['asc', 'desc'] },
       {
         type: 'object',
         properties: {
-          ignoreClassNames: {
-            type: 'boolean',
-          },
-          ignoreStyleProperties: {
-            type: 'boolean',
-          },
+          ignoreClassNames: { type: 'boolean' },
+          ignoreStyleProperties: { type: 'boolean' },
         },
         additionalProperties: false,
       },

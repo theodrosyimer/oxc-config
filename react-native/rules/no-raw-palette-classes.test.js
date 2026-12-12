@@ -6,9 +6,7 @@ import rule from './no-raw-palette-classes.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const prefix = (cls) =>
   `\`${cls}\` is a raw design value, not a token from the rn-patterns Token Vocabulary. Fix: `

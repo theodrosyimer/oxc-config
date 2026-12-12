@@ -6,9 +6,7 @@ import rule from './no-banned-imports.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const nativewind = (source) =>
   `\`${source}\` is NativeWind, and styling here is Uniwind. Fix: import from 'uniwind' (withUniwind, useResolveClassNames) and drop cssInterop/remapProps — Uniwind supports className on core components without them.`
@@ -35,10 +33,7 @@ ruleTester.run('no-banned-imports', rule, {
       code: 'import { cssInterop } from "nativewind";',
       errors: [{ message: nativewind('nativewind') }],
     },
-    {
-      code: 'import "nativewind/theme";',
-      errors: [{ message: nativewind('nativewind/theme') }],
-    },
+    { code: 'import "nativewind/theme";', errors: [{ message: nativewind('nativewind/theme') }] },
     {
       code: 'const preset = require("nativewind/preset");',
       errors: [{ message: nativewind('nativewind/preset') }],
@@ -50,17 +45,11 @@ ruleTester.run('no-banned-imports', rule, {
         { message: touchable('TouchableHighlight') },
       ],
     },
-    {
-      code: 'import { Image as RNImage } from "react-native";',
-      errors: [{ message: image }],
-    },
+    { code: 'import { Image as RNImage } from "react-native";', errors: [{ message: image }] },
     {
       code: 'import { SafeAreaView, KeyboardAvoidingView } from "react-native";',
       errors: [{ message: safeArea }, { message: keyboard }],
     },
-    {
-      code: 'export { Image } from "react-native";',
-      errors: [{ message: image }],
-    },
+    { code: 'export { Image } from "react-native";', errors: [{ message: image }] },
   ],
 })

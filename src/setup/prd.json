@@ -52,17 +52,13 @@
               "scenario": "A React web package",
               "given": ["A package depending on react and vite"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "oxlint.config.ts extends reactWebConfig"
-              }
+              "then": { "entity": "oxlint.config.ts extends reactWebConfig" }
             },
             {
               "scenario": "A React Native package",
               "given": ["A package depending on react and react-native"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "oxlint.config.ts extends reactConfig"
-              }
+              "then": { "entity": "oxlint.config.ts extends reactConfig" }
             },
             {
               "scenario": "React only for tests",
@@ -78,9 +74,7 @@
               "scenario": "A Turborepo project",
               "given": ["A package with turbo.json"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "oxlint.config.ts extends its preset and turboAddon"
-              }
+              "then": { "entity": "oxlint.config.ts extends its preset and turboAddon" }
             },
             {
               "scenario": "A project formatted by Prettier",
@@ -184,9 +178,7 @@
               "scenario": "A project on TypeScript 6 keeps it",
               "given": ["A package whose devDependencies hold typescript 6.0.3"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "typescript kept at 6.0.3, no ts7 added"
-              }
+              "then": { "entity": "typescript kept at 6.0.3, no ts7 added" }
             },
             {
               "scenario": "A CI workflow running the old tools",
@@ -234,9 +226,7 @@
                 "A package whose tsconfig.json's include list holds the comment // the command line [and its tests] above \"src\", with scripts/record.ts beside src"
               ],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "the include list gains scripts after src, the comment kept"
-              }
+              "then": { "entity": "the include list gains scripts after src, the comment kept" }
             },
             {
               "scenario": "TypeScript git ignores by a deeper path",
@@ -244,9 +234,7 @@
                 "A package whose .gitignore holds tools/generated/, tools/generated/client.ts the only TypeScript in tools, and whose tsconfig.json includes src"
               ],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "tsconfig.json left as written: oxlint lints nothing in tools"
-              }
+              "then": { "entity": "tsconfig.json left as written: oxlint lints nothing in tools" }
             },
             {
               "scenario": "TypeScript a negated .gitignore line keeps",
@@ -254,9 +242,7 @@
                 "A package whose .gitignore holds *.ts and !keep.ts, scripts/keep.ts beside src, and whose tsconfig.json includes src"
               ],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "the include gains scripts: oxlint lints scripts/keep.ts"
-              }
+              "then": { "entity": "the include gains scripts: oxlint lints scripts/keep.ts" }
             },
             {
               "scenario": "The owner opts out of lint-staged",
@@ -306,9 +292,7 @@
               "scenario": "A conventional commit message passes the commit-msg hook",
               "given": ["A package the setup gave its git hooks, @thyi/oxc-config installed"],
               "when": "The owner commits with the message feat: add a release target",
-              "then": {
-                "entity": "the hook exits 0: the commit happens"
-              }
+              "then": { "entity": "the hook exits 0: the commit happens" }
             },
             {
               "scenario": "A message the commitlint preset refuses stops the commit",
@@ -324,9 +308,7 @@
                 "A package the setup gave its git hooks, lint-staged installed (node_modules/.bin/lint-staged)"
               ],
               "when": "The owner commits",
-              "then": {
-                "entity": "the hook runs pnpm exec lint-staged"
-              }
+              "then": { "entity": "the hook runs pnpm exec lint-staged" }
             },
             {
               "scenario": "The pre-commit hook without lint-staged",
@@ -334,17 +316,13 @@
                 "A package the setup gave its git hooks, lint-staged not installed, as a project that opted out of it"
               ],
               "when": "The owner commits",
-              "then": {
-                "entity": "the hook runs nothing and exits 0"
-              }
+              "then": { "entity": "the hook runs nothing and exits 0" }
             },
             {
               "scenario": "A project with a prepare script and no git hooks",
               "given": ["A package whose prepare runs tsc"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "prepare runs tsc, then git config core.hooksPath .githooks"
-              }
+              "then": { "entity": "prepare runs tsc, then git config core.hooksPath .githooks" }
             },
             {
               "scenario": "A project on husky",
@@ -438,9 +416,7 @@
               "scenario": "A project already set up",
               "given": ["A package the setup already set up"],
               "when": "The owner runs oxc-config setup at the project's root again",
-              "then": {
-                "entity": "nothing written, the answer says so"
-              }
+              "then": { "entity": "nothing written, the answer says so" }
             },
             {
               "scenario": "Lint problems --fix could not fix",
@@ -510,9 +486,7 @@
               "scenario": "A pnpm workspace",
               "given": ["A pnpm-workspace.yaml listing packages"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "the monorepo slice sets it up"
-              }
+              "then": { "entity": "the monorepo slice sets it up" }
             }
           ]
         },
@@ -569,9 +543,7 @@
               "scenario": "A workspace holding only a package.json",
               "given": ["A workspace packages/docs with a package.json and no code"],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "packages/docs gets no oxlint.config.ts and no lint scripts"
-              }
+              "then": { "entity": "packages/docs gets no oxlint.config.ts and no lint scripts" }
             },
             {
               "scenario": "A monorepo's format script under another name",
@@ -579,9 +551,7 @@
                 "A monorepo whose root scripts fmt runs oxfmt ., called by its .githooks/pre-commit as pnpm fmt"
               ],
               "when": "The owner runs oxc-config setup at the project's root",
-              "then": {
-                "entity": "fmt removed from the root, its hook calling pnpm format"
-              }
+              "then": { "entity": "fmt removed from the root, its hook calling pnpm format" }
             },
             {
               "scenario": "TypeScript a monorepo's tsconfigs leave out",
@@ -621,9 +591,7 @@
               "scenario": "A monorepo already set up",
               "given": ["A monorepo the setup ran in"],
               "when": "The owner runs oxc-config setup again",
-              "then": {
-                "entity": "nothing is written"
-              }
+              "then": { "entity": "nothing is written" }
             }
           ]
         }

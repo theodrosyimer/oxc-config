@@ -18,15 +18,11 @@ const defaultConfig = {
   rules: {
     'typescript/no-floating-promises': [
       'error',
-      {
-        allowForKnownSafeCalls: [{ from: 'file', name: 'invalidateQueries' }],
-      },
+      { allowForKnownSafeCalls: [{ from: 'file', name: 'invalidateQueries' }] },
     ],
     'typescript/no-require-imports': [
       'error',
-      {
-        allow: ['package.json', 'path', 'zod', 'dotenv', '@/scripts/*'],
-      },
+      { allow: ['package.json', 'path', 'zod', 'dotenv', '@/scripts/*'] },
     ],
   },
 }

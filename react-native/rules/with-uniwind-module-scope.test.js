@@ -6,9 +6,7 @@ import rule from './with-uniwind-module-scope.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const insideFunction =
   'withUniwind() runs inside a function, so it creates a new component on every render. Fix: call it once at the top of the module — `const Image = withUniwind(ExpoImage);` — and use that component.'

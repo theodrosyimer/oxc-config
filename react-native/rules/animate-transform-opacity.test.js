@@ -6,9 +6,7 @@ import rule from './animate-transform-opacity.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const message = (prop) =>
   `\`${prop}\` is animated, which recalculates layout on every frame. Fix: animate \`transform\` (translateX, translateY, scale, rotate) or \`opacity\` instead; for a size change, use a layout animation — \`layout={LinearTransition}\`.`

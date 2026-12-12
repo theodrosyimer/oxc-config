@@ -9,9 +9,7 @@ import { detectComponents } from '../components.js'
 import { StyleSheets } from '../style-sheets.js'
 
 export default defineRule({
-  meta: {
-    schema: [],
-  },
+  meta: { schema: [] },
   createOnce: detectComponents((context, getComponents) => {
     let styleSheets
     let styleReferences

@@ -6,9 +6,7 @@ import rule from './no-falsy-and.js'
 RuleTester.describe = describe
 RuleTester.it = it
 
-const ruleTester = new RuleTester({
-  languageOptions: { parserOptions: { lang: 'tsx' } },
-})
+const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
 const message = (operand) =>
   `\`${operand} && …\` renders \`${operand}\` itself when it is "" or 0, and React Native crashes on text outside <Text>. Fix: make the condition a boolean — \`{!!${operand} && …}\` or \`{${operand} ? … : null}\`.`
@@ -27,18 +25,12 @@ ruleTester.run('no-falsy-and', rule, {
     'const visible = name && ready;',
   ],
   invalid: [
-    {
-      code: '<View>{name && <Text>{name}</Text>}</View>',
-      errors: [{ message: message('name') }],
-    },
+    { code: '<View>{name && <Text>{name}</Text>}</View>', errors: [{ message: message('name') }] },
     {
       code: '<View>{items.length && <List items={items} />}</View>',
       errors: [{ message: message('items.length') }],
     },
-    {
-      code: '<>{count && <Text>{count} items</Text>}</>',
-      errors: [{ message: message('count') }],
-    },
+    { code: '<>{count && <Text>{count} items</Text>}</>', errors: [{ message: message('count') }] },
     {
       code: '<View>{!!ready && name && <Text>{name}</Text>}</View>',
       errors: [{ message: message('name') }],

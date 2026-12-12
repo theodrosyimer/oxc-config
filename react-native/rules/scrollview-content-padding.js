@@ -20,9 +20,7 @@ const elementName = (name) =>
 export default defineRule({
   meta: {
     type: 'problem',
-    docs: {
-      description: 'Require ScrollView padding on contentContainerClassName',
-    },
+    docs: { description: 'Require ScrollView padding on contentContainerClassName' },
     schema: [],
   },
   createOnce(context) {
