@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.6.0](https://github.com/theodrosyimer/oxc-config/compare/4.5.2...4.6.0) (2026-12-12)
+
+### ✨ Features
+
+* a commitlint preset, ./commitlint ([2351fbc](https://github.com/theodrosyimer/oxc-config/commit/2351fbcc37f2b3ca704080a203ed7eab21635d5d))
+* **setup:** write the git hooks ([66b87b2](https://github.com/theodrosyimer/oxc-config/commit/66b87b2b40bfd26b1ba558fbf2f612c3a728be93))
+
+### 📚 Documentation
+
+* give the scripts the setup writes ([5e543ef](https://github.com/theodrosyimer/oxc-config/commit/5e543ef32117333c018cef99d257416afed521f8))
+
 ## [4.5.2](https://github.com/theodrosyimer/oxc-config/compare/4.5.1...4.5.2) (2026-12-12)
 
 ### 🐛 Bug Fixes
