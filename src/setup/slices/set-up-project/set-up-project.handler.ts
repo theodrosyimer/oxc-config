@@ -3,7 +3,7 @@
  * oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes the
  * configurations, moves it off Prettier and its own ESLint, adds the scripts and the exact
  * development dependencies, turns CI's `lint` and `format` into their checks, writes the editor's
- * settings, then installs, lints and formats it.
+ * settings and the git hooks, then installs, lints and formats it.
  */
 import type { Executable } from '#/core/executable'
 import {
@@ -28,6 +28,7 @@ import {
   reincludeEditorSettings,
 } from '#/setup/domain/editor-settings'
 import { findFormatScriptRenames } from '#/setup/domain/format-script-names'
+import type { GitHooksOutcome } from '#/setup/domain/git-hooks'
 import {
   type SetupVersions,
   choosePreset,
@@ -42,13 +43,14 @@ import {
   getLintStagedOutcome,
   isLintedByEslint,
   listOldConfigurations,
-  planGitHooks,
+  planGitHookFiles,
   planOxfmtConfiguration,
   planWorkflows,
   runSetupScripts,
   writeChanged,
 } from '#/setup/domain/project-files'
 import type { ProjectPort } from '#/setup/domain/project.port'
+import type { RepositoryPort } from '#/setup/domain/repository.port'
 import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import { isWorkspace } from '#/setup/domain/workspace'
 import {
@@ -61,6 +63,8 @@ export type SetUpProjectInput = {
   versions: SetupVersions
   /** `--lint-staged` (true) or `--no-lint-staged` (false); none keeps what the project chose. */
   lintStaged?: boolean | undefined
+  /** `--git-hooks` (true) or `--no-git-hooks` (false); none keeps what the project chose. */
+  gitHooks?: boolean | undefined
 }
 
 export type SetUpProjectAnswer =
@@ -70,6 +74,7 @@ export type SetUpProjectAnswer =
       written: Array<string>
       removed: Array<string>
       lintStaged: LintStagedOutcome
+      gitHooks: GitHooksOutcome
       runs: Array<Run>
     }
   | { _tag: 'Refused'; error: SetUpProjectError }
@@ -77,13 +82,23 @@ export type SetUpProjectAnswer =
 export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpProjectAnswer> {
   private readonly project: ProjectPort
   private readonly packageManager: PackageManagerPort
+  private readonly repository: RepositoryPort
 
-  constructor(project: ProjectPort, packageManager: PackageManagerPort) {
+  constructor(
+    project: ProjectPort,
+    packageManager: PackageManagerPort,
+    repository: RepositoryPort,
+  ) {
     this.project = project
     this.packageManager = packageManager
+    this.repository = repository
   }
 
-  execute({ versions, lintStaged: lintStagedChoice }: SetUpProjectInput): SetUpProjectAnswer {
+  execute({
+    versions,
+    lintStaged: lintStagedChoice,
+    gitHooks: gitHooksChoice,
+  }: SetUpProjectInput): SetUpProjectAnswer {
     const packageJsonText = this.project.readText(PACKAGE_JSON_PATH)
 
     if (packageJsonText === undefined) return { _tag: 'Refused', error: new NoPackageJsonError() }
@@ -102,6 +117,11 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     const removing = listOldConfigurations(this.project)
     const removesEslint = isLintedByEslint(removing)
     const formatScriptRenames = findFormatScriptRenames(packageJson.scripts)
+    const gitHooksOptedIn = gitHooksChoice ?? packageJson['oxc-config']?.gitHooks !== false
+    const gitHooks = planGitHookFiles(this.project, this.repository, packageJson, {
+      optedIn: gitHooksOptedIn,
+      renames: formatScriptRenames,
+    })
 
     const files = new Map<string, string>([
       [
@@ -117,27 +137,31 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
         updatePackageJson(projectPackageJson, versions, {
           removesEslint,
           lintStaged: writesLintStaged,
-          optOutRecord: !lintStaged ? 'set' : lintStagedChoice === true ? 'remove' : 'keep',
+          optOuts: { lintStaged: !lintStaged, gitHooks: !gitHooksOptedIn },
+          gitHooks: gitHooks.plan.packageChanges,
         }),
       ],
       [EDITOR_SETTINGS_PATH, addOxcSettings(this.project.readText(EDITOR_SETTINGS_PATH))],
       [EDITOR_EXTENSIONS_PATH, addOxcRecommendation(this.project.readText(EDITOR_EXTENSIONS_PATH))],
       [GITIGNORE_PATH, reincludeEditorSettings(this.project.readText(GITIGNORE_PATH))],
       ...planWorkflows(this.project, formatScriptRenames),
-      ...planGitHooks(this.project, formatScriptRenames),
+      ...gitHooks.files,
       ...planTsconfig(this.project),
     ])
 
     const written = writeChanged(this.project, files)
 
-    for (const path of removing) this.project.removeFile(path)
+    const removed = [...removing, ...gitHooks.plan.removed]
+
+    for (const path of removed) this.project.removePath(path)
 
     return {
       _tag: 'SetUp',
       preset,
       written,
-      removed: removing,
+      removed,
       lintStaged: getLintStagedOutcome(lintStaged, ownLintStaged, hadLintStaged),
+      gitHooks: gitHooks.plan.outcome,
       runs: runSetupScripts(this.packageManager),
     }
   }

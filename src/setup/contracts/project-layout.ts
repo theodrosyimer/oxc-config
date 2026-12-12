@@ -17,7 +17,7 @@ export const PROJECT_LAYOUT = {
   lintStagedConfiguration: {
     path: 'lint-staged.config.mjs',
     description:
-      "Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code. release-it-config's pre-commit hook runs lint-staged wherever it is installed. Not written when the project opted out.",
+      'Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code, run by the pre-commit hook the setup writes (`preCommitHook`). Not written when the project opted out.',
   },
   otherLintStagedConfigurations: {
     paths: [
@@ -38,7 +38,7 @@ export const PROJECT_LAYOUT = {
   packageJson: {
     path: 'package.json',
     description:
-      "Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.",
+      "Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. With the git hooks, `@commitlint/cli` at the setup's exact version and a `prepare` pointing git at `.githooks` (after what the project's own `prepare` does), husky leaving both; `oxc-config.gitHooks: false` records that the project opted out of them. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.",
   },
   tsconfig: {
     path: 'tsconfig.json',
@@ -49,6 +49,55 @@ export const PROJECT_LAYOUT = {
     paths: ['.githooks', '.husky'],
     description:
       'In each git hook, a call of a format script under another name comes to run `format` or `format:check`, as in package.json.',
+  },
+  preCommitHook: {
+    path: '.githooks/pre-commit',
+    description:
+      "The pre-commit hook, in git's own hooks folder, which package.json's `prepare` points git at (`git config core.hooksPath .githooks`): it runs `pnpm exec lint-staged` when lint-staged is installed (`node_modules/.bin/lint-staged`), and nothing in a project that opted out of it. Written executable when absent, or when release-it-config's setup wrote it (its line `# Written by release-it-config setup`), as the hooks moved from that setup to this one; one of the project's own is kept as written.",
+  },
+  commitMessageHook: {
+    path: '.githooks/commit-msg',
+    description:
+      'The commit-msg hook: it runs `pnpm exec commitlint --edit "$1"`, so a commit whose message the commitlint preset refuses never happens. Written executable as the pre-commit hook is.',
+  },
+  huskyHooks: {
+    path: '.husky',
+    description:
+      "Husky's folder (husky is no longer maintained): each hook it holds moves to `.githooks` as written, unless `.githooks` holds one by that name or release-it-config's setup wrote it, then the folder goes, with husky from devDependencies and `prepare`.",
+  },
+  commitlintConfiguration: {
+    path: 'commitlint.config.mjs',
+    description:
+      "Re-exports `@thyi/oxc-config/commitlint`: the commit types the release configuration knows, and edec's rules for the header and the body. Written when the project has no commitlint configuration of its own; the one release-it-config's setup wrote (extending `./node_modules/@thyi/release-it-config/commitlint.config.js`) is replaced.",
+  },
+  otherCommitlintConfigurations: {
+    paths: [
+      'commitlint.config.js',
+      'commitlint.config.cjs',
+      'commitlint.config.ts',
+      '.commitlintrc',
+      '.commitlintrc.json',
+      '.commitlintrc.yaml',
+      '.commitlintrc.yml',
+      '.commitlintrc.js',
+      '.commitlintrc.cjs',
+      '.commitlintrc.mjs',
+    ],
+    description:
+      'A commitlint configuration the project already has: kept as it is, and none written.',
+  },
+  otherHookManagers: {
+    paths: [
+      'lefthook.yml',
+      'lefthook.yaml',
+      'lefthook.json',
+      '.lefthook.yml',
+      '.lefthook.yaml',
+      '.pre-commit-config.yaml',
+      '.git/hooks/pre-commit',
+    ],
+    description:
+      "Another tool's git hooks, as git's `core.hooksPath` (other than `.githooks` and husky's `.husky/_`) or package.json's `simple-git-hooks` also tell: the setup writes no hook, no commitlint configuration and no `prepare` then, and leaves them as they are.",
   },
   editorSettings: {
     path: '.vscode/settings.json',
@@ -148,3 +197,11 @@ export const OTHER_LINT_STAGED_CONFIGURATION_PATHS =
 export const CONFIG_PACKAGE_PATH = PROJECT_LAYOUT.configPackage.path
 export const TSCONFIG_PATH = PROJECT_LAYOUT.tsconfig.path
 export const GIT_HOOKS_FOLDER_PATHS = PROJECT_LAYOUT.gitHooksFolders.paths
+export const HOOKS_FOLDER_PATH = PROJECT_LAYOUT.gitHooksFolders.paths[0]
+export const PRE_COMMIT_HOOK_PATH = PROJECT_LAYOUT.preCommitHook.path
+export const COMMIT_MESSAGE_HOOK_PATH = PROJECT_LAYOUT.commitMessageHook.path
+export const HUSKY_FOLDER_PATH = PROJECT_LAYOUT.huskyHooks.path
+export const COMMITLINT_CONFIGURATION_PATH = PROJECT_LAYOUT.commitlintConfiguration.path
+export const OTHER_COMMITLINT_CONFIGURATION_PATHS =
+  PROJECT_LAYOUT.otherCommitlintConfigurations.paths
+export const OTHER_HOOK_MANAGER_PATHS = PROJECT_LAYOUT.otherHookManagers.paths

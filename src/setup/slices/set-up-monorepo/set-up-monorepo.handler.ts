@@ -4,7 +4,8 @@
  * through the monorepo's own `packages/config` (owner, 2026-12-11), and leaves it nothing to do by
  * hand: the configurations in `packages/config`, one per workspace and the root's, the scripts and
  * tools from the catalog, turbo's lint tasks, the root off Prettier and its own ESLint, CI's runs
- * turned into checks, the editor's settings; then installs, lints and formats it.
+ * turned into checks, the editor's settings, the git hooks at its root; then installs, lints and
+ * formats it.
  */
 import type { Executable } from '#/core/executable'
 import {
@@ -26,6 +27,7 @@ import {
   reincludeEditorSettings,
 } from '#/setup/domain/editor-settings'
 import { findFormatScriptRenames } from '#/setup/domain/format-script-names'
+import type { GitHooksOutcome } from '#/setup/domain/git-hooks'
 import { type SetupVersions, choosePreset, parsePackageJson } from '#/setup/domain/package-json'
 import type { PackageManagerPort } from '#/setup/domain/package-manager.port'
 import {
@@ -35,13 +37,14 @@ import {
   getLintStagedOutcome,
   isLintedByEslint,
   listOldConfigurations,
-  planGitHooks,
+  planGitHookFiles,
   planOxfmtConfiguration,
   planWorkflows,
   runSetupScripts,
   writeChanged,
 } from '#/setup/domain/project-files'
 import type { ProjectPort } from '#/setup/domain/project.port'
+import type { RepositoryPort } from '#/setup/domain/repository.port'
 import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import {
   type WorkspacePackage,
@@ -65,6 +68,8 @@ export type SetUpMonorepoInput = {
   versions: SetupVersions
   /** `--lint-staged` (true) or `--no-lint-staged` (false); none keeps what the project chose. */
   lintStaged?: boolean | undefined
+  /** `--git-hooks` (true) or `--no-git-hooks` (false); none keeps what the project chose. */
+  gitHooks?: boolean | undefined
 }
 
 /** The preset each workspace holding code lints with, `packages/config` among them. */
@@ -76,6 +81,7 @@ export type SetUpMonorepoAnswer = {
   written: Array<string>
   removed: Array<string>
   lintStaged: LintStagedOutcome
+  gitHooks: GitHooksOutcome
   runs: Array<Run>
 }
 
@@ -84,13 +90,23 @@ const SCOPE = /^(@[^/]+)\//
 export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetUpMonorepoAnswer> {
   private readonly project: ProjectPort
   private readonly packageManager: PackageManagerPort
+  private readonly repository: RepositoryPort
 
-  constructor(project: ProjectPort, packageManager: PackageManagerPort) {
+  constructor(
+    project: ProjectPort,
+    packageManager: PackageManagerPort,
+    repository: RepositoryPort,
+  ) {
     this.project = project
     this.packageManager = packageManager
+    this.repository = repository
   }
 
-  execute({ versions, lintStaged: lintStagedChoice }: SetUpMonorepoInput): SetUpMonorepoAnswer {
+  execute({
+    versions,
+    lintStaged: lintStagedChoice,
+    gitHooks: gitHooksChoice,
+  }: SetUpMonorepoInput): SetUpMonorepoAnswer {
     const workspaceText = this.project.readText(WORKSPACE_PATH) ?? ''
     const rootPackageJson = parsePackageJson(this.project.readText(PACKAGE_JSON_PATH) ?? '{}')
     const root = rootPackageJson.fields
@@ -119,6 +135,11 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
     const writesLintStaged = lintStaged && ownLintStaged === undefined
     const removing = listOldConfigurations(this.project)
     const formatScriptRenames = findFormatScriptRenames(root.scripts)
+    const gitHooksOptedIn = gitHooksChoice ?? root['oxc-config']?.gitHooks !== false
+    const gitHooks = planGitHookFiles(this.project, this.repository, root, {
+      optedIn: gitHooksOptedIn,
+      renames: formatScriptRenames,
+    })
 
     const files = new Map<string, string>([
       ...createConfigPackageFiles(
@@ -151,6 +172,8 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
         updateRootPackageJson(rootPackageJson, scope, {
           removesEslint: isLintedByEslint(removing),
           lintStaged: writesLintStaged,
+          optOuts: { lintStaged: !lintStaged, gitHooks: !gitHooksOptedIn },
+          gitHooks: gitHooks.plan.packageChanges,
         }),
       ],
       [WORKSPACE_PATH, addToCatalog(workspaceText, versions)],
@@ -159,20 +182,23 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
       [EDITOR_EXTENSIONS_PATH, addOxcRecommendation(this.project.readText(EDITOR_EXTENSIONS_PATH))],
       [GITIGNORE_PATH, reincludeEditorSettings(this.project.readText(GITIGNORE_PATH))],
       ...planWorkflows(this.project, formatScriptRenames),
-      ...planGitHooks(this.project, formatScriptRenames),
+      ...gitHooks.files,
       ...planTsconfig(this.project, '.', WORKSPACE_FOLDERS),
     ])
 
     const written = writeChanged(this.project, files)
 
-    for (const path of removing) this.project.removeFile(path)
+    const removed = [...removing, ...gitHooks.plan.removed]
+
+    for (const path of removed) this.project.removePath(path)
 
     return {
       _tag: 'SetUp',
       presets: presets.map(({ path, preset }) => ({ path, preset })),
       written,
-      removed: removing,
+      removed,
       lintStaged: getLintStagedOutcome(lintStaged, ownLintStaged, hadLintStaged),
+      gitHooks: gitHooks.plan.outcome,
       runs: runSetupScripts(this.packageManager),
     }
   }

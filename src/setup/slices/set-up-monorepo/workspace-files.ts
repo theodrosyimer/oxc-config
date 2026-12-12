@@ -14,6 +14,7 @@ export const addToCatalog = (text: string, versions: SetupVersions): string => {
   const catalog = document.get('catalog')
   const listed = isMap(catalog) ? catalog : document.createNode({})
   const missing = Object.entries({
+    '@commitlint/cli': versions.commitlintCli,
     '@thyi/oxc-config': versions.oxcConfig,
     'lint-staged': versions.lintStaged,
     oxfmt: versions.oxfmt,

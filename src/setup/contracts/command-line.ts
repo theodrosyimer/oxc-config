@@ -8,14 +8,16 @@ export const COMMAND_LINE = {
   run: 'pnpm dlx @thyi/oxc-config setup',
   commands: {
     setup: {
-      arguments: '[--lint-staged | --no-lint-staged]',
+      arguments: '[--lint-staged | --no-lint-staged] [--git-hooks | --no-git-hooks]',
       description:
-        "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. Run again, it writes nothing it already wrote.",
+        "Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; gives the project its git hooks, in git's own hooks folder, unless it opted out or another tool manages them (`gitHooks`): `.githooks/pre-commit` running lint-staged, `.githooks/commit-msg` running commitlint with the commitlint preset, `commitlint.config.mjs`, `prepare` pointing git there and `@commitlint/cli`, a project on husky moved off it (`projectLayout.huskyHooks`); then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. Run again, it writes nothing it already wrote.",
     },
   },
   options: {
     lintStaged:
       '`--no-lint-staged` opts the project out of lint-staged, recorded in package.json (`oxc-config.lintStaged: false`) so a later run keeps it; `--lint-staged` opts it in again. With neither, a project that did not opt out gets it.',
+    gitHooks:
+      '`--no-git-hooks` opts the project out of the git hooks, recorded in package.json (`oxc-config.gitHooks: false`) so a later run keeps it; `--git-hooks` opts it in again. With neither, a project that did not opt out gets them.',
   },
   output:
     'The preset it chose (in a monorepo, one line per workspace holding code: `preset: <preset> (<folder>)`), what the command wrote and removed, one line each, then what it ran, on standard output; a refusal on standard error.',
@@ -55,6 +57,13 @@ export const COMMAND_LINE = {
     InPlace: 'lint-staged was already in place',
     OptedOut: 'no lint-staged: the project opted out (`--lint-staged` opts it in again)',
     Own: "kept the project's own lint-staged configuration:",
+  },
+  gitHooks: {
+    Kept: "kept the project's own git hooks, managed by",
+    Written: 'wrote the git hooks: lint-staged before a commit, commitlint on its message',
+    OptedOut: 'wrote no git hook: the project opted out (`--git-hooks` opts it in again)',
+    InPlace: 'the git hooks were already in place',
+    Removed: "moved husky's hooks there and removed",
   },
   runs: {
     Ran: 'ran',

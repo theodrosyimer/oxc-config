@@ -42,7 +42,10 @@ the editor's settings, Prettier and the project's own ESLint removed, CI's runs
 turned into checks, a format script under another name (`fmt`) folded into
 `format` with its callers, and `tsconfig.json`'s `include` given every folder
 holding TypeScript Oxlint lints, so `lint:check`'s type check reads it with the
-project's options; then it installs, lints and formats. Run again, it writes
+project's options, and the git hooks in git's own `.githooks` (lint-staged before
+a commit, commitlint with the commitlint preset on its message; a project on
+husky moved off it, `--no-git-hooks` to opt out); then it installs, lints and
+formats. Run again, it writes
 nothing it already wrote. What it reads and writes, its options and its exit
 codes: [docs/contract-reference.md](docs/contract-reference.md).
 

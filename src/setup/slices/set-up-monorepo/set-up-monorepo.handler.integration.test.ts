@@ -7,13 +7,17 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import { z } from 'zod'
 
+import { GitCliRepository } from '#/setup/infrastructure/git/git-cli-repository'
 import { PackageManagerFake } from '#/setup/infrastructure/pnpm/package-manager.fake'
 import {
   type ScratchProject,
   createPackageJsonFixture,
   createScratchProjectFixture,
 } from '#/setup/infrastructure/project/scratch-project.fixture'
-import { SetUpMonorepoHandler } from '#/setup/slices/set-up-monorepo/set-up-monorepo.handler'
+import {
+  SetUpMonorepoHandler,
+  type SetUpMonorepoInput,
+} from '#/setup/slices/set-up-monorepo/set-up-monorepo.handler'
 
 const SLICE = 'oxc-config/setup/set-up-monorepo'
 
@@ -24,6 +28,7 @@ const VERSIONS = {
   lintStaged: '17.6.0',
   oxcConfig: '4.3.0',
   typescript: '6.0.3',
+  commitlintCli: '21.3.0',
 }
 
 const scratches: Array<ScratchProject> = []
@@ -58,8 +63,16 @@ const createScratch = (files: Record<string, string>): ScratchProject => {
   return scratch
 }
 
-const setUp = (scratch: ScratchProject, packageManager = new PackageManagerFake()) =>
-  new SetUpMonorepoHandler(scratch.project, packageManager).execute({ versions: VERSIONS })
+const setUp = (
+  scratch: ScratchProject,
+  packageManager = new PackageManagerFake(),
+  input: Partial<SetUpMonorepoInput> = {},
+) =>
+  new SetUpMonorepoHandler(
+    scratch.project,
+    packageManager,
+    new GitCliRepository(scratch.root),
+  ).execute({ versions: VERSIONS, ...input })
 
 const packageJsonSchema = z.looseObject({
   name: z.string().optional(),
@@ -275,10 +288,40 @@ describe(SLICE, () => {
         rootTsconfig: scratch.project.readText('tsconfig.json'),
         coreTsconfig: scratch.project.readText('packages/core/tsconfig.json'),
       }).toEqual({
-        rootScripts: ['format', 'format:check', 'lint', 'lint:check'],
+        rootScripts: ['format', 'format:check', 'lint', 'lint:check', 'prepare'],
         hook: hook('pnpm format'),
         rootTsconfig: tsconfig('"scripts", "tools"'),
         coreTsconfig: tsconfig('"src", "scripts"'),
+      })
+    })
+  })
+
+  describe('Scenario: A monorepo gets its git hooks at its root', () => {
+    it('writes them with prepare and commitlint from the catalog, and records the opt-outs as a single package does', () => {
+      const scratch = createScratch(createMonorepoFiles())
+
+      const answer = setUp(scratch)
+      const catalog: unknown = parse(scratch.project.readText('pnpm-workspace.yaml') ?? '')
+      const afterFirst = {
+        hooks: ['.githooks/pre-commit', '.githooks/commit-msg', 'commitlint.config.mjs'].map(
+          (path) => scratch.project.readText(path) !== undefined,
+        ),
+        root: readPackageJson(scratch, 'package.json'),
+        catalog,
+      }
+      setUp(scratch, new PackageManagerFake(), { gitHooks: false, lintStaged: false })
+
+      expect(answer).toMatchObject({ gitHooks: { _tag: 'Written' } })
+      expect(afterFirst).toMatchObject({
+        hooks: [true, true, true],
+        root: {
+          scripts: { prepare: 'git config core.hooksPath .githooks' },
+          devDependencies: { '@commitlint/cli': 'catalog:' },
+        },
+        catalog: { catalog: { '@commitlint/cli': '21.3.0' } },
+      })
+      expect(readPackageJson(scratch, 'package.json')).toMatchObject({
+        'oxc-config': { gitHooks: false, lintStaged: false },
       })
     })
   })

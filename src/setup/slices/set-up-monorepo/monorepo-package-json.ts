@@ -2,16 +2,21 @@
  * The package.json files of a monorepo the setup changes: each workspace holding code gains the
  * lint scripts and the tools it lints with, from the catalog and `packages/config`; the root gains
  * the format scripts (a format script under another name gone, its callers moved), the lint
- * scripts that run every workspace through turbo, and the tools, loses Prettier and its own
- * ESLint. Every other field is kept, in the file's order.
+ * scripts that run every workspace through turbo, the tools, `prepare` and commitlint with the
+ * git hooks and the setup's opt-out record, loses Prettier, its own ESLint and husky. Every other
+ * field is kept, in the file's order.
  */
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
 import { findFormatScriptRenames, withoutRenamedScripts } from '#/setup/domain/format-script-names'
+import type { GitHooksPackageChanges } from '#/setup/domain/git-hooks'
 import {
   ESLINT_PACKAGE,
+  type OptOuts,
   PRETTIER_PACKAGE,
   type ProjectPackageJson,
+  getOwnRecord,
   sortByKey,
+  withoutHookManager,
   withoutPackages,
 } from '#/setup/domain/package-json'
 import { WORKSPACE_SCRIPTS } from '#/setup/slices/set-up-monorepo/config-package'
@@ -47,36 +52,45 @@ export type RootPackageJsonChanges = {
   removesEslint: boolean
   /** Whether lint-staged is the root's to run. */
   lintStaged: boolean
+  optOuts: OptOuts
+  gitHooks: GitHooksPackageChanges
 }
 
 /** The monorepo's root package.json. */
 export const updateRootPackageJson = (
   { fields, raw }: ProjectPackageJson,
   scope: string,
-  { removesEslint, lintStaged }: RootPackageJsonChanges,
+  { removesEslint, lintStaged, optOuts, gitHooks }: RootPackageJsonChanges,
 ): string => {
-  const leaving = new Set(['prettier', ...(removesEslint ? ['eslintConfig'] : [])])
+  // The setup's own record goes, written again below when it stays, as in a single package.
+  const leaving = new Set(['oxc-config', 'prettier', ...(removesEslint ? ['eslintConfig'] : [])])
   const kept = Object.fromEntries(Object.entries(raw).filter(([key]) => !leaving.has(key)))
-  const devDependencies = withoutPackages(
-    removesEslint
-      ? withoutPackages(fields.devDependencies, ESLINT_PACKAGE)
-      : fields.devDependencies,
-    PRETTIER_PACKAGE,
+  const devDependencies = withoutHookManager(
+    withoutPackages(
+      removesEslint
+        ? withoutPackages(fields.devDependencies, ESLINT_PACKAGE)
+        : fields.devDependencies,
+      PRETTIER_PACKAGE,
+    ),
+    gitHooks,
   )
 
   return `${JSON.stringify(
     {
       ...kept,
+      ...getOwnRecord(fields['oxc-config'], optOuts),
       scripts: {
         ...withoutRenamedScripts(fields.scripts ?? {}, findFormatScriptRenames(fields.scripts)),
         format: COMMAND_LINE.packageScripts.format.command,
         'format:check': COMMAND_LINE.packageScripts['format:check'].command,
         lint: COMMAND_LINE.monorepoScripts.lint.command,
         'lint:check': COMMAND_LINE.monorepoScripts['lint:check'].command,
+        ...(gitHooks !== undefined && { prepare: gitHooks.prepare }),
       },
       devDependencies: addTools(devDependencies, {
         [`${scope}/config`]: 'workspace:*',
         ...(lintStaged && { 'lint-staged': 'catalog:' }),
+        ...(gitHooks !== undefined && { '@commitlint/cli': 'catalog:' }),
         oxfmt: 'catalog:',
         oxlint: 'catalog:',
         'oxlint-tsgolint': 'catalog:',

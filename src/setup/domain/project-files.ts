@@ -1,7 +1,8 @@
 /**
  * What both slices do at a project's root the same way: find a lint-staged configuration of the
  * project's own, plan oxfmt.config.ts from what the project carried, turn CI's runs into checks,
- * list the Prettier and ESLint files that go, and run the package manager once the files are written.
+ * plan the git hooks, list the Prettier and ESLint files that go, and run the package manager once
+ * the files are written.
  */
 import { z } from 'zod'
 
@@ -9,6 +10,7 @@ import {
   CHANGELOG_PATH,
   ESLINT_CONFIGURATION_PATHS,
   GIT_HOOKS_FOLDER_PATHS,
+  HOOKS_FOLDER_PATH,
   LINT_STAGED_CONFIGURATION_PATH,
   OTHER_LINT_STAGED_CONFIGURATION_PATHS,
   OXFMT_CONFIGURATION_PATH,
@@ -27,9 +29,11 @@ import {
   type FormatScriptRenames,
   renameFormatScriptCalls,
 } from '#/setup/domain/format-script-names'
+import { type GitHooksPlan, planGitHooks } from '#/setup/domain/git-hooks'
 import { type PackageJson, isPrettierIgnoreRead } from '#/setup/domain/package-json'
 import type { PackageManagerPort, RunOutcome } from '#/setup/domain/package-manager.port'
 import type { ProjectPort } from '#/setup/domain/project.port'
+import type { RepositoryPort } from '#/setup/domain/repository.port'
 import { useChecks } from '#/setup/domain/workflows'
 
 /** One run of the package manager after the files are written. */
@@ -136,7 +140,7 @@ export const planWorkflows = (
  * Each git hook, in git's hooks folder or husky's, with its calls of a renamed format script moved
  * to the setup's name; husky's own `_` folder holds no file of the project's.
  */
-export const planGitHooks = (
+export const planGitHookCalls = (
   project: ProjectPort,
   renames: FormatScriptRenames,
 ): Array<[string, string]> =>
@@ -148,6 +152,34 @@ export const planGitHooks = (
       return text === undefined ? [] : [[path, renameFormatScriptCalls(text, renames)]]
     }),
   )
+
+/**
+ * The git hooks' plan and every hook file the setup writes: the project's own hooks with their
+ * format-script calls moved, then the hooks it writes (husky's moved ones moved likewise), none
+ * in a folder that goes.
+ */
+export const planGitHookFiles = (
+  project: ProjectPort,
+  repository: RepositoryPort,
+  packageJson: PackageJson,
+  { optedIn, renames }: { optedIn: boolean; renames: FormatScriptRenames },
+): { plan: GitHooksPlan; files: Array<[string, string]> } => {
+  const plan = planGitHooks(project, repository, packageJson, optedIn)
+  const calls = planGitHookCalls(project, renames).filter(
+    ([path]) => !plan.removed.some((folder) => path.startsWith(`${folder}/`)),
+  )
+
+  return {
+    plan,
+    files: [
+      ...calls,
+      ...plan.files.map(([path, text]): [string, string] => [
+        path,
+        renameFormatScriptCalls(text, renames),
+      ]),
+    ],
+  }
+}
 
 /** The Prettier and ESLint configuration files the project holds, which go. */
 export const listOldConfigurations = (project: ProjectPort): Array<string> =>
@@ -179,11 +211,14 @@ export const runSetupScripts = (packageManager: PackageManagerPort): Array<Run> 
   ]
 }
 
-/** Writes each file whose text differs from the project's; the paths it wrote. */
+/**
+ * Writes each file whose text differs from the project's, a git hook executable; the paths it
+ * wrote.
+ */
 export const writeChanged = (project: ProjectPort, files: Map<string, string>): Array<string> =>
   [...files].flatMap(([path, text]) => {
     if (project.readText(path) === text) return []
-    project.writeText(path, text)
+    project.writeText(path, text, { executable: path.startsWith(`${HOOKS_FOLDER_PATH}/`) })
 
     return [path]
   })

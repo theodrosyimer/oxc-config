@@ -2,14 +2,15 @@
  * The project's package.json at the boundary, and what the setup changes in it: Prettier and the
  * project's own ESLint out, oxfmt, oxlint and lint-staged in at the setup's exact versions, the
  * four scripts (a format script under another name gone, its callers moved), TypeScript 6 as the
- * library the presets' import rules need. Every other field is kept as it is, in the project's
- * order.
+ * library the presets' import rules need, and with the git hooks `prepare` and commitlint, husky
+ * out. Every other field is kept as it is, in the project's order.
  */
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
 import type { Preset } from '#/setup/domain/configuration-files'
 import { findFormatScriptRenames, withoutRenamedScripts } from '#/setup/domain/format-script-names'
+import type { GitHooksPackageChanges } from '#/setup/domain/git-hooks'
 
 const dependenciesSchema = z.record(z.string(), z.string()).optional()
 
@@ -19,8 +20,12 @@ export const packageJsonSchema = z.looseObject({
   dependencies: dependenciesSchema,
   devDependencies: dependenciesSchema,
   peerDependencies: dependenciesSchema,
-  /** The setup's own record: `lintStaged: false` when the project opted out of lint-staged. */
-  'oxc-config': z.looseObject({ lintStaged: z.boolean().optional() }).optional(),
+  /** The setup's own record: `false` for what the project opted out of. */
+  'oxc-config': z
+    .looseObject({ lintStaged: z.boolean().optional(), gitHooks: z.boolean().optional() })
+    .optional(),
+  /** Another tool's git hooks, in package.json: the setup writes none then. */
+  'simple-git-hooks': z.unknown().optional(),
   /** A lint-staged configuration of the project's own, in package.json (edec's). */
   'lint-staged': z.unknown().optional(),
 })
@@ -47,6 +52,8 @@ export type SetupVersions = {
   oxcConfig: string
   /** The TypeScript the presets' import rules parse with (their peer range, `>=6.0.3 <6.1.0`). */
   typescript: string
+  /** The commitlint the commit-msg hook runs. */
+  commitlintCli: string
 }
 
 /**
@@ -144,42 +151,74 @@ const planTypeScript = (
   }
 }
 
+/** What the project opted out of: each one recorded in package.json, so a later run keeps it. */
+export type OptOuts = { lintStaged: boolean; gitHooks: boolean }
+
 export type PackageJsonChanges = {
   /** Whether the project's own ESLint goes: it had an ESLint configuration. */
   removesEslint: boolean
-  /** Whether lint-staged is the project's: true writes it, false records the opt-out. */
+  /** Whether the setup writes lint-staged's configuration and adds lint-staged. */
   lintStaged: boolean
-  /** Whether the opt-out record changes: set, removed, or left as it is. */
-  optOutRecord: 'set' | 'remove' | 'keep'
+  optOuts: OptOuts
+  gitHooks: GitHooksPackageChanges
 }
 
 const OWN_KEY = 'oxc-config'
 
+/**
+ * The setup's own record: each opt-out as `false`, the record's other keys kept; none when the
+ * project opted out of nothing and the record held nothing else.
+ */
+export const getOwnRecord = (
+  current: PackageJson['oxc-config'],
+  optOuts: OptOuts,
+): Record<string, Record<string, unknown>> => {
+  const { lintStaged: _lintStaged, gitHooks: _gitHooks, ...rest } = current ?? {}
+  const record = {
+    ...rest,
+    ...(optOuts.lintStaged && { lintStaged: false }),
+    ...(optOuts.gitHooks && { gitHooks: false }),
+  }
+
+  return Object.keys(record).length === 0 ? {} : { [OWN_KEY]: record }
+}
+
+/**
+ * The development dependencies without the git hook manager the setup moves a project off (husky),
+ * when the setup writes the hooks.
+ */
+export const withoutHookManager = (
+  devDependencies: Record<string, string>,
+  gitHooks: GitHooksPackageChanges,
+): Record<string, string> =>
+  gitHooks === undefined
+    ? devDependencies
+    : Object.fromEntries(Object.entries(devDependencies).filter(([name]) => name !== 'husky'))
+
 export const updatePackageJson = (
   { fields, raw }: ProjectPackageJson,
   versions: SetupVersions,
-  { removesEslint, lintStaged, optOutRecord }: PackageJsonChanges,
+  { removesEslint, lintStaged, optOuts, gitHooks }: PackageJsonChanges,
 ): string => {
   // The keys that go: the setup's own record (written again below when it stays), Prettier's
   // configuration, and ESLint's when the project's own ESLint goes.
   const leaving = new Set([OWN_KEY, 'prettier', ...(removesEslint ? ['eslintConfig'] : [])])
   const kept = Object.fromEntries(Object.entries(raw).filter(([key]) => !leaving.has(key)))
-  const record =
-    optOutRecord === 'set'
-      ? { [OWN_KEY]: { lintStaged: false } }
-      : optOutRecord === 'keep' && fields[OWN_KEY] !== undefined
-        ? { [OWN_KEY]: fields[OWN_KEY] }
-        : {}
-  const devDependencies = withoutPackages(
-    removesEslint
-      ? withoutPackages(fields.devDependencies, ESLINT_PACKAGE)
-      : fields.devDependencies,
-    PRETTIER_PACKAGE,
+  const record = getOwnRecord(fields[OWN_KEY], optOuts)
+  const devDependencies = withoutHookManager(
+    withoutPackages(
+      removesEslint
+        ? withoutPackages(fields.devDependencies, ESLINT_PACKAGE)
+        : fields.devDependencies,
+      PRETTIER_PACKAGE,
+    ),
+    gitHooks,
   )
   // A tool the product depends on at run time (glossary formats with oxfmt) stays where it is.
   const tools = Object.entries({
     '@thyi/oxc-config': versions.oxcConfig,
     ...(lintStaged && { 'lint-staged': versions.lintStaged }),
+    ...(gitHooks !== undefined && { '@commitlint/cli': versions.commitlintCli }),
     oxfmt: versions.oxfmt,
     oxlint: versions.oxlint,
     'oxlint-tsgolint': versions.oxlintTsgolint,
@@ -198,6 +237,7 @@ export const updatePackageJson = (
       ...Object.fromEntries(
         Object.entries(COMMAND_LINE.packageScripts).map(([name, { command }]) => [name, command]),
       ),
+      ...(gitHooks !== undefined && { prepare: gitHooks.prepare }),
     },
     versions,
   )

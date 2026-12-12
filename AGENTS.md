@@ -68,8 +68,9 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   from release-it-config, whose setup a deployed application never runs): in git's own hooks
   folder, `.githooks`, never husky; the pre-commit hook runs the lint-staged preset
   (`lint-staged.js`), which lints each staged file, then formats it; the commit-msg hook runs
-  commitlint, whose commit types are this package's own list, which release-it-config's release
-  types follow. Until the move is built (`plan.md`), release-it-config's setup still writes them.
+  commitlint with the commitlint preset (`commitlint.js`), whose commit types are this package's
+  own list, which release-it-config's release types follow. A hook release-it-config's setup wrote
+  (its line `# Written by release-it-config setup`) is this setup's own, replaced on its next run.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
   the names the owner's projects build to (`dist/`), and a `lib/` folder is source, as webcapt's
   `src/lib`; a project that builds to `lib/` lists it in its own `ignorePatterns`.

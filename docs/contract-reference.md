@@ -10,10 +10,11 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
 - **run**: pnpm dlx @thyi/oxc-config setup
 - **commands**:
   - **setup**:
-    - **arguments**: [--lint-staged | --no-lint-staged]
-    - **description**: Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. Run again, it writes nothing it already wrote.
+    - **arguments**: [--lint-staged | --no-lint-staged] [--git-hooks | --no-git-hooks]
+    - **description**: Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; gives the project its git hooks, in git's own hooks folder, unless it opted out or another tool manages them (`gitHooks`): `.githooks/pre-commit` running lint-staged, `.githooks/commit-msg` running commitlint with the commitlint preset, `commitlint.config.mjs`, `prepare` pointing git there and `@commitlint/cli`, a project on husky moved off it (`projectLayout.huskyHooks`); then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. Run again, it writes nothing it already wrote.
 - **options**:
   - **lintStaged**: `--no-lint-staged` opts the project out of lint-staged, recorded in package.json (`oxc-config.lintStaged: false`) so a later run keeps it; `--lint-staged` opts it in again. With neither, a project that did not opt out gets it.
+  - **gitHooks**: `--no-git-hooks` opts the project out of the git hooks, recorded in package.json (`oxc-config.gitHooks: false`) so a later run keeps it; `--git-hooks` opts it in again. With neither, a project that did not opt out gets them.
 - **output**: The preset it chose (in a monorepo, one line per workspace holding code: `preset: <preset> (<folder>)`), what the command wrote and removed, one line each, then what it ran, on standard output; a refusal on standard error.
 - **exitCodes**:
   - **0**: The project is set up, formatted, and lints clean, or already was.
@@ -45,6 +46,12 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **InPlace**: lint-staged was already in place
   - **OptedOut**: no lint-staged: the project opted out (`--lint-staged` opts it in again)
   - **Own**: kept the project's own lint-staged configuration:
+- **gitHooks**:
+  - **Kept**: kept the project's own git hooks, managed by
+  - **Written**: wrote the git hooks: lint-staged before a commit, commitlint on its message
+  - **OptedOut**: wrote no git hook: the project opted out (`--git-hooks` opts it in again)
+  - **InPlace**: the git hooks were already in place
+  - **Removed**: moved husky's hooks there and removed
 - **runs**:
   - **Ran**: ran
   - **Failed**: failed, its output above says why:
@@ -61,19 +68,37 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it.
 - **lintStagedConfiguration**:
   - **path**: lint-staged.config.mjs
-  - **description**: Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code. release-it-config's pre-commit hook runs lint-staged wherever it is installed. Not written when the project opted out.
+  - **description**: Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code, run by the pre-commit hook the setup writes (`preCommitHook`). Not written when the project opted out.
 - **otherLintStagedConfigurations**:
   - **paths**: `lint-staged.config.js`, `lint-staged.config.cjs`, `lint-staged.config.ts`, `.lintstagedrc`, `.lintstagedrc.json`, `.lintstagedrc.yaml`, `.lintstagedrc.yml`, `.lintstagedrc.js`, `.lintstagedrc.cjs`, `.lintstagedrc.mjs`
   - **description**: A lint-staged configuration of the project's own (one of these, a `lint-staged.config.mjs` other than the setup's, or package.json's `lint-staged` key): kept as written, none written, no lint-staged version set.
 - **packageJson**:
   - **path**: package.json
-  - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.
+  - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. With the git hooks, `@commitlint/cli` at the setup's exact version and a `prepare` pointing git at `.githooks` (after what the project's own `prepare` does), husky leaving both; `oxc-config.gitHooks: false` records that the project opted out of them. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.
 - **tsconfig**:
   - **path**: tsconfig.json
   - **description**: When its `include` lists what it holds, it gains each folder, and each file at the root, that holds TypeScript oxlint lints and the include leaves out, its comments kept: `lint:check`'s `--type-check` reads a file outside the tsconfig with no compiler options (no Node types). A folder the project excludes, one the presets ignore (`dist`, `node_modules`…) and one `.gitignore` names are not added; a tsconfig with no `include` stays as written: it holds every file, or only the `files` it names (a monorepo root's solution file, whose `"files": []` is the project's choice).
 - **gitHooksFolders**:
   - **paths**: `.githooks`, `.husky`
   - **description**: In each git hook, a call of a format script under another name comes to run `format` or `format:check`, as in package.json.
+- **preCommitHook**:
+  - **path**: .githooks/pre-commit
+  - **description**: The pre-commit hook, in git's own hooks folder, which package.json's `prepare` points git at (`git config core.hooksPath .githooks`): it runs `pnpm exec lint-staged` when lint-staged is installed (`node_modules/.bin/lint-staged`), and nothing in a project that opted out of it. Written executable when absent, or when release-it-config's setup wrote it (its line `# Written by release-it-config setup`), as the hooks moved from that setup to this one; one of the project's own is kept as written.
+- **commitMessageHook**:
+  - **path**: .githooks/commit-msg
+  - **description**: The commit-msg hook: it runs `pnpm exec commitlint --edit "$1"`, so a commit whose message the commitlint preset refuses never happens. Written executable as the pre-commit hook is.
+- **huskyHooks**:
+  - **path**: .husky
+  - **description**: Husky's folder (husky is no longer maintained): each hook it holds moves to `.githooks` as written, unless `.githooks` holds one by that name or release-it-config's setup wrote it, then the folder goes, with husky from devDependencies and `prepare`.
+- **commitlintConfiguration**:
+  - **path**: commitlint.config.mjs
+  - **description**: Re-exports `@thyi/oxc-config/commitlint`: the commit types the release configuration knows, and edec's rules for the header and the body. Written when the project has no commitlint configuration of its own; the one release-it-config's setup wrote (extending `./node_modules/@thyi/release-it-config/commitlint.config.js`) is replaced.
+- **otherCommitlintConfigurations**:
+  - **paths**: `commitlint.config.js`, `commitlint.config.cjs`, `commitlint.config.ts`, `.commitlintrc`, `.commitlintrc.json`, `.commitlintrc.yaml`, `.commitlintrc.yml`, `.commitlintrc.js`, `.commitlintrc.cjs`, `.commitlintrc.mjs`
+  - **description**: A commitlint configuration the project already has: kept as it is, and none written.
+- **otherHookManagers**:
+  - **paths**: `lefthook.yml`, `lefthook.yaml`, `lefthook.json`, `.lefthook.yml`, `.lefthook.yaml`, `.pre-commit-config.yaml`, `.git/hooks/pre-commit`
+  - **description**: Another tool's git hooks, as git's `core.hooksPath` (other than `.githooks` and husky's `.husky/_`) or package.json's `simple-git-hooks` also tell: the setup writes no hook, no commitlint configuration and no `prepare` then, and leaves them as they are.
 - **editorSettings**:
   - **path**: .vscode/settings.json
   - **description**: The Oxc extension formats on save and fixes what oxlint can: `editor.defaultFormatter` `oxc.oxc-vscode`, `editor.formatOnSave`, `source.fixAll.oxc`; the project's other settings are kept.
