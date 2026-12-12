@@ -1,10 +1,12 @@
 /**
  * The package.json files of a monorepo the setup changes: each workspace holding code gains the
  * lint scripts and the tools it lints with, from the catalog and `packages/config`; the root gains
- * the format scripts, the lint scripts that run every workspace through turbo, and the tools,
- * loses Prettier and its own ESLint. Every other field is kept, in the file's order.
+ * the format scripts (a format script under another name gone, its callers moved), the lint
+ * scripts that run every workspace through turbo, and the tools, loses Prettier and its own
+ * ESLint. Every other field is kept, in the file's order.
  */
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
+import { findFormatScriptRenames, withoutRenamedScripts } from '#/setup/domain/format-script-names'
 import {
   ESLINT_PACKAGE,
   PRETTIER_PACKAGE,
@@ -66,7 +68,7 @@ export const updateRootPackageJson = (
     {
       ...kept,
       scripts: {
-        ...fields.scripts,
+        ...withoutRenamedScripts(fields.scripts ?? {}, findFormatScriptRenames(fields.scripts)),
         format: COMMAND_LINE.packageScripts.format.command,
         'format:check': COMMAND_LINE.packageScripts['format:check'].command,
         lint: COMMAND_LINE.monorepoScripts.lint.command,

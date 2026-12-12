@@ -417,6 +417,100 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: A format script under another name', () => {
+    it('removes it and moves every caller to the setup’s name, so each script has one name', () => {
+      const hook = (command: string) =>
+        ['#!/bin/sh', 'set -e', command, 'exec pnpm test', ''].join('\n')
+      const workflow = (command: string) =>
+        [
+          'name: validate',
+          'jobs:',
+          '  validate:',
+          '    steps:',
+          `      - run: ${command}`,
+          '',
+        ].join('\n')
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({
+          scripts: {
+            check: 'pnpm fmt:check && pnpm test',
+            fmt: 'oxfmt .',
+            'fmt:check': 'oxfmt --check .',
+            test: 'vitest run',
+          },
+        }),
+        '.github/workflows/validate.yml': workflow('pnpm fmt:check'),
+        '.githooks/pre-commit': hook('pnpm fmt:check'),
+        '.husky/pre-commit': hook('pnpm run fmt'),
+      })
+
+      setUp(scratch)
+
+      const { scripts } = readPackageJson(scratch)
+      expect({
+        scripts,
+        workflow: scratch.project.readText('.github/workflows/validate.yml'),
+        gitHook: scratch.project.readText('.githooks/pre-commit'),
+        huskyHook: scratch.project.readText('.husky/pre-commit'),
+      }).toEqual({
+        scripts: {
+          check: 'pnpm format:check && pnpm test',
+          test: 'vitest run',
+          format: 'oxfmt',
+          'format:check': 'oxfmt --check',
+          lint: 'oxlint --fix',
+          'lint:check': 'oxlint --type-aware --type-check --max-warnings=0',
+        },
+        workflow: workflow('pnpm format:check'),
+        gitHook: hook('pnpm format:check'),
+        huskyHook: hook('pnpm run format'),
+      })
+    })
+  })
+
+  describe('Scenario: TypeScript its tsconfig leaves out', () => {
+    it('adds the folders it lints and the project left out to include, and nothing the project, the presets or git ignore', () => {
+      const tsconfig = (include: string) =>
+        [
+          '{',
+          '  // The setup command and its tests.',
+          '  "compilerOptions": { "strict": true },',
+          `  "include": [${include}],`,
+          '  "exclude": ["templates"]',
+          '}',
+          '',
+        ].join('\n')
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': tsconfig('"src", "vitest.config.ts"'),
+        '.gitignore': 'tmp/\n',
+        'src/cli.ts': 'export {}\n',
+        'vitest.config.ts': 'export {}\n',
+        'scripts/record.ts': 'export {}\n',
+        'tools/release/run.mts': 'export {}\n',
+        'templates/page.ts': 'export {}\n',
+        'dist/index.ts': 'export {}\n',
+        'tmp/probe.ts': 'export {}\n',
+      })
+      const withoutInclude = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': '{ "compilerOptions": { "strict": true } }\n',
+        'scripts/record.ts': 'export {}\n',
+      })
+
+      setUp(scratch)
+      setUp(withoutInclude)
+
+      expect({
+        tsconfig: scratch.project.readText('tsconfig.json'),
+        withoutInclude: withoutInclude.project.readText('tsconfig.json'),
+      }).toEqual({
+        tsconfig: tsconfig('"src", "vitest.config.ts", "scripts", "tools"'),
+        withoutInclude: '{ "compilerOptions": { "strict": true } }\n',
+      })
+    })
+  })
+
   describe('Scenario: The owner opts out of lint-staged', () => {
     it('writes none, records the choice, keeps it on a later run, and lets --lint-staged opt in again', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })

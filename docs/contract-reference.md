@@ -67,7 +67,13 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: A lint-staged configuration of the project's own (one of these, a `lint-staged.config.mjs` other than the setup's, or package.json's `lint-staged` key): kept as written, none written, no lint-staged version set.
 - **packageJson**:
   - **path**: package.json
-  - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged.
+  - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.
+- **tsconfig**:
+  - **path**: tsconfig.json
+  - **description**: When its `include` lists what it holds, it gains each folder, and each file at the root, that holds TypeScript oxlint lints and the include leaves out, its comments kept: `lint:check`'s `--type-check` reads a file outside the tsconfig with no compiler options (no Node types). A folder the project excludes, one the presets ignore (`dist`, `node_modules`…) and one `.gitignore` names are not added; a tsconfig with no `include` holds every file already and stays as written.
+- **gitHooksFolders**:
+  - **paths**: `.githooks`, `.husky`
+  - **description**: In each git hook, a call of a format script under another name comes to run `format` or `format:check`, as in package.json.
 - **editorSettings**:
   - **path**: .vscode/settings.json
   - **description**: The Oxc extension formats on save and fixes what oxlint can: `editor.defaultFormatter` `oxc.oxc-vscode`, `editor.formatOnSave`, `source.fixAll.oxc`; the project's other settings are kept.
@@ -97,4 +103,4 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: In a project released by release-it (in its devDependencies), oxfmt's ignore list holds it: release-it writes it in a form the format check refuses.
 - **workflowsFolder**:
   - **path**: .github/workflows
-  - **description**: In each workflow, `pnpm lint` and `pnpm format` (with or without `run`) come to run `lint:check` and `format:check`: CI checks, it never rewrites.
+  - **description**: In each workflow, a format script under another name comes to be called by the setup's name, then `pnpm lint` and `pnpm format` (with or without `run`) come to run `lint:check` and `format:check`: CI checks, it never rewrites.

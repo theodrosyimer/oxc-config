@@ -8,6 +8,7 @@ import { z } from 'zod'
 import {
   CHANGELOG_PATH,
   ESLINT_CONFIGURATION_PATHS,
+  GIT_HOOKS_FOLDER_PATHS,
   LINT_STAGED_CONFIGURATION_PATH,
   OTHER_LINT_STAGED_CONFIGURATION_PATHS,
   OXFMT_CONFIGURATION_PATH,
@@ -22,6 +23,10 @@ import {
   createOxfmtConfiguration,
   readPrettierIgnore,
 } from '#/setup/domain/configuration-files'
+import {
+  type FormatScriptRenames,
+  renameFormatScriptCalls,
+} from '#/setup/domain/format-script-names'
 import { type PackageJson, isPrettierIgnoreRead } from '#/setup/domain/package-json'
 import type { PackageManagerPort, RunOutcome } from '#/setup/domain/package-manager.port'
 import type { ProjectPort } from '#/setup/domain/project.port'
@@ -109,8 +114,14 @@ export const planOxfmtConfiguration = (
   return createOxfmtConfiguration(carried, base)
 }
 
-/** Each CI workflow with its `lint` and `format` runs turned into their checks. */
-export const planWorkflows = (project: ProjectPort): Array<[string, string]> =>
+/**
+ * Each CI workflow with its calls of a renamed format script moved to the setup's name, then its
+ * `lint` and `format` runs turned into their checks.
+ */
+export const planWorkflows = (
+  project: ProjectPort,
+  renames: FormatScriptRenames = new Map(),
+): Array<[string, string]> =>
   project
     .listFiles(WORKFLOWS_FOLDER_PATH)
     .filter((name) => name.endsWith('.yml') || name.endsWith('.yaml'))
@@ -118,8 +129,25 @@ export const planWorkflows = (project: ProjectPort): Array<[string, string]> =>
       const path = `${WORKFLOWS_FOLDER_PATH}/${name}`
       const text = project.readText(path)
 
-      return text === undefined ? [] : [[path, useChecks(text)]]
+      return text === undefined ? [] : [[path, useChecks(renameFormatScriptCalls(text, renames))]]
     })
+
+/**
+ * Each git hook, in git's hooks folder or husky's, with its calls of a renamed format script moved
+ * to the setup's name; husky's own `_` folder holds no file of the project's.
+ */
+export const planGitHooks = (
+  project: ProjectPort,
+  renames: FormatScriptRenames,
+): Array<[string, string]> =>
+  GIT_HOOKS_FOLDER_PATHS.flatMap((folder) =>
+    project.listFiles(folder).flatMap((name): Array<[string, string]> => {
+      const path = `${folder}/${name}`
+      const text = project.readText(path)
+
+      return text === undefined ? [] : [[path, renameFormatScriptCalls(text, renames)]]
+    }),
+  )
 
 /** The Prettier and ESLint configuration files the project holds, which go. */
 export const listOldConfigurations = (project: ProjectPort): Array<string> =>

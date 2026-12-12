@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out",
             "invalid-input": "An unknown option is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
@@ -198,6 +198,26 @@
               }
             },
             {
+              "scenario": "A format script under another name",
+              "given": [
+                "A package whose scripts fmt and fmt:check run oxfmt . and oxfmt --check ., called as pnpm fmt:check by its check script, by its validate.yml and by its .githooks/pre-commit, and as pnpm run fmt by its .husky/pre-commit, as release-it-config had"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "fmt and fmt:check removed, format and format:check the only scripts that format; the check script, validate.yml and .githooks/pre-commit call pnpm format:check, and .husky/pre-commit pnpm run format: one name for each script, and no caller left on a name that is gone"
+              }
+            },
+            {
+              "scenario": "TypeScript its tsconfig leaves out",
+              "given": [
+                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, tools/release/run.mts, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them, as release-it-config had scripts/"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "tsconfig.json's include gains scripts and tools, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added; a tsconfig.json with no include, which already holds every file, is left as written"
+              }
+            },
+            {
               "scenario": "The owner opts out of lint-staged",
               "given": ["A package with no lint-staged"],
               "when": "The owner runs oxc-config setup --no-lint-staged at the project's root",
@@ -269,7 +289,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A monorepo already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "The owner sets up a monorepo (each workspace preset chosen from its own dependencies)",
+            "rule-combination": "The owner sets up a monorepo (each workspace preset chosen from its own dependencies), A monorepo with a format script under another name and TypeScript its tsconfigs leave out",
             "invalid-input": "n/a — the options are the other slice's, parsed by the same command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json or a pnpm-workspace.yaml its schema refuses is refused at the boundary"
           },
@@ -303,6 +323,16 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "packages/docs gets no oxlint.config.ts and no lint scripts"
+              }
+            },
+            {
+              "scenario": "A monorepo with a format script under another name and TypeScript its tsconfigs leave out",
+              "given": [
+                "A monorepo whose root scripts fmt runs oxfmt ., called by its .githooks/pre-commit as pnpm fmt; its root tsconfig.json includes scripts, with tools/release.ts beside it; @acme/core's tsconfig.json includes src, with packages/core/scripts/generate.ts beside it"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "fmt removed from the root, its hook calling pnpm format; the root tsconfig.json's include gains tools and none of packages, apps and infra, which the root's oxlint leaves to each workspace; packages/core/tsconfig.json's include gains scripts"
               }
             },
             {

@@ -1,13 +1,15 @@
 /**
  * The project's package.json at the boundary, and what the setup changes in it: Prettier and the
  * project's own ESLint out, oxfmt, oxlint and lint-staged in at the setup's exact versions, the
- * four scripts, TypeScript 6 as the library the presets' import rules need. Every other field is
- * kept as it is, in the project's order.
+ * four scripts (a format script under another name gone, its callers moved), TypeScript 6 as the
+ * library the presets' import rules need. Every other field is kept as it is, in the project's
+ * order.
  */
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
 import type { Preset } from '#/setup/domain/configuration-files'
+import { findFormatScriptRenames, withoutRenamedScripts } from '#/setup/domain/format-script-names'
 
 const dependenciesSchema = z.record(z.string(), z.string()).optional()
 
@@ -192,7 +194,7 @@ export const updatePackageJson = (
   const typescript = planTypeScript(
     { ...devDependencies, ...Object.fromEntries(tools) },
     {
-      ...fields.scripts,
+      ...withoutRenamedScripts(fields.scripts ?? {}, findFormatScriptRenames(fields.scripts)),
       ...Object.fromEntries(
         Object.entries(COMMAND_LINE.packageScripts).map(([name, { command }]) => [name, command]),
       ),

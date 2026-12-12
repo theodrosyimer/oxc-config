@@ -27,6 +27,7 @@ import {
   addOxcSettings,
   reincludeEditorSettings,
 } from '#/setup/domain/editor-settings'
+import { findFormatScriptRenames } from '#/setup/domain/format-script-names'
 import {
   type SetupVersions,
   choosePreset,
@@ -41,12 +42,14 @@ import {
   getLintStagedOutcome,
   isLintedByEslint,
   listOldConfigurations,
+  planGitHooks,
   planOxfmtConfiguration,
   planWorkflows,
   runSetupScripts,
   writeChanged,
 } from '#/setup/domain/project-files'
 import type { ProjectPort } from '#/setup/domain/project.port'
+import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import { isWorkspace } from '#/setup/domain/workspace'
 import {
   NoPackageJsonError,
@@ -98,6 +101,7 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
 
     const removing = listOldConfigurations(this.project)
     const removesEslint = isLintedByEslint(removing)
+    const formatScriptRenames = findFormatScriptRenames(packageJson.scripts)
 
     const files = new Map<string, string>([
       [
@@ -119,7 +123,9 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       [EDITOR_SETTINGS_PATH, addOxcSettings(this.project.readText(EDITOR_SETTINGS_PATH))],
       [EDITOR_EXTENSIONS_PATH, addOxcRecommendation(this.project.readText(EDITOR_EXTENSIONS_PATH))],
       [GITIGNORE_PATH, reincludeEditorSettings(this.project.readText(GITIGNORE_PATH))],
-      ...planWorkflows(this.project),
+      ...planWorkflows(this.project, formatScriptRenames),
+      ...planGitHooks(this.project, formatScriptRenames),
+      ...planTsconfig(this.project),
     ])
 
     const written = writeChanged(this.project, files)

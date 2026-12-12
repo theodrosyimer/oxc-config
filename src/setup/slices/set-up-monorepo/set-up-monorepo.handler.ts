@@ -25,6 +25,7 @@ import {
   addOxcSettings,
   reincludeEditorSettings,
 } from '#/setup/domain/editor-settings'
+import { findFormatScriptRenames } from '#/setup/domain/format-script-names'
 import { type SetupVersions, choosePreset, parsePackageJson } from '#/setup/domain/package-json'
 import type { PackageManagerPort } from '#/setup/domain/package-manager.port'
 import {
@@ -34,18 +35,21 @@ import {
   getLintStagedOutcome,
   isLintedByEslint,
   listOldConfigurations,
+  planGitHooks,
   planOxfmtConfiguration,
   planWorkflows,
   runSetupScripts,
   writeChanged,
 } from '#/setup/domain/project-files'
 import type { ProjectPort } from '#/setup/domain/project.port'
+import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import {
   type WorkspacePackage,
   listWorkspacePackages,
   readPackagePatterns,
 } from '#/setup/domain/workspace'
 import {
+  WORKSPACE_FOLDERS,
   createConfigPackageFiles,
   createRootOxlintConfiguration,
   createWorkspaceOxlintConfiguration,
@@ -114,6 +118,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
     const ownLintStaged = findOwnLintStaged(this.project, root)
     const writesLintStaged = lintStaged && ownLintStaged === undefined
     const removing = listOldConfigurations(this.project)
+    const formatScriptRenames = findFormatScriptRenames(root.scripts)
 
     const files = new Map<string, string>([
       ...createConfigPackageFiles(
@@ -128,6 +133,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
           `${path}/${PACKAGE_JSON_PATH}`,
           updateWorkspacePackageJson(parsePackageJson(packageJsonText), scope),
         ],
+        ...planTsconfig(this.project, path),
       ]),
       [OXLINT_CONFIGURATION_PATH, createRootOxlintConfiguration(scope)],
       [
@@ -152,7 +158,9 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
       [EDITOR_SETTINGS_PATH, addOxcSettings(this.project.readText(EDITOR_SETTINGS_PATH))],
       [EDITOR_EXTENSIONS_PATH, addOxcRecommendation(this.project.readText(EDITOR_EXTENSIONS_PATH))],
       [GITIGNORE_PATH, reincludeEditorSettings(this.project.readText(GITIGNORE_PATH))],
-      ...planWorkflows(this.project),
+      ...planWorkflows(this.project, formatScriptRenames),
+      ...planGitHooks(this.project, formatScriptRenames),
+      ...planTsconfig(this.project, '.', WORKSPACE_FOLDERS),
     ])
 
     const written = writeChanged(this.project, files)

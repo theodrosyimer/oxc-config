@@ -79,6 +79,9 @@ export const WORKSPACE_SCRIPTS = {
 export const createWorkspaceOxlintConfiguration = (scope: string, preset: Preset): string =>
   `export { default } from '${scope}/config/oxlint/${PRESET_FILE_BY_PRESET[preset]}'\n`
 
+/** The root's folders that hold workspaces: its own oxlint leaves them to theirs. */
+export const WORKSPACE_FOLDERS = ['packages', 'apps', 'infra']
+
 /** The root's oxlint.config.ts: the node configuration, every workspace left to its own. */
 export const createRootOxlintConfiguration = (scope: string): string =>
   [
@@ -89,7 +92,7 @@ export const createRootOxlintConfiguration = (scope: string): string =>
     '// turbo.',
     'export default defineConfig({',
     '  ...node,',
-    "  ignorePatterns: [...(node.ignorePatterns ?? []), 'packages/', 'apps/', 'infra/'],",
+    `  ignorePatterns: [...(node.ignorePatterns ?? []), ${WORKSPACE_FOLDERS.map((folder) => `'${folder}/'`).join(', ')}],`,
     '})',
     '',
   ].join('\n')

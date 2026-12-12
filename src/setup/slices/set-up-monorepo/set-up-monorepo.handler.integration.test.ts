@@ -248,6 +248,41 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: A monorepo with a format script under another name and TypeScript its tsconfigs leave out', () => {
+    it("removes the root's other format script, moves its hook, and gives the root's and each workspace's include what its oxlint lints", () => {
+      const hook = (command: string) => ['#!/bin/sh', command, ''].join('\n')
+      const tsconfig = (include: string) => `{ "include": [${include}] }\n`
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'package.json': createPackageJsonFixture({
+          name: 'acme',
+          private: true,
+          scripts: { fmt: 'oxfmt .' },
+        }),
+        '.githooks/pre-commit': hook('pnpm fmt'),
+        'tsconfig.json': tsconfig('"scripts"'),
+        'scripts/check.ts': 'export {}\n',
+        'tools/release.ts': 'export {}\n',
+        'packages/core/tsconfig.json': tsconfig('"src"'),
+        'packages/core/scripts/generate.ts': 'export {}\n',
+      })
+
+      setUp(scratch)
+
+      expect({
+        rootScripts: Object.keys(readPackageJson(scratch, 'package.json').scripts ?? {}),
+        hook: scratch.project.readText('.githooks/pre-commit'),
+        rootTsconfig: scratch.project.readText('tsconfig.json'),
+        coreTsconfig: scratch.project.readText('packages/core/tsconfig.json'),
+      }).toEqual({
+        rootScripts: ['format', 'format:check', 'lint', 'lint:check'],
+        hook: hook('pnpm format'),
+        rootTsconfig: tsconfig('"scripts", "tools"'),
+        coreTsconfig: tsconfig('"src", "scripts"'),
+      })
+    })
+  })
+
   describe('Scenario: A monorepo already set up', () => {
     it('writes nothing the second time', () => {
       const scratch = createScratch(createMonorepoFiles())
