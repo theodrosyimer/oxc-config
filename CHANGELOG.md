@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.5.2](https://github.com/theodrosyimer/oxc-config/compare/4.5.1...4.5.2) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **setup:** one name per script, all ts type-read ([378131b](https://github.com/theodrosyimer/oxc-config/commit/378131bbe5d1129ee37333defadc31a3d3f6bc6c))
+
+### 📚 Documentation
+
+* say what setup does to scripts and tsconfig ([e088d7c](https://github.com/theodrosyimer/oxc-config/commit/e088d7c8de7d874dc39736ccc0e59ccaacca0df0))
+
 ## [4.5.1](https://github.com/theodrosyimer/oxc-config/compare/4.5.0...4.5.1) (2026-12-11)
 
 ### 🐛 Bug Fixes
