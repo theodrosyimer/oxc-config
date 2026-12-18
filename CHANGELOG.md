@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.8.0](https://github.com/theodrosyimer/oxc-config/compare/4.7.1...4.8.0) (2026-12-18)
+
+### ✨ Features
+
+* **react:** refuse state copied in by effects ([e8fdb71](https://github.com/theodrosyimer/oxc-config/commit/e8fdb716c4b1345bec961971e0e18589ac70b41c))
+
 ## [4.7.1](https://github.com/theodrosyimer/oxc-config/compare/4.7.0...4.7.1) (2026-12-18)
 
 ### 🐛 Bug Fixes
