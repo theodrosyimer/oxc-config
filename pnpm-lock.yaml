@@ -221,6 +221,9 @@ importers:
       '@release-it/conventional-changelog':
         specifier: 12.0.2
         version: 12.0.2(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.2)(release-it@21.1.3(@types/node@26.6.12)(supports-color@7.2.0))
+      '@thyi/note-copies':
+        specifier: 0.1.0
+        version: 0.1.0
       '@thyi/release-it-config':
         specifier: 1.3.0
         version: 1.3.0
@@ -1119,6 +1122,11 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  '@thyi/note-copies@0.1.0':
+    resolution: {integrity: sha512-tdP0+6YLGFUXbacZyuFrwLl5RDgOfgNmqE04ZGtdyQUpF5hU1ZmmhH7gs/+GwXVkzy75jlpmbQ8va2Gv7nCXBQ==}
+    engines: {node: '>=24.14.1'}
+    hasBin: true
 
   '@thyi/release-it-config@1.3.0':
     resolution: {integrity: sha512-pqPnQeV6ngyxh6JzPHxYcQ2uJit9OZ41VTHy060rsnADIe8JChvoaEXPhIGXOkfjap21+/N2g2afMW6fNDJmJg==}
@@ -3647,6 +3655,10 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+
+  '@thyi/note-copies@0.1.0':
+    dependencies:
+      zod: 4.6.7
 
   '@thyi/release-it-config@1.3.0':
     dependencies:

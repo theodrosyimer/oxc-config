@@ -76,7 +76,8 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   (owner, 2026-12-18), both React presets, from this package's `react-hooks-policy/` plugin.
   Its messages print `react-hooks-policy/policy.js`, which is `docs/rules/react-hooks-policy.md`
   cell for cell (`policy-page.test.js`); that page is a one-way copy of the owner's note
-  `programming/20261218145407-react-hooks-policy.md`, written by `note-copies sync` and never
+  `programming/20261218145407-react-hooks-policy.md`, written by `pnpm vault-copies:sync`
+  (`note-copies.config.ts`), checked by `pnpm vault-copies:check` on the owner's machine, and never
   edited here: a change to the policy goes to the note, then the copy, then `policy.js`. The
   page is public: it holds React guidance and its sources, nothing personal.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
