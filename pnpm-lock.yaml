@@ -225,8 +225,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0
       '@thyi/release-it-config':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 2.0.0
+        version: 2.0.0
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -1128,8 +1128,8 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/release-it-config@1.3.0':
-    resolution: {integrity: sha512-pqPnQeV6ngyxh6JzPHxYcQ2uJit9OZ41VTHy060rsnADIe8JChvoaEXPhIGXOkfjap21+/N2g2afMW6fNDJmJg==}
+  '@thyi/release-it-config@2.0.0':
+    resolution: {integrity: sha512-WSZfa64xEPbPnCX3LPC1fyKd5vPWVl6kzeC2Kv6W4DsN5zholaT4u/T5D0v9tSsIG6TFPB41TYA/+X5ReNfhRA==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -3660,9 +3660,8 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@thyi/release-it-config@1.3.0':
+  '@thyi/release-it-config@2.0.0':
     dependencies:
-      '@commitlint/config-conventional': 21.3.0
       yaml: 2.9.1
       zod: 4.6.7
 
