@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.7.1](https://github.com/theodrosyimer/oxc-config/compare/4.7.0...4.7.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* **react:** a feature draft is a reducer ([ea9c169](https://github.com/theodrosyimer/oxc-config/commit/ea9c1692c40ac97d1b3ba7d981fd8b4f008108ea))
+
 ## [4.7.0](https://github.com/theodrosyimer/oxc-config/compare/4.6.3...4.7.0) (2026-12-18)
 
 ### ✨ Features
