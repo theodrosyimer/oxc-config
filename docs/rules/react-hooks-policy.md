@@ -4,10 +4,10 @@ React code holds no `useState`, and an Effect runs only to synchronize with an e
 from a hook file of its own. Two lint rules of `@thyi/oxc-config` enforce it, and their messages
 list the tables below word for word:
 
-| Rule                               | Reports                                                                                                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react-hooks-policy/no-use-state`  | `useState` from `react`: a named import, a re-export, `React.useState`, a destructuring of `React`                                                                                    |
-| `react-hooks-policy/no-use-effect` | `useEffect`, `useLayoutEffect` and Expo Router's `useFocusEffect` outside a `use-<name>.effect.ts` hook, a second Effect in one, `useInsertionEffect` and lifecycle wrappers anywhere |
+| Rule                               | Reports                                                                                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react-hooks-policy/no-use-state`  | `useState` from `react`: a named import, a re-export, `React.useState`, a destructuring of `React`                                                                                                                                                                  |
+| `react-hooks-policy/no-use-effect` | `useEffect`, `useLayoutEffect` and Expo Router's `useFocusEffect` outside a `use-<name>.effect.ts` hook, and in one: a second Effect, a `useReducer`, a function the hook receives called in an Effect's body; `useInsertionEffect` and lifecycle wrappers anywhere |
 
 ## Use instead of `useState`
 
@@ -98,8 +98,9 @@ lint "only checks direct `useEffect` calls".[^custom-hooks]
 
 - One Effect per `use-<name>.effect.ts` hook: each Effect is one synchronization process.
 - Its cleanup undoes what its setup did.
+- An effect hook holds no state: the component that calls it owns the reducer, and passes the callbacks the hook calls.
+- A function the hook receives (a parameter, a value another hook returns, an Effect Event that calls one) is called only from a callback the Effect hands to the external system (a listener, an observer, a timer), never in the Effect's body; `useLayoutEffect` alone may report a measurement there.
 - A value the Effect reads but must not react to goes through `useEffectEvent`, declared next to the Effect and never passed to another component or hook.
-- A state change goes through `dispatch`, never by reading state to compute the next one.
 - The dependency list is never silenced.
 
 "Each Effect in your code should represent a separate and independent synchronization
@@ -119,9 +120,12 @@ recommend never suppressing the linter."[^separating]
   in the dependency container or at module scope.
 - Oxlint's `react/set-state-in-effect` and `react/no-deriving-state-in-effects` see a `useState`
   setter only, never a `useReducer` dispatch (measured on oxlint 1.97.0, as
-  eslint-plugin-react-hooks 7.1.1's own `set-state-in-effect`): with `useState` refused, no lint
-  reports a state derived in an Effect. The allow-list and its one Effect per hook file are what
-  keep it out.
+  eslint-plugin-react-hooks 7.1.1's own `set-state-in-effect`). `no-use-effect` closes it by
+  syntax: an effect hook holds no reducer, and a function it receives is never called in an
+  Effect's body. What syntax cannot see is a method that changes state on an object the hook
+  receives or imports (`store.send(…)`, `atom.set(…)`), which reads as an SDK's `map.setZoom(zoom)`:
+  telling them apart takes the types, which Oxlint gives no JS plugin, so a type-aware check of
+  the TypeScript compiler closes it.
 - A hook from a library that runs an Effect inside it (`useQuery`, `useWindowDimensions`) is a
   tool made for its case, not an Effect of the project's code.
 

@@ -1,5 +1,6 @@
 /**
- * Reports an Effect outside a `use-<name>.effect.ts` hook, a second Effect in one, and the Effect
+ * Reports an Effect outside a `use-<name>.effect.ts` hook; in one, a second Effect, a `useReducer`,
+ * and a function the hook receives called in an Effect's body (`effect-body.js`); and the Effect
  * hooks never used, with every replacement and every legitimate case in the message itself.
  * Source: the React hooks policy (`../policy.js`, `docs/rules/react-hooks-policy.md`).
  */
@@ -8,6 +9,7 @@ import { basename } from 'node:path'
 import { defineRule } from '@oxlint/plugins'
 
 import { EFFECT_POLICY } from '../policy.js'
+import { findReceivedCalls } from './effect-body.js'
 
 /** The hooks of `react` that run an Effect in a component. */
 const REACT_EFFECTS = new Set(['useEffect', 'useLayoutEffect'])
@@ -30,6 +32,11 @@ const wrapperMessage = (name) =>
 const SECOND_EFFECT_MESSAGE =
   'A use-<name>.effect.ts hook holds one Effect, since each Effect is one synchronization process. Fix: move this Effect into a hook file of its own.'
 
+const HOLDS_STATE_MESSAGE = `An effect hook holds no state: the component that calls it owns the reducer, and passes the callbacks the hook calls. Fix: move this useReducer to the calling component. ${EFFECT_POLICY}`
+
+const calledInBodyMessage = (name) =>
+  `\`${name}\` is a function the hook receives, called in the Effect's body: a value computed there goes back into the component's state. Fix: compute that value during render, or call ${name} only from a callback the Effect hands to the external system (a listener, an observer, a timer). ${EFFECT_POLICY}`
+
 const INSERTION_MESSAGE = `\`useInsertionEffect\` is for CSS-in-JS library authors, never application code. ${EFFECT_POLICY}`
 
 const outsideMessage = (name) =>
@@ -50,12 +57,30 @@ export default defineRule({
     const reactNames = new Set()
     /** The local names this file calls an Effect hook by, and how many Effects it has run. */
     const effectNames = new Set()
+    /** Those of them that name `useLayoutEffect`. */
+    const layoutEffectNames = new Set()
     let effectCount = 0
+    /** The functions around the node being visited, the innermost last: an Effect's hook is the last. */
+    const functions = []
+
+    const enterFunction = (node) => {
+      functions.push(node)
+    }
+
+    const exitFunction = () => {
+      functions.pop()
+    }
 
     /** Reports one of `react`'s hooks, `name`, used at `node`, when this file may not use it. */
     const checkReactHook = (node, name) => {
       if (name === 'useInsertionEffect') {
         context.report({ node, message: INSERTION_MESSAGE })
+
+        return
+      }
+
+      if (name === 'useReducer' && isEffectHook) {
+        context.report({ node, message: HOLDS_STATE_MESSAGE })
 
         return
       }
@@ -104,8 +129,16 @@ export default defineRule({
         reactNames.clear()
         reactNames.add('React')
         effectNames.clear()
+        layoutEffectNames.clear()
         effectCount = 0
+        functions.length = 0
       },
+      FunctionDeclaration: enterFunction,
+      'FunctionDeclaration:exit': exitFunction,
+      FunctionExpression: enterFunction,
+      'FunctionExpression:exit': exitFunction,
+      ArrowFunctionExpression: enterFunction,
+      'ArrowFunctionExpression:exit': exitFunction,
       ImportDeclaration(node) {
         if (node.source.value !== 'react') {
           checkLibraryHooks(node)
@@ -123,6 +156,8 @@ export default defineRule({
 
           if (REACT_EFFECTS.has(name)) effectNames.add(specifier.local.name)
 
+          if (name === 'useLayoutEffect') layoutEffectNames.add(specifier.local.name)
+
           checkReactHook(specifier, name)
         }
       },
@@ -130,6 +165,13 @@ export default defineRule({
         if (!isEffectHook || !isEffectCall(node.callee)) return
 
         effectCount += 1
+
+        const isLayoutEffect =
+          layoutEffectNames.has(node.callee.name) ||
+          node.callee.property?.name === 'useLayoutEffect'
+
+        for (const call of findReceivedCalls(functions.at(-1), node, isLayoutEffect))
+          context.report({ node: call.node, message: calledInBodyMessage(call.name) })
 
         if (effectCount === 1) return
 

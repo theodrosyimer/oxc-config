@@ -473,10 +473,10 @@ follows is the same by hand.
   the fix is in the message itself. The policy, its sources and its gotchas:
   [docs/rules/react-hooks-policy.md](docs/rules/react-hooks-policy.md).
 
-  | Rule                               | Reports                                                                                                                                                                                                                    |
-  | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `react-hooks-policy/no-use-state`  | `useState` from `react`: a named import, a re-export, `React.useState`, a destructuring of `React`; what replaces it depends on the state                                                                                  |
-  | `react-hooks-policy/no-use-effect` | `useEffect`, `useLayoutEffect`, Expo Router's `useFocusEffect` outside a `use-<name>.effect.ts` hook, a second Effect in one, `useInsertionEffect` and lifecycle wrappers (`useMount`, any imported `use…Effect`) anywhere |
+  | Rule                               | Reports                                                                                                                                                                                                                                                                                                  |
+  | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `react-hooks-policy/no-use-state`  | `useState` from `react`: a named import, a re-export, `React.useState`, a destructuring of `React`; what replaces it depends on the state                                                                                                                                                                |
+  | `react-hooks-policy/no-use-effect` | `useEffect`, `useLayoutEffect`, Expo Router's `useFocusEffect` outside a `use-<name>.effect.ts` hook; in one, a second Effect, a `useReducer`, and a function the hook receives called in an Effect's body; `useInsertionEffect` and lifecycle wrappers (`useMount`, any imported `use…Effect`) anywhere |
 
   `react/exhaustive-deps` is an error, never a warning: a legitimate Effect's
   dependency list is never silenced. Oxlint's native `react/rules-of-hooks`
@@ -484,8 +484,13 @@ follows is the same by hand.
   as eslint-plugin-react-hooks 7.1.1 does (measured on oxlint 1.97.0).
   `react/set-state-in-effect` and `react/no-deriving-state-in-effects` see a
   `useState` setter only, never a `useReducer` dispatch (measured on the same
-  versions): with `useState` refused, nothing lints a state derived in an
-  Effect, which only a `use-<name>.effect.ts` hook may hold.
+  versions), so `no-use-effect` keeps a state derived in an Effect out by
+  syntax: an effect hook holds no reducer, and a function it receives (a
+  parameter, a hook's result, an Effect Event calling one, a function the
+  Effect declares and calls) is called only from a callback handed to the
+  external system, `useLayoutEffect` handing on a measurement aside. A method
+  that changes state on an object (`store.send(…)`) reads as an SDK's
+  (`map.setZoom(zoom)`) without types, which Oxlint gives no JS plugin.
 
 - **`no-use-before-define` parity**: oxc has open issues where behavior
   diverges from typescript-eslint (missed references from inner functions;

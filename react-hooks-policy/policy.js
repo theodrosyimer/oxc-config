@@ -108,8 +108,9 @@ export const LEGITIMATE_EFFECTS = [
 export const EFFECT_HOOK_RULES = [
   'One Effect per `use-<name>.effect.ts` hook: each Effect is one synchronization process.',
   'Its cleanup undoes what its setup did.',
+  'An effect hook holds no state: the component that calls it owns the reducer, and passes the callbacks the hook calls.',
+  "A function the hook receives (a parameter, a value another hook returns, an Effect Event that calls one) is called only from a callback the Effect hands to the external system (a listener, an observer, a timer), never in the Effect's body; `useLayoutEffect` alone may report a measurement there.",
   'A value the Effect reads but must not react to goes through `useEffectEvent`, declared next to the Effect and never passed to another component or hook.',
-  'A state change goes through `dispatch`, never by reading state to compute the next one.',
   'The dependency list is never silenced.',
 ]
 
