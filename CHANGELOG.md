@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.7.0](https://github.com/theodrosyimer/oxc-config/compare/4.6.3...4.7.0) (2026-12-18)
+
+### ✨ Features
+
+* **react:** add the react hooks policy rules ([7abc4fe](https://github.com/theodrosyimer/oxc-config/commit/7abc4fef2ad0be78a8e090a4c76888b1fae80c2e))
+
+### 📚 Documentation
+
+* **react:** resync the hooks policy page ([ae26cf5](https://github.com/theodrosyimer/oxc-config/commit/ae26cf538ff6d782b3dbfaabad5d57e5d77cd62d))
+
 ## [4.6.3](https://github.com/theodrosyimer/oxc-config/compare/4.6.2...4.6.3) (2026-12-12)
 
 ### 🐛 Bug Fixes
