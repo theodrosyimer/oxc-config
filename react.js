@@ -26,6 +26,15 @@ import { baseJsPlugins, oxcBase } from './base.js'
  */
 const reactNativePluginPath = fileURLToPath(new URL('./react-native/index.js', import.meta.url))
 
+/**
+ * The React hooks policy, this package's own JS plugin for every React variant: `useState` is
+ * replaced by `useReducer` or the tool the state calls for, and an Effect lives only in a
+ * `use-<name>.effect.ts` hook (`docs/rules/react-hooks-policy.md`).
+ */
+const reactHooksPolicyPluginPath = fileURLToPath(
+  new URL('./react-hooks-policy/index.js', import.meta.url),
+)
+
 /** `@tanstack/eslint-plugin-query` runs as a JS plugin, resolved the same way. */
 const tanstackQueryPluginPath = fileURLToPath(import.meta.resolve('@tanstack/eslint-plugin-query'))
 
@@ -53,6 +62,7 @@ const betterTailwindcssPluginPath = fileURLToPath(
 /** @type {NonNullable<OxlintConfig['jsPlugins']>} */
 export const reactJsPlugins = [
   ...baseJsPlugins,
+  reactHooksPolicyPluginPath,
   tanstackQueryPluginPath,
   { name: 'react-hooks-js', specifier: reactHooksPluginPath },
   betterTailwindcssPluginPath,
@@ -155,7 +165,9 @@ export const reactRules = {
   // each React config turns it off.
   'react/react-in-jsx-scope': 'error',
   'react/rules-of-hooks': 'error',
-  'react/exhaustive-deps': 'warn',
+  // An error, never a warning: a legitimate Effect's dependency list is never silenced
+  // (docs/rules/react-hooks-policy.md, "Writing a legitimate Effect").
+  'react/exhaustive-deps': 'error',
   'react/error-boundaries': 'error',
   'react/globals': 'error',
   'react/immutability': 'error',
@@ -170,6 +182,9 @@ export const reactRules = {
   'react/use-memo': 'error',
   'react/void-use-memo': 'error',
   'react/no-unsafe': ['error', { checkAliases: true }],
+  // The React hooks policy: every replacement and every legitimate Effect in each message.
+  'react-hooks-policy/no-use-state': 'error',
+  'react-hooks-policy/no-use-effect': 'error',
   'react-perf/jsx-no-new-object-as-prop': 'error',
   'react-perf/jsx-no-new-array-as-prop': 'error',
   'react-perf/jsx-no-new-function-as-prop': 'error',

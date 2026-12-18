@@ -72,6 +72,13 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   own list, which release-it-config's release types follow. A hook exactly as release-it-config's setup
   wrote it, in any of its versions, is this setup's own, replaced on its next run; one the project
   changed afterwards is the project's, kept.
+- **React code holds no `useState`, and an Effect lives only in a `use-<name>.effect.ts` hook**
+  (owner, 2026-12-18), both React presets, from this package's `react-hooks-policy/` plugin.
+  Its messages print `react-hooks-policy/policy.js`, which is `docs/rules/react-hooks-policy.md`
+  cell for cell (`policy-page.test.js`); that page is a one-way copy of the owner's note
+  `programming/20261218145407-react-hooks-policy.md`, written by `note-copies sync` and never
+  edited here: a change to the policy goes to the note, then the copy, then `policy.js`. The
+  page is public: it holds React guidance and its sources, nothing personal.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
   the names the owner's projects build to (`dist/`), and a `lib/` folder is source, as webcapt's
   `src/lib`; a project that builds to `lib/` lists it in its own `ignorePatterns`.

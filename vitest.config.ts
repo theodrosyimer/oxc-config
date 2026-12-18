@@ -8,7 +8,12 @@ export default defineConfig({
   resolve: { conditions: SOURCE_CONDITIONS },
   ssr: { resolve: { conditions: SOURCE_CONDITIONS } },
   test: {
-    include: ['*.test.js', 'react-native/**/*.test.js', 'src/**/*.test.ts'],
+    include: [
+      '*.test.js',
+      'react-native/**/*.test.js',
+      'react-hooks-policy/**/*.test.js',
+      'src/**/*.test.ts',
+    ],
     environment: 'node',
   },
 })

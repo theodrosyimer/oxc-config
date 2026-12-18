@@ -21,6 +21,7 @@ TypeScript 7.0.2.
 | (new) `eslint-plugin-react-perf` `recommended`     | Oxlint native `react-perf` plugin                                                                                                                                                                                 |
 | `@eslint/compat` (`fixupPluginRules`)              | Dropped — Oxlint runs the JS plugins without it                                                                                                                                                                   |
 | `eslint-plugin-react-native`                       | This package's own JS plugin, `react-native/`: a port of v5.0.0's 7 rules plus 8 from the skills[^11]                                                                                                             |
+| (new) React hooks policy                           | This package's own JS plugin, `react-hooks-policy/`: no `useState`, an Effect only in a `use-<name>.effect.ts` hook, both React configs                                                                           |
 | `@stylistic/eslint-plugin`                         | Same plugin through JS plugins (`padding-line-between-statements` only)                                                                                                                                           |
 | `@tanstack/eslint-plugin-query`                    | Same plugin through JS plugins (`flat/recommended` rules, React configs)                                                                                                                                          |
 | (new) `eslint-plugin-better-tailwindcss`           | Same plugin through JS plugins, all 15 rules, React configs[^12]                                                                                                                                                  |
@@ -466,6 +467,25 @@ follows is the same by hand.
   from `react-native`, with the replacement in the message itself.
   The StyleSheet rules (`sort-styles`, `no-unused-styles`, …) stay on for code
   that uses React Native's own styling.
+
+- **The React hooks policy** (`react-hooks-policy/`, both React configs, both
+  `error`): every message lists every replacement and every legitimate case, so
+  the fix is in the message itself. The policy, its sources and its gotchas:
+  [docs/rules/react-hooks-policy.md](docs/rules/react-hooks-policy.md).
+
+  | Rule                               | Reports                                                                                                                                                                                                                    |
+  | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `react-hooks-policy/no-use-state`  | `useState` from `react`: a named import, a re-export, `React.useState`, a destructuring of `React`; what replaces it depends on the state                                                                                  |
+  | `react-hooks-policy/no-use-effect` | `useEffect`, `useLayoutEffect`, Expo Router's `useFocusEffect` outside a `use-<name>.effect.ts` hook, a second Effect in one, `useInsertionEffect` and lifecycle wrappers (`useMount`, any imported `use…Effect`) anywhere |
+
+  `react/exhaustive-deps` is an error, never a warning: a legitimate Effect's
+  dependency list is never silenced. Oxlint's native `react/rules-of-hooks`
+  already refuses an Effect Event called outside its Effect or passed down,
+  as eslint-plugin-react-hooks 7.1.1 does (measured on oxlint 1.97.0).
+  `react/set-state-in-effect` and `react/no-deriving-state-in-effects` see a
+  `useState` setter only, never a `useReducer` dispatch (measured on the same
+  versions): with `useState` refused, nothing lints a state derived in an
+  Effect, which only a `use-<name>.effect.ts` hook may hold.
 
 - **`no-use-before-define` parity**: oxc has open issues where behavior
   diverges from typescript-eslint (missed references from inner functions;
