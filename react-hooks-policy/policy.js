@@ -21,7 +21,11 @@ export const USE_STATE_REPLACEMENTS = [
   ],
   ['An external store or browser API', "`useSyncExternalStore`, or the library's own hook"],
   ['A stable instance, such as a `QueryClient`', 'The dependency container, or module scope'],
-  ['State several screens share', 'An XState atom, an XState Store or an XState machine'],
+  [
+    'A draft several screens of one feature share (a routed wizard)',
+    'A reducer and a feature Context',
+  ],
+  ['State shared beyond one feature', 'An XState atom, an XState Store or an XState machine'],
 ]
 
 /** `[case, use instead]`: the "Never an Effect" table. */

@@ -26,7 +26,8 @@ named after the user's action that changed it, never a setter.
 | A value that does not change what renders: a timer id, the previous value, scroll position | `useRef`, or a Reanimated shared value on React Native                             |
 | An external store or browser API                                                           | `useSyncExternalStore`, or the library's own hook                                  |
 | A stable instance, such as a `QueryClient`                                                 | The dependency container, or module scope                                          |
-| State several screens share                                                                | An XState atom, an XState Store or an XState machine                               |
+| A draft several screens of one feature share (a routed wizard)                             | A reducer and a feature Context                                                    |
+| State shared beyond one feature                                                            | An XState atom, an XState Store or an XState machine                               |
 
 A ref holds what does not change the rendered output: React's own list is timeout ids, DOM
 elements, and "other objects that aren't necessary to calculate the JSX".[^refs]
