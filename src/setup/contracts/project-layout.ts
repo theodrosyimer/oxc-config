@@ -12,7 +12,7 @@ export const PROJECT_LAYOUT = {
   oxfmtConfiguration: {
     path: 'oxfmt.config.ts',
     description:
-      "Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it.",
+      "Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it; a list of its own spreads the preset's patterns first, which it would replace, and a kept configuration whose list drops them gains that spread.",
   },
   lintStagedConfiguration: {
     path: 'lint-staged.config.mjs',
@@ -120,7 +120,7 @@ export const PROJECT_LAYOUT = {
   workspace: {
     path: 'pnpm-workspace.yaml',
     description:
-      "A pnpm workspace when it lists `packages`: the monorepo layout, whose catalog gains the tools at the setup's versions.",
+      "A pnpm workspace when it lists `packages` other than `packages/fitness`, the copy `@thyi/fitness`'s setup writes into a single package too: the monorepo layout, whose catalog gains the tools at the setup's versions.",
   },
   configPackage: {
     path: 'packages/config',

@@ -49,6 +49,10 @@ export const oxfmtConfig = {
   // wraps at 100; YAML is not touched by either.
   proseWrap: 'always',
   overrides: [{ files: ['*.md'], options: { proseWrap: 'preserve' } }],
+  // fitness's copy of its functions, which its own repository checks: the setup of `@thyi/fitness`
+  // writes it into every project, a single package included, where the root's format check reads
+  // it. A project's own list spreads this one (the setup writes it so)
+  ignorePatterns: ['packages/fitness/**'],
 }
 
 export default oxfmtConfig

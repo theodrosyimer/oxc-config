@@ -56,8 +56,14 @@ export const createOxfmtConfiguration = (
   ignoreLines: Array<IgnoreLine>,
   base: OxfmtBase = OXFMT_PRESET,
 ): string => {
+  // A list of its own replaces the base's: the base's patterns (fitness's copy) come first
   const ignorePatterns = ignoreLines.some((line) => line._tag === 'Entry')
-    ? ['  ignorePatterns: [', ...ignoreLines.map(printIgnoreLine), '  ],']
+    ? [
+        '  ignorePatterns: [',
+        `    ...(${base.spread}.ignorePatterns ?? []),`,
+        ...ignoreLines.map(printIgnoreLine),
+        '  ],',
+      ]
     : []
 
   return [

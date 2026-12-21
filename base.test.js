@@ -72,6 +72,15 @@ describe('the base preset', { timeout: 30_000 }, () => {
     ).toEqual(['eslint(preserve-caught-error)'])
   })
 
+  it("leaves packages/fitness, fitness's copy of its functions, to fitness's own gate", () => {
+    expect(
+      lint({
+        'packages/fitness/src/check.js': 'export const check = missing;\n',
+        'src/total.js': 'export const total = missing;\n',
+      }),
+    ).toEqual(['eslint(no-undef)'])
+  })
+
   it("lints the code of a lib/ folder, which is source in the owner's projects", () => {
     expect(lint({ 'src/lib/total.js': 'export const total = missing;\n' })).toEqual([
       'eslint(no-undef)',

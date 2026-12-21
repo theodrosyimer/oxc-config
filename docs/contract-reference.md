@@ -65,7 +65,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`.
 - **oxfmtConfiguration**:
   - **path**: oxfmt.config.ts
-  - **description**: Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it.
+  - **description**: Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it; a list of its own spreads the preset's patterns first, which it would replace, and a kept configuration whose list drops them gains that spread.
 - **lintStagedConfiguration**:
   - **path**: lint-staged.config.mjs
   - **description**: Re-exports `@thyi/oxc-config/lint-staged`: before each commit, oxfmt formats the staged files and oxlint fixes the staged code, run by the pre-commit hook the setup writes (`preCommitHook`). Not written when the project opted out.
@@ -113,7 +113,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: A Turborepo project: its oxlint configuration adds `turboAddon`.
 - **workspace**:
   - **path**: pnpm-workspace.yaml
-  - **description**: A pnpm workspace when it lists `packages`: the monorepo layout, whose catalog gains the tools at the setup's versions.
+  - **description**: A pnpm workspace when it lists `packages` other than `packages/fitness`, the copy `@thyi/fitness`'s setup writes into a single package too: the monorepo layout, whose catalog gains the tools at the setup's versions.
 - **configPackage**:
   - **path**: packages/config
   - **description**: A monorepo's tooling package (`@<scope>/config`): the setup writes the oxlint configurations there, `oxlint/node.js`, `oxlint/react.js` and `oxlint/react-web.js`, and the oxfmt one, `oxfmt/index.js`, which each workspace and the root read; it creates the package when the monorepo has none.

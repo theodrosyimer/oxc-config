@@ -1,7 +1,8 @@
 /**
  * The pnpm workspace a project may be: the package patterns `pnpm-workspace.yaml` lists, and the
  * folders of the packages they name. A workspace file that holds only settings (note-copies',
- * eslint-config's) lists none, and its project is a single package.
+ * eslint-config's) lists none, and its project is a single package, as is one listing only the copy
+ * `@thyi/fitness`'s setup writes, `packages/fitness`.
  */
 import { parse } from 'yaml'
 import { z } from 'zod'
@@ -14,9 +15,15 @@ const workspaceSchema = z.looseObject({ packages: z.array(z.string()).optional()
 export const readPackagePatterns = (text: string | undefined): Array<string> =>
   text === undefined ? [] : (workspaceSchema.parse(parse(text))?.packages ?? [])
 
-/** Whether the project is a monorepo: its `pnpm-workspace.yaml` lists packages. */
+// The copy @thyi/fitness's setup writes into every project, a single package's one member
+const FITNESS_COPY = 'packages/fitness'
+
+/**
+ * Whether the project is a monorepo: its `pnpm-workspace.yaml` lists packages, fitness's copy
+ * aside, which a single package lists as its one member.
+ */
 export const isWorkspace = (text: string | undefined): boolean =>
-  readPackagePatterns(text).length > 0
+  readPackagePatterns(text).some((pattern) => pattern !== FITNESS_COPY)
 
 /** A package of the workspace: its folder and its package.json as written. */
 export type WorkspacePackage = { folder: string; packageJsonText: string }

@@ -83,7 +83,7 @@
               ],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
-                "entity": ".prettierrc.json and .prettierignore removed; oxfmt.config.ts's ignorePatterns hold pnpm-lock.yaml and prd.json, the comment kept above them; prettier and prettier-plugin-pkg removed from devDependencies; format:check runs oxfmt --check"
+                "entity": ".prettierrc.json and .prettierignore removed; oxfmt.config.ts's ignorePatterns hold the preset's own, spread first, then pnpm-lock.yaml and prd.json, the comment kept above them; prettier and prettier-plugin-pkg removed from devDependencies; format:check runs oxfmt --check"
               }
             },
             {
@@ -104,6 +104,16 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "oxfmt.config.ts's ignorePatterns hold CHANGELOG.md, which release-it writes in a form the format check refuses"
+              }
+            },
+            {
+              "scenario": "An oxfmt.config.ts whose own ignore list drops the preset's",
+              "given": [
+                "A package whose oxfmt.config.ts spreads oxfmtConfig, then sets ignorePatterns to its own list, which replaces the preset's"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "its ignorePatterns spread the preset's first, its own entries and comments kept after them"
               }
             },
             {
@@ -487,6 +497,16 @@
               "given": ["A pnpm-workspace.yaml listing packages"],
               "when": "The owner runs oxc-config setup at the project's root",
               "then": { "entity": "the monorepo slice sets it up" }
+            },
+            {
+              "scenario": "A single package holding fitness's copy",
+              "given": [
+                "A pnpm-workspace.yaml listing only packages/fitness, the copy @thyi/fitness's setup writes"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "it is set up as a single package: oxlint.config.ts at its root extends defaultConfig with baseIgnorePatterns and baseSettings, which leave packages/fitness out"
+              }
             }
           ]
         },

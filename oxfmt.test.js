@@ -44,6 +44,16 @@ describe('the formatter preset', () => {
     expect([read('notes.md'), read('docs/nested.md')]).toEqual([LONG_PARAGRAPH, LONG_PARAGRAPH])
   })
 
+  it("leaves packages/fitness, fitness's copy of its functions, as fitness wrote it", () => {
+    const written = '{"b":1,"a":2}'
+    const read = format({ 'packages/fitness/package.json': written, 'data.json': written })
+
+    expect([read('packages/fitness/package.json'), read('data.json')]).toEqual([
+      written,
+      '{ "b": 1, "a": 2 }\n',
+    ])
+  })
+
   it("wraps an MDX file's prose at the preset's print width", () => {
     const read = format({ 'page.mdx': LONG_PARAGRAPH })
 

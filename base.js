@@ -49,6 +49,9 @@ export const baseIgnorePatterns = [
   'metro.config.js',
   '**/.stryker-tmp/**',
   '**/reports/**',
+  // fitness's copy of its functions, which its own repository checks: the setup of `@thyi/fitness`
+  // writes it into every project, a single package included, where the root's lint reads it
+  'packages/fitness/**',
 ]
 
 /**

@@ -307,6 +307,7 @@ describe(SLICE, () => {
         [
           '  ...oxfmtConfig,',
           '  ignorePatterns: [',
+          '    ...(oxfmtConfig.ignorePatterns ?? []),',
           '    // Written by the tools.',
           "    'pnpm-lock.yaml',",
           '',
@@ -346,6 +347,34 @@ describe(SLICE, () => {
       setUp(scratch)
 
       expect(scratch.project.readText('oxfmt.config.ts')).toContain("    'CHANGELOG.md',\n")
+    })
+  })
+
+  describe("Scenario: An oxfmt.config.ts whose own ignore list drops the preset's", () => {
+    it("spreads the preset's patterns first and keeps its own after them", () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'oxfmt.config.ts': [
+          "import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'",
+          "import { defineConfig } from 'oxfmt'",
+          '',
+          'export default defineConfig({',
+          '  ...oxfmtConfig,',
+          '  // The contract reference is generated',
+          "  ignorePatterns: ['**/docs/contract-reference.md'],",
+          '})',
+          '',
+        ].join('\n'),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxfmt.config.ts')).toContain(
+        [
+          '  // The contract reference is generated',
+          "  ignorePatterns: [...(oxfmtConfig.ignorePatterns ?? []), '**/docs/contract-reference.md'],",
+        ].join('\n'),
+      )
     })
   })
 
@@ -1054,6 +1083,20 @@ describe(SLICE, () => {
         error: { code: 'WORKSPACE_NOT_SET_UP_YET' },
       })
       expect(scratch.project.readText('oxlint.config.ts')).toBeUndefined()
+    })
+  })
+
+  describe("Scenario: A single package holding fitness's copy", () => {
+    it('is set up as a single package WHEN pnpm-workspace.yaml lists only packages/fitness', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'pnpm-workspace.yaml': 'packages:\n  - packages/fitness\n',
+      })
+
+      const answer = setUp(scratch)
+
+      expect(answer).toMatchObject({ _tag: 'SetUp', preset: 'defaultConfig' })
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(NODE_OXLINT_CONFIGURATION)
     })
   })
 })

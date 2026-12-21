@@ -82,8 +82,19 @@ export const findOwnLintStaged = (
   return packageJson['lint-staged'] === undefined ? undefined : "package.json's lint-staged"
 }
 
+// A project's own ignore list replaces its base's, so fitness's copy, which the base ignores, would
+// be formatted: the list spreads the base's first
+const spreadBaseIgnorePatterns = (text: string, base: OxfmtBase): string => {
+  const spread = `...(${base.spread}.ignorePatterns ?? []),`
+
+  return text.includes(spread)
+    ? text
+    : text.replace('ignorePatterns: [', `ignorePatterns: [${spread} `)
+}
+
 /**
- * oxfmt.config.ts: kept when the project has it, so its own ignore list stays; else its base with
+ * oxfmt.config.ts: kept when the project has it, so its own ignore list stays, the base's patterns
+ * spread into that list when it drops them; else its base with
  * the ignore list carried over from `.prettierignore` (when Prettier read it) and `.oxfmtrc.json`,
  * and CHANGELOG.md in a project released by release-it.
  */
@@ -94,7 +105,7 @@ export const planOxfmtConfiguration = (
 ): string => {
   const current = project.readText(OXFMT_CONFIGURATION_PATH)
 
-  if (current !== undefined) return current
+  if (current !== undefined) return spreadBaseIgnorePatterns(current, base)
   const prettierIgnore = isPrettierIgnoreRead(packageJson)
     ? project.readText('.prettierignore')
     : undefined

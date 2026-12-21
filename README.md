@@ -147,6 +147,12 @@ multi-line, and one pass was not final: a long method chain with an object argum
 passes to settle, so a file the pre-commit hook had just formatted could still fail
 `format:check` (oxfmt 0.82.0).
 
+Both presets leave `packages/fitness` out (`baseIgnorePatterns`, the oxfmt preset's
+`ignorePatterns`): `@thyi/fitness`'s setup copies its functions there in every project, a single
+package included, and fitness's own repository checks them. A project's own `ignorePatterns`
+replaces the oxfmt preset's, so it spreads it first: `ignorePatterns: [...(oxfmtConfig.ignorePatterns
+?? []), 'CHANGELOG.md']`, as the setup writes it.
+
 ### package.json scripts
 
 ```jsonc
