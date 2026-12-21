@@ -86,10 +86,17 @@ const stylisticPluginPath = fileURLToPath(import.meta.resolve('@stylistic/eslint
  */
 const importXPluginPath = fileURLToPath(import.meta.resolve('eslint-plugin-import-x'))
 
+/**
+ * The packages the owner never uses, this package's own JS plugin (`never-use/`): every preset
+ * refuses their imports, each message naming the replacement.
+ */
+const neverUsePluginPath = fileURLToPath(new URL('./never-use/index.js', import.meta.url))
+
 /** @type {NonNullable<OxlintConfig['jsPlugins']>} */
 export const baseJsPlugins = [
   stylisticPluginPath,
   { name: 'import-x-js', specifier: importXPluginPath },
+  neverUsePluginPath,
 ]
 
 /**
@@ -306,6 +313,18 @@ export const baseRules = {
   // The interop exception lives in baseOverrides below, by path.
   'typescript/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
   'typescript/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+  // The packages and the global the owner never uses (the global CLAUDE.md's "Never Use"), each
+  // message naming the replacement. `no-restricted-globals` reads scope: a parameter or a local
+  // named `Date` is not the global
+  'never-use/no-banned-imports': 'error',
+  'no-restricted-globals': [
+    'error',
+    {
+      name: 'Date',
+      message:
+        '`Date` is replaced by Temporal. Fix: Temporal.Now.instant() or Temporal.Now.zonedDateTimeISO(timeZone) for now, Temporal.ZonedDateTime for a moment with its time zone, Temporal.Instant for one without.',
+    },
+  ],
 }
 
 /**

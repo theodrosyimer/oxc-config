@@ -22,6 +22,7 @@ TypeScript 7.0.2.
 | `@eslint/compat` (`fixupPluginRules`)              | Dropped — Oxlint runs the JS plugins without it                                                                                                                                                                   |
 | `eslint-plugin-react-native`                       | This package's own JS plugin, `react-native/`: a port of v5.0.0's 7 rules plus 8 from the skills[^11]                                                                                                             |
 | (new) React hooks policy                           | This package's own JS plugin, `react-hooks-policy/`: no `useState`, an Effect only in a `use-<name>.effect.ts` hook, both React configs                                                                           |
+| (new) Packages never used                          | This package's own JS plugin, `never-use/`: Jest, Axios, Prisma, Moment.js, date-fns and `@nestjs/cqrs` refused, and the `Date` global, every config                                                              |
 | `@stylistic/eslint-plugin`                         | Same plugin through JS plugins (`padding-line-between-statements` only)                                                                                                                                           |
 | `@tanstack/eslint-plugin-query`                    | Same plugin through JS plugins (`flat/recommended` rules, React configs)                                                                                                                                          |
 | (new) `eslint-plugin-better-tailwindcss`           | Same plugin through JS plugins, all 15 rules, React configs[^12]                                                                                                                                                  |
@@ -487,6 +488,19 @@ follows is the same by hand.
   from `react-native`, with the replacement in the message itself.
   The StyleSheet rules (`sort-styles`, `no-unused-styles`, …) stay on for code
   that uses React Native's own styling.
+
+- **The packages the owner never uses** (`never-use/`, every config, `error`):
+  `never-use/no-banned-imports` refuses an import, re-export, `require` or
+  `import()` of Jest (`jest`, `@jest/*`), Axios, Prisma (`prisma`,
+  `@prisma/client`), Moment.js (`moment`, `moment-timezone`), date-fns
+  (`date-fns` and its subpaths, `date-fns-tz`, `@date-fns/*`) and
+  `@nestjs/cqrs`, each message naming the replacement: Vitest, the native
+  `fetch`, Drizzle ORM, Temporal, the slice's own handler. Oxlint's
+  `no-restricted-globals` refuses the `Date` global with Temporal in the
+  message; a parameter or a local named `Date`, and `Date` as a type, are not
+  reported. NativeWind stays with `react-native/no-banned-imports`, so it is never
+  reported twice. A package used only through its command line or a config
+  file (the `jest` binary, Prisma's CLI) has no import to refuse.
 
 - **The React hooks policy** (`react-hooks-policy/`, both React configs, both
   `error`): every message lists every replacement and every legitimate case, so

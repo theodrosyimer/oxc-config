@@ -113,6 +113,20 @@ describe('the base preset', { timeout: 30_000 }, () => {
     ).toEqual(['eslint(no-undef)'])
   })
 
+  it('refuses a package the owner never uses, and the Date global, each naming its replacement', () => {
+    expect(
+      lint({
+        // Installed, so the ban is the only thing reported about the import
+        'node_modules/axios/package.json':
+          '{ "name": "axios", "type": "module", "main": "index.js" }',
+        'node_modules/axios/index.js': 'export default { get: () => undefined }\n',
+        'fetch-user.js':
+          'import axios from "axios";\n\nexport const fetchUser = () => axios.get("/user");\n',
+        'clock.js': 'export const now = () => Date.now();\n\nexport const echo = (Date) => Date;\n',
+      }).sort(),
+    ).toEqual(['eslint(no-restricted-globals)', 'never-use(no-banned-imports)'])
+  })
+
   it("lints the code of a lib/ folder, which is source in the owner's projects", () => {
     expect(lint({ 'src/lib/total.js': 'export const total = missing;\n' })).toEqual([
       'eslint(no-undef)',

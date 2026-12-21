@@ -46,6 +46,8 @@
     "!react-native/**/*.test.js",
     "react-hooks-policy/",
     "!react-hooks-policy/**/*.test.js",
+    "never-use/",
+    "!never-use/**/*.test.js",
     "dist",
     "lint-staged.d.ts",
     "lint-staged.js",

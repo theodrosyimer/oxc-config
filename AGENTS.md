@@ -84,6 +84,11 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   (`note-copies.config.ts`), checked by `pnpm vault-copies:check` on the owner's machine, and never
   edited here: a change to the policy goes to the note, then the copy, then `policy.js`. The
   page is public: it holds React guidance and its sources, nothing personal.
+- **Every preset refuses the packages the owner never uses** (the global CLAUDE.md's "Never Use",
+  the owner's ruling D of claude-code's `plan.md`, step 5): Jest, Axios, Prisma, Moment.js,
+  date-fns and `@nestjs/cqrs` by this package's `never-use/` plugin, the `Date` global by
+  `no-restricted-globals`, every message naming the replacement; NativeWind stays the React Native
+  preset's `react-native/no-banned-imports`.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
   the names the owner's projects build to (`dist/`), and a `lib/` folder is source, as webcapt's
   `src/lib`; a project that builds to `lib/` lists it in its own `ignorePatterns`.

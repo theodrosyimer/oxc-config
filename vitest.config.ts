@@ -12,6 +12,7 @@ export default defineConfig({
       '*.test.js',
       'react-native/**/*.test.js',
       'react-hooks-policy/**/*.test.js',
+      'never-use/**/*.test.js',
       'src/**/*.test.ts',
     ],
     environment: 'node',
