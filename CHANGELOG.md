@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.9.0](https://github.com/theodrosyimer/oxc-config/compare/4.8.0...4.9.0) (2026-12-21)
+
+### ✨ Features
+
+* leave fitness's copy to fitness ([411a74b](https://github.com/theodrosyimer/oxc-config/commit/411a74bc050790bf13a5998ee66fd2b7f63b4986))
+
 ## [4.8.0](https://github.com/theodrosyimer/oxc-config/compare/4.7.1...4.8.0) (2026-12-18)
 
 ### ✨ Features
