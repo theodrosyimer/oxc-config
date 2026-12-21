@@ -7,7 +7,7 @@ export const PROJECT_LAYOUT = {
   oxlintConfiguration: {
     path: 'oxlint.config.ts',
     description:
-      "Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`, or `settings: createBaseSettings({ customConditions })` with the conditions the project's tsconfig.json names (its own `compilerOptions.customConditions`, else those of the tsconfig it extends, a monorepo's workspace package read where it is) when they are other than `@repo/source`.",
+      "Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`, or `settings: createBaseSettings({ customConditions })` with the conditions the project's tsconfig.json names (its own `compilerOptions.customConditions`, else those of the tsconfig it extends, the last of a list naming them, a monorepo's workspace package read where it is) when they are other than `@repo/source`.",
   },
   oxfmtConfiguration: {
     path: 'oxfmt.config.ts',

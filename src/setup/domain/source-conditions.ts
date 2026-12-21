@@ -12,8 +12,10 @@ import { TSCONFIG_PATH } from '#/setup/contracts/project-layout'
 import { parseJsonc } from '#/setup/domain/jsonc-list'
 import type { ProjectPort } from '#/setup/domain/project.port'
 
+// `extends` is one tsconfig, or a list of them (TypeScript 5.0 on), a later one overriding an
+// earlier one
 const tsconfigSchema = z.looseObject({
-  extends: z.string().optional(),
+  extends: z.union([z.string(), z.array(z.string())]).optional(),
   compilerOptions: z.looseObject({ customConditions: z.array(z.string()).optional() }).optional(),
 })
 
@@ -79,13 +81,20 @@ const readConditionsAt = (
 
   if (own !== undefined) return own
 
-  if (tsconfig.extends === undefined) return []
+  const bases = typeof tsconfig.extends === 'string' ? [tsconfig.extends] : (tsconfig.extends ?? [])
 
-  return readConditionsAt(
-    project,
-    resolveExtends(project, dirname(path), tsconfig.extends, packageFolders),
-    packageFolders,
-  )
+  // The last base naming conditions wins, as tsc applies the list in order
+  for (const base of bases.toReversed()) {
+    const conditions = readConditionsAt(
+      project,
+      resolveExtends(project, dirname(path), base, packageFolders),
+      packageFolders,
+    )
+
+    if (conditions.length > 0) return conditions
+  }
+
+  return []
 }
 
 /**

@@ -588,6 +588,27 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: A tsconfig extending a list of tsconfigs', () => {
+    it('reads the conditions of the last tsconfig of the list naming them, as tsc does', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': JSON.stringify({
+          extends: ['./tsconfig.node.json', './tsconfig.source.json'],
+        }),
+        'tsconfig.node.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@acme/old'] },
+        }),
+        'tsconfig.source.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@acme/source'] },
+        }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(ACME_SOURCE_OXLINT_CONFIGURATION)
+    })
+  })
+
   describe('Scenario: A tsconfig extending a package not installed', () => {
     it('keeps baseSettings, reading no condition from a file it cannot find', () => {
       const scratch = createScratch({

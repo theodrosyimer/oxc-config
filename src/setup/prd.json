@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out, A conventional commit message passes the commit-msg hook, A message the commitlint preset refuses stops the commit, The pre-commit hook with lint-staged installed, The pre-commit hook without lint-staged, A project with a prepare script and no git hooks, The setup's answer, as the command line prints it, The command line's options reach the setup, A project whose tsconfig names its own source condition, A tsconfig extending an installed package",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out, A conventional commit message passes the commit-msg hook, A message the commitlint preset refuses stops the commit, The pre-commit hook with lint-staged installed, The pre-commit hook without lint-staged, A project with a prepare script and no git hooks, The setup's answer, as the command line prints it, The command line's options reach the setup, A project whose tsconfig names its own source condition, A tsconfig extending an installed package, A tsconfig extending a list of tsconfigs",
             "invalid-input": "An unknown option is a usage error of the command line, No command is a usage error, An unknown command is a usage error, An argument setup does not take is a usage error",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
@@ -226,6 +226,16 @@
               "when": "The owner runs oxc-config setup at the project's root",
               "then": {
                 "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@acme/source'] })"
+              }
+            },
+            {
+              "scenario": "A tsconfig extending a list of tsconfigs",
+              "given": [
+                "A package whose tsconfig.json extends [./tsconfig.node.json, ./tsconfig.source.json] (TypeScript 5.0 on), the first naming the customConditions @acme/old, the second @acme/source"
+              ],
+              "when": "The owner runs oxc-config setup at the project's root",
+              "then": {
+                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@acme/source'] }): as in tsc, a later tsconfig of the list overrides an earlier one"
               }
             },
             {
