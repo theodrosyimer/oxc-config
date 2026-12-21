@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.11.0](https://github.com/theodrosyimer/oxc-config/compare/4.10.0...4.11.0) (2026-12-21)
+
+### ✨ Features
+
+* refuse the packages never used ([0acf138](https://github.com/theodrosyimer/oxc-config/commit/0acf138d6a28a6ffd6527b92a3846f53cf258cff))
+
 ## [4.10.0](https://github.com/theodrosyimer/oxc-config/compare/4.9.0...4.10.0) (2026-12-21)
 
 ### ✨ Features
