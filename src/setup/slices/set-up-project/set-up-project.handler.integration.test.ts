@@ -161,6 +161,15 @@ const NODE_OXLINT_CONFIGURATION = [
   '',
 ].join('\n')
 
+/** The node configuration of a project whose tsconfig names `@acme/source`. */
+const ACME_SOURCE_OXLINT_CONFIGURATION = NODE_OXLINT_CONFIGURATION.replace(
+  'baseSettings,',
+  'createBaseSettings,',
+).replace(
+  'settings: baseSettings,',
+  "settings: createBaseSettings({ customConditions: ['@acme/source'] }),",
+)
+
 describe(SLICE, () => {
   describe('Scenario: The owner sets up a Node package', () => {
     it("writes the configurations, the scripts, the exact devDependencies and the editor's settings, then installs, lints and formats", () => {
@@ -493,6 +502,102 @@ describe(SLICE, () => {
       const { devDependencies } = readPackageJson(scratch)
       expect(devDependencies).toMatchObject({ typescript: '6.0.3' })
       expect(devDependencies).not.toHaveProperty('ts7')
+    })
+  })
+
+  describe('Scenario: A project whose tsconfig names its own source condition', () => {
+    it("resolves the project's imports through the conditions its tsconfig names", () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json':
+          '{\n  // the shared options\n  "extends": "./tsconfig.base.json",\n  "include": ["src",],\n}\n',
+        'tsconfig.base.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@acme/source'] },
+        }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(ACME_SOURCE_OXLINT_CONFIGURATION)
+    })
+  })
+
+  describe('Scenario: A tsconfig naming @repo/source', () => {
+    it('keeps baseSettings, which hold that condition', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@repo/source'] },
+        }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(NODE_OXLINT_CONFIGURATION)
+    })
+  })
+
+  describe('Scenario: A tsconfig naming several conditions', () => {
+    it('breaks the call over three lines, as oxfmt prints it past the print width', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({
+          dependencies: { react: '19.3.0', 'react-native': '0.87.1' },
+        }),
+        'tsconfig.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@reservation-platform/source', 'react-native'] },
+        }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(
+        [
+          "import { baseIgnorePatterns, createBaseSettings, reactConfig } from '@thyi/oxc-config'",
+          "import { defineConfig } from 'oxlint'",
+          '',
+          'export default defineConfig({',
+          '  extends: [reactConfig],',
+          '  ignorePatterns: baseIgnorePatterns,',
+          '  settings: createBaseSettings({',
+          "    customConditions: ['@reservation-platform/source', 'react-native'],",
+          '  }),',
+          '})',
+          '',
+        ].join('\n'),
+      )
+    })
+  })
+
+  describe('Scenario: A tsconfig extending an installed package', () => {
+    it('reads the conditions of the tsconfig the package exports', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': JSON.stringify({ extends: '@acme/tsconfig/node' }),
+        'node_modules/@acme/tsconfig/package.json': createPackageJsonFixture({
+          name: '@acme/tsconfig',
+          exports: { './node': './node.json' },
+        }),
+        'node_modules/@acme/tsconfig/node.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@acme/source'] },
+        }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(ACME_SOURCE_OXLINT_CONFIGURATION)
+    })
+  })
+
+  describe('Scenario: A tsconfig extending a package not installed', () => {
+    it('keeps baseSettings, reading no condition from a file it cannot find', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        'tsconfig.json': JSON.stringify({ extends: '@acme/tsconfig/node' }),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(NODE_OXLINT_CONFIGURATION)
     })
   })
 

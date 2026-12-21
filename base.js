@@ -52,6 +52,10 @@ export const baseIgnorePatterns = [
   // fitness's copy of its functions, which its own repository checks: the setup of `@thyi/fitness`
   // writes it into every project, a single package included, where the root's lint reads it
   'packages/fitness/**',
+  // TanStack Router's route tree, generated on every build and dev start and never edited by hand:
+  // @stylistic's padding rule crashed on it ("Cannot read properties of undefined (reading
+  // 'start')", oxlint 1.97.0, reservation-platform-lab's, 2026-12-21)
+  '**/routeTree.gen.ts',
 ]
 
 /**
@@ -89,23 +93,43 @@ export const baseJsPlugins = [
 ]
 
 /**
- * The import-x settings @thyi/eslint-config v3.0.1 resolves to, unchanged:
- * the `typescript` resolver with the `@repo/source` condition first (the
- * live-types source export), and the parser import-x reads TypeScript
- * dependencies with.
- *
- * "Live-types repos resolve #/ and workspace specifiers through the
- * @repo/source condition; without it the resolver follows `default` into
- * gitignored dist/. Inert in repos whose exports never declare it. Supplying
- * conditionNames REPLACES the resolver defaults, hence the tail." (eslint-config
- * `base.js`)
- *
- * IMPORTANT: put these in the ROOT config's `settings` yourself, like
- * `baseIgnorePatterns`. Oxlint 1.79.0 passes only the root config's
- * `settings` to JS plugins: the same settings set in an extended config left
- * `@repo/source` unresolved, and at the root they resolved it.
+ * The conditions the `typescript` resolver tries after the project's own: eslint-import-resolver-
+ * typescript's defaults. "Supplying conditionNames REPLACES the resolver defaults, hence the tail."
+ * (eslint-config `base.js`)
  */
-export const baseSettings = {
+const RESOLVER_DEFAULT_CONDITIONS = [
+  'types',
+  'import',
+  'esm2020',
+  'es2020',
+  'es2015',
+  'require',
+  'node',
+  'node-addons',
+  'browser',
+  'default',
+]
+
+/**
+ * The import-x settings @thyi/eslint-config v3.0.1 resolves to, with the project's own conditions
+ * first in the `typescript` resolver: the `customConditions` of its tsconfig, which tsc, Vite and
+ * Vitest resolve with (the live-types source export, `@repo/source` or the project's own name for
+ * it), and the parser import-x reads TypeScript dependencies with.
+ *
+ * "Live-types repos resolve #/ and workspace specifiers through the @repo/source condition;
+ * without it the resolver follows `default` into gitignored dist/." (eslint-config `base.js`) A
+ * project whose packages export another condition (`@reservation-platform/source`) got
+ * `import-x-js/no-unresolved` on every cross-package import from `baseSettings` (63, measured on
+ * 4.8.0 and oxlint 1.97.0): `oxc-config setup` writes this call with the conditions it reads from
+ * the project's tsconfig.
+ *
+ * IMPORTANT: put the result in the ROOT config's `settings` yourself, like `baseIgnorePatterns`.
+ * Oxlint 1.79.0 passes only the root config's `settings` to JS plugins: the same settings set in
+ * an extended config left `@repo/source` unresolved, and at the root they resolved it.
+ *
+ * @param {{ customConditions: ReadonlyArray<string> }} options
+ */
+export const createBaseSettings = ({ customConditions }) => ({
   'import-x/extensions': ['.js', '.jsx', '.mjs', '.cjs'],
   'import-x/external-module-folders': ['node_modules', 'node_modules/@types'],
   // JavaScript too: ESLint parses it with its own parser, but Oxlint 1.79.0 gives JS plugins no
@@ -117,22 +141,19 @@ export const baseSettings = {
   'import-x/resolver': {
     typescript: {
       conditionNames: [
-        '@repo/source',
-        'types',
-        'import',
-        'esm2020',
-        'es2020',
-        'es2015',
-        'require',
-        'node',
-        'node-addons',
-        'browser',
-        'default',
+        ...customConditions,
+        ...RESOLVER_DEFAULT_CONDITIONS.filter((condition) => !customConditions.includes(condition)),
       ],
     },
     node: true,
   },
-}
+})
+
+/**
+ * The settings of a project whose source condition is `@repo/source`, the owner's default: inert
+ * in a project whose exports never declare it.
+ */
+export const baseSettings = createBaseSettings({ customConditions: ['@repo/source'] })
 
 /**
  * Every category off, `correctness` included (Oxlint turns it on by

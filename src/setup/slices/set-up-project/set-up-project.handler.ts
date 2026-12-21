@@ -51,6 +51,7 @@ import {
 } from '#/setup/domain/project-files'
 import type { ProjectPort } from '#/setup/domain/project.port'
 import type { RepositoryPort } from '#/setup/domain/repository.port'
+import { readCustomConditions } from '#/setup/domain/source-conditions'
 import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import { isWorkspace } from '#/setup/domain/workspace'
 import {
@@ -126,7 +127,11 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     const files = new Map<string, string>([
       [
         OXLINT_CONFIGURATION_PATH,
-        createOxlintConfiguration(preset, this.project.readText(TURBO_PATH) !== undefined),
+        createOxlintConfiguration(
+          preset,
+          this.project.readText(TURBO_PATH) !== undefined,
+          readCustomConditions(this.project),
+        ),
       ],
       [OXFMT_CONFIGURATION_PATH, planOxfmtConfiguration(this.project, packageJson)],
       ...(writesLintStaged

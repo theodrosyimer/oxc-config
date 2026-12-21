@@ -98,17 +98,19 @@ export const createRootOxlintConfiguration = (scope: string): string =>
   ].join('\n')
 
 /**
- * The files of `packages/config` the setup owns, and its tsconfig.json when it has none: one it
- * has is the owner's, extended from the monorepo's own TypeScript configuration (edec's).
+ * The files of `packages/config` the setup owns, each preset given the conditions the monorepo's
+ * tsconfig names, and its tsconfig.json when it has none: one it has is the owner's, extended from
+ * the monorepo's own TypeScript configuration (edec's).
  */
 export const createConfigPackageFiles = (
   scope: string,
   isTurborepo: boolean,
   hasTsconfig: boolean,
+  customConditions: ReadonlyArray<string>,
 ): Array<[string, string]> => [
   ...PRESETS.map((preset): [string, string] => [
     `${CONFIG_PACKAGE_PATH}/oxlint/${PRESET_FILE_BY_PRESET[preset]}.js`,
-    createOxlintConfiguration(preset, isTurborepo),
+    createOxlintConfiguration(preset, isTurborepo, customConditions),
   ]),
   [`${CONFIG_PACKAGE_PATH}/oxlint/config.d.ts`, OXLINT_TYPES],
   [`${CONFIG_PACKAGE_PATH}/oxfmt/index.js`, createOxfmtConfiguration([])],

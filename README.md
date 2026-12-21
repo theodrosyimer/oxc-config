@@ -84,6 +84,18 @@ export default defineConfig({
 })
 ```
 
+A project whose packages export another source condition than `@repo/source` gives the resolver
+the conditions its tsconfig names, `compilerOptions.customConditions`, the list tsc, Vite and
+Vitest resolve with; `oxc-config setup` reads them (through the tsconfig's `extends`, a monorepo's
+workspace package included) and writes the call itself:
+
+```ts
+settings: createBaseSettings({ customConditions: ['@reservation-platform/source'] }),
+```
+
+With `baseSettings` alone, such a project gets `import-x-js/no-unresolved` on every import across
+its packages: the resolver follows `default` into a `dist/` a clean tree lacks.
+
 ### Expo / React Native — `oxlint.config.ts`
 
 ```ts
@@ -149,9 +161,11 @@ passes to settle, so a file the pre-commit hook had just formatted could still f
 
 Both presets leave `packages/fitness` out (`baseIgnorePatterns`, the oxfmt preset's
 `ignorePatterns`): `@thyi/fitness`'s setup copies its functions there in every project, a single
-package included, and fitness's own repository checks them. A project's own `ignorePatterns`
-replaces the oxfmt preset's, so it spreads it first: `ignorePatterns: [...(oxfmtConfig.ignorePatterns
-?? []), 'CHANGELOG.md']`, as the setup writes it.
+package included, and fitness's own repository checks them. They leave TanStack Router's
+`routeTree.gen.ts` out too, wherever it is: the router writes it again on every build and dev
+start, in its own layout, and `@stylistic`'s padding rule crashed on it (oxlint 1.97.0). A
+project's own `ignorePatterns` replaces the oxfmt preset's, so it spreads it first:
+`ignorePatterns: [...(oxfmtConfig.ignorePatterns ?? []), 'CHANGELOG.md']`, as the setup writes it.
 
 ### package.json scripts
 
@@ -534,7 +548,8 @@ follows is the same by hand.
   `conditionNames`, so in a live-types monorepo it followed `default` into a
   missing `dist/` and its rules skipped the import. The JS plugin uses the
   same resolver and settings as `@thyi/eslint-config`, so `@repo/source`
-  resolves. Put `baseSettings` in the root config's `settings`: Oxlint passes
+  resolves. Put `baseSettings`, or `createBaseSettings({ customConditions })`
+  for a project's own condition, in the root config's `settings`: Oxlint passes
   only the root config's settings to JS plugins. Its TypeScript parser needs
   `typescript` 6.0.x installed, as with `@thyi/eslint-config`.
   Cost, measured on 94 files with type-aware linting: about 1.9 s with

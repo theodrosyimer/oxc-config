@@ -54,6 +54,16 @@ describe('the formatter preset', () => {
     ])
   })
 
+  it("leaves TanStack Router's generated route tree as the router wrote it, wherever it is", () => {
+    const written = 'export const routeTree = {"b":1}\n'
+    const read = format({ 'apps/web/src/routeTree.gen.ts': written, 'src/tree.ts': written })
+
+    expect([read('apps/web/src/routeTree.gen.ts'), read('src/tree.ts')]).toEqual([
+      written,
+      'export const routeTree = { b: 1 }\n',
+    ])
+  })
+
   it("wraps an MDX file's prose at the preset's print width", () => {
     const read = format({ 'page.mdx': LONG_PARAGRAPH })
 

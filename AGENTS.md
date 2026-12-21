@@ -47,8 +47,12 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   ```
 
   with the preset its dependencies call for, and `turboAddon` only where `turbo.json` exists
-  (owner, 2026-12-10). A project with folders it does not own (third-party code, packages with
-  their own configuration, templates) adds them after the shared list,
+  (owner, 2026-12-10). Where the project's tsconfig names conditions other than `@repo/source`
+  (its `customConditions`, read through its `extends`), `settings` is
+  `createBaseSettings({ customConditions: [...] })` with that list, so no project carries a local
+  override a later setup rewrites (the owner's plan, step 11). A project with folders it does not
+  own (third-party code, packages with their own configuration, templates) adds them after the
+  shared list,
   `ignorePatterns: [...baseIgnorePatterns, 'vendors/**']`, and keeps the preset and the settings
   as they are (owner, 2026-12-11; claude-code's `oxlint.config.ts`): an ignore list reaches no
   further than the root config, since `ignorePatterns` coming through `extends` do not apply

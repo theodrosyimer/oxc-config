@@ -3,7 +3,7 @@
  * and the list with entries added, every other character of the text kept, comments included.
  * The text is read token by token, a string or a comment skipped whole, so a `]` inside one
  * (`// the command line [and its tests]`) is no list's end: a pattern read up to the first `]`
- * wrote the entries into the comment.
+ * wrote the entries into the comment. The same tokens read a whole JSONC text's value.
  */
 
 type Token = { kind: 'string' | 'punctuation' | 'other'; text: string; start: number; end: number }
@@ -76,6 +76,23 @@ const readStringToken = (token: Token): string | undefined => {
   const value: unknown = JSON.parse(token.text)
 
   return typeof value === 'string' ? value : undefined
+}
+
+/**
+ * A whole JSONC text's value, as `JSON.parse` reads JSON: its comments and its trailing commas, a
+ * tsconfig's, left out.
+ */
+export const parseJsonc = (text: string): unknown => {
+  const tokens = tokenize(text)
+
+  return JSON.parse(
+    tokens
+      .filter(
+        (token, index) => token.text !== ',' || !['}', ']'].includes(tokens[index + 1]?.text ?? ''),
+      )
+      .map((token) => token.text)
+      .join(''),
+  )
 }
 
 /** A list's entries, and where an entry added after them goes. */

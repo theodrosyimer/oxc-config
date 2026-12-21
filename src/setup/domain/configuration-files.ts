@@ -2,25 +2,77 @@
  * The configuration files the setup writes, in the form oxfmt prints them with the preset
  * (single quotes, no semicolons), so a project's format check accepts them as written.
  */
+import { isDeepStrictEqual } from 'node:util'
+
+import { baseSettings, createBaseSettings } from '@thyi/oxc-config'
+import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'
 
 /** The oxlint presets `@thyi/oxc-config` exports, one per kind of project. */
 export type Preset = 'defaultConfig' | 'reactConfig' | 'reactWebConfig'
 
+// The width oxfmt prints the setup's files at, from the preset itself (oxfmt's default, 100, when it
+// sets none)
+const PRINT_WIDTH = oxfmtConfig.printWidth ?? 100
+
+/** An import of names, on one line when it fits the print width, else one name per line. */
+const printImport = (names: ReadonlyArray<string>, from: string): string => {
+  const line = `import { ${names.join(', ')} } from '${from}'`
+
+  if (line.length <= PRINT_WIDTH) return line
+
+  return ['import {', ...names.map((name) => `  ${name},`), `} from '${from}'`].join('\n')
+}
+
 const quote = (text: string): string => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
 
-/** oxlint.config.ts in its one shape (AGENTS.md), `turboAddon` only in a Turborepo project. */
-export const createOxlintConfiguration = (preset: Preset, isTurborepo: boolean): string => {
+/**
+ * The settings line: `baseSettings` for the project with no conditions of its own, or whose one
+ * is the owner's `@repo/source`, which `baseSettings` holds; else `createBaseSettings` with the
+ * conditions its tsconfig names.
+ */
+const getSettings = (
+  customConditions: ReadonlyArray<string>,
+): { imported: string; expression: string } => {
+  if (
+    customConditions.length === 0 ||
+    isDeepStrictEqual(createBaseSettings({ customConditions }), baseSettings)
+  )
+    return { imported: 'baseSettings', expression: 'baseSettings' }
+
+  const option = `customConditions: [${customConditions.map(quote).join(', ')}]`
+  const expression = `createBaseSettings({ ${option} })`
+
+  // The line `  settings: <expression>,` past the print width breaks after the call's `{`
+  return {
+    imported: 'createBaseSettings',
+    expression:
+      `  settings: ${expression},`.length <= PRINT_WIDTH
+        ? expression
+        : `createBaseSettings({\n    ${option},\n  })`,
+  }
+}
+
+/**
+ * oxlint.config.ts in its one shape (AGENTS.md), `turboAddon` only in a Turborepo project, its
+ * import resolver given the conditions the project's tsconfig names.
+ */
+export const createOxlintConfiguration = (
+  preset: Preset,
+  isTurborepo: boolean,
+  customConditions: ReadonlyArray<string> = [],
+): string => {
   const extended = isTurborepo ? [preset, 'turboAddon'] : [preset]
-  const imported = ['baseIgnorePatterns', 'baseSettings', ...extended]
+  const settings = getSettings(customConditions)
+  const imported = ['baseIgnorePatterns', settings.imported, ...extended]
 
   return [
-    `import { ${imported.join(', ')} } from '@thyi/oxc-config'`,
+    printImport(imported, '@thyi/oxc-config'),
     "import { defineConfig } from 'oxlint'",
     '',
     'export default defineConfig({',
     `  extends: [${extended.join(', ')}],`,
     '  ignorePatterns: baseIgnorePatterns,',
-    '  settings: baseSettings,',
+    `  settings: ${settings.expression},`,
     '})',
     '',
   ].join('\n')

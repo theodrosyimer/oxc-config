@@ -81,6 +81,38 @@ describe('the base preset', { timeout: 30_000 }, () => {
     ).toEqual(['eslint(no-undef)'])
   })
 
+  it('resolves an import through the source condition the project names, as its tsconfig does', () => {
+    writeFileSync(
+      join(folder, 'oxlint.config.ts'),
+      `import { baseIgnorePatterns, createBaseSettings, defaultConfig } from ${JSON.stringify(presets)};\n` +
+        'export default { extends: [defaultConfig], ignorePatterns: baseIgnorePatterns, ' +
+        "settings: createBaseSettings({ customConditions: ['@acme/source'] }) };\n",
+    )
+
+    expect(
+      lint({
+        // A workspace package whose source is reached only through its own condition: its
+        // `default`, the build, does not exist
+        'node_modules/@acme/lib/package.json': JSON.stringify({
+          name: '@acme/lib',
+          type: 'module',
+          exports: { '.': { '@acme/source': './src/index.ts', default: './dist/index.js' } },
+        }),
+        'node_modules/@acme/lib/src/index.ts': 'export const value = 1\n',
+        'script.js': 'import { value } from "@acme/lib";\n\nconsole.log(value);\n',
+      }),
+    ).toEqual([])
+  })
+
+  it("leaves TanStack Router's generated route tree unlinted, wherever it is", () => {
+    expect(
+      lint({
+        'apps/web/src/routeTree.gen.ts': 'export const routeTree = missing\n',
+        'src/total.js': 'export const total = missing;\n',
+      }),
+    ).toEqual(['eslint(no-undef)'])
+  })
+
   it("lints the code of a lib/ folder, which is source in the owner's projects", () => {
     expect(lint({ 'src/lib/total.js': 'export const total = missing;\n' })).toEqual([
       'eslint(no-undef)',

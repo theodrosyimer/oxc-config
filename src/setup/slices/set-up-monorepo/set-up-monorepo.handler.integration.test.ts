@@ -247,6 +247,44 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: A monorepo whose packages export their own source condition', () => {
+    it('gives each preset of packages/config the conditions its workspace tsconfig names', () => {
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'tsconfig.json': JSON.stringify({ extends: '@acme/config/typescript/base', files: [] }),
+        'packages/config/package.json': createPackageJsonFixture({
+          name: '@acme/config',
+          exports: { './typescript/*': './typescript/*.json' },
+        }),
+        'packages/config/typescript/base.json': JSON.stringify({
+          compilerOptions: { customConditions: ['@acme/source'] },
+        }),
+      })
+
+      setUp(scratch)
+
+      const settings = "settings: createBaseSettings({ customConditions: ['@acme/source'] }),"
+      const withConditions = (preset: string): string =>
+        getConfigurationOf(preset)
+          .replace('baseSettings,', 'createBaseSettings,')
+          .replace('settings: baseSettings,', settings)
+      expect(
+        ['node', 'react', 'react-web'].map((file) =>
+          scratch.project.readText(`packages/config/oxlint/${file}.js`),
+        ),
+      ).toEqual([
+        withConditions('defaultConfig'),
+        withConditions('reactConfig'),
+        // As oxfmt prints it: the import on one line would be 101 columns wide, past the preset's 100
+        withConditions('reactWebConfig').replace(
+          'import { baseIgnorePatterns, createBaseSettings, reactWebConfig, turboAddon }',
+          'import {\n  baseIgnorePatterns,\n  createBaseSettings,\n  reactWebConfig,\n  turboAddon,\n}',
+        ),
+      ])
+      expect(setUp(scratch)).toMatchObject({ _tag: 'SetUp', written: [] })
+    })
+  })
+
   describe('Scenario: A workspace holding only a package.json', () => {
     it('gives it no oxlint configuration and no lint scripts', () => {
       const scratch = createScratch({

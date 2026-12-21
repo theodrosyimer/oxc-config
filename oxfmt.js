@@ -51,8 +51,9 @@ export const oxfmtConfig = {
   overrides: [{ files: ['*.md'], options: { proseWrap: 'preserve' } }],
   // fitness's copy of its functions, which its own repository checks: the setup of `@thyi/fitness`
   // writes it into every project, a single package included, where the root's format check reads
-  // it. A project's own list spreads this one (the setup writes it so)
-  ignorePatterns: ['packages/fitness/**'],
+  // it. A project's own list spreads this one (the setup writes it so). TanStack Router's route
+  // tree, generated on every build and dev start, in the router's own layout
+  ignorePatterns: ['packages/fitness/**', '**/routeTree.gen.ts'],
 }
 
 export default oxfmtConfig

@@ -45,6 +45,7 @@ import {
 } from '#/setup/domain/project-files'
 import type { ProjectPort } from '#/setup/domain/project.port'
 import type { RepositoryPort } from '#/setup/domain/repository.port'
+import { readCustomConditions } from '#/setup/domain/source-conditions'
 import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import {
   type WorkspacePackage,
@@ -146,6 +147,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
         scope,
         turboText !== undefined,
         this.project.readText(`${CONFIG_PACKAGE_PATH}/tsconfig.json`) !== undefined,
+        readCustomConditions(this.project, this.getPackageFolders(packages)),
       ),
       [configPackageJson, updateConfigPackageJson(this.project.readText(configPackageJson), scope)],
       ...workspaces.flatMap(({ path, preset, packageJsonText }): Array<[string, string]> => [
@@ -213,6 +215,17 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
       .find((match) => match !== null)?.[1]
 
     return carried ?? `@${rootName ?? 'repo'}`
+  }
+
+  /** The workspaces' folders by package name, a workspace with no name left out. */
+  getPackageFolders(packages: Array<WorkspacePackage>): Map<string, string> {
+    return new Map(
+      packages.flatMap(({ folder, packageJsonText }): Array<[string, string]> => {
+        const { name } = parsePackageJson(packageJsonText).fields
+
+        return name === undefined ? [] : [[name, folder]]
+      }),
+    )
   }
 
   /** Whether a workspace holds code to lint: a `src` folder, or a tsconfig.json. */
