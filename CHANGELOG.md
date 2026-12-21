@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.10.0](https://github.com/theodrosyimer/oxc-config/compare/4.9.0...4.10.0) (2026-12-21)
+
+### ✨ Features
+
+* read the project's own source condition ([72bf5fc](https://github.com/theodrosyimer/oxc-config/commit/72bf5fc2ef5690258f9a99762278342e97850bd8))
+
+### 🐛 Bug Fixes
+
+* read a tsconfig that extends a list ([63a23cf](https://github.com/theodrosyimer/oxc-config/commit/63a23cfa9a53ed1f3876ca4a2afbaa07ba64e642))
+
 ## [4.9.0](https://github.com/theodrosyimer/oxc-config/compare/4.8.0...4.9.0) (2026-12-21)
 
 ### ✨ Features
