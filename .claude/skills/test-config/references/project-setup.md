@@ -66,15 +66,19 @@ run it at the workspace's root, once for every package:
 Run again on a project it set up, it writes nothing and runs nothing. `--text` prints the same answer
 for a person: `wrote <path>`, `replaced <path>`, `removed <path>` and `ran <command>`, one per line.
 
-A refusal writes nothing but where its row says so, prints `{ "error": { ... } }` on standard error and exits 1:
+A refusal writes nothing but where its row says so, prints `{ "error": { ... } }` on standard output and exits 1:
 
-| `code`                   | When                                                                            | What to do                                          |
-| ------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `destructive-action`     | it would replace or remove what the project wrote; `paths` names each           | ask the owner; on their yes, run its `fix`          |
-| `script-missing`         | `package.json` has no `lint:check`: oxc-config has not set the project up       | its `fix`: `pnpm dlx @thyi/oxc-config setup`        |
-| `package-json-missing`   | the folder holds no `package.json`                                              | run it at the project's root                        |
-| `install-failed`         | `pnpm install` failed; what the setup wrote stays, and no browser is downloaded | run its `fix`, `pnpm install`, then the setup again |
-| `browser-install-failed` | Playwright could not download a browser; what the setup wrote stays             | run its `fix`, the download alone                   |
+| `code`                   | When                                                                            | What to do                                           |
+| ------------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `destructive-action`     | it would replace or remove what the project wrote; `paths` names each           | ask the owner; on their yes, run its `fix`           |
+| `script-missing`         | `package.json` has no `lint:check`: oxc-config has not set the project up       | its `fix`: `pnpm dlx @thyi/oxc-config project setup` |
+| `package-json-missing`   | the folder holds no `package.json`                                              | run it at the project's root                         |
+| `install-failed`         | `pnpm install` failed; what the setup wrote stays, and no browser is downloaded | run its `fix`, `pnpm install`, then the setup again  |
+| `browser-install-failed` | Playwright could not download a browser; what the setup wrote stays             | run its `fix`, the download alone                    |
+
+`destructive-action` also holds `failures`, one per path: `problem` says what replacing or removing it
+loses, `fix` the step that keeps it. Follow each `fix` first when the project needs what it names, then
+run the setup again: only what is left to lose goes to the owner.
 
 A wrong word is the `usage` fault, exit code 2, as for every command
 ([config-check.md](config-check.md)).

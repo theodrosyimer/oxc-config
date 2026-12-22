@@ -11,7 +11,7 @@ description: >-
   when verify:edit's fixes or its lint of the changed files need running or explaining, or when a
   test-config command answers a fault.
 metadata:
-  version: '0.6.1'
+  version: '1.0.1'
 ---
 
 # test-config

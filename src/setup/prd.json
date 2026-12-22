@@ -541,7 +541,7 @@
             {
               "scenario": "An unknown command is a usage error",
               "given": ["A package"],
-              "when": "The owner runs oxc-config setup",
+              "when": "The owner runs oxc-config project setup",
               "then": {
                 "entity": "it exits 2 with the error usage, its fix the usage of project setup, and writes nothing"
               }

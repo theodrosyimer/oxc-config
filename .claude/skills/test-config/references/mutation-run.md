@@ -19,13 +19,13 @@ on standard output, exit code 0:
 - `mutants`: every mutant of the report, the static ones it ignores included.
 - `typeChecked`: how many the second pass type-checked.
 
-A failure prints `{ "error": { ... } }` on standard error and exits 1:
+A failure prints `{ "error": { ... } }` on standard output and exits 1:
 
-| `code`                | When                                                                                        | What to do                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `mutants-alive`       | mutants that compile are alive; `mutants` names each (`path`, `line`, `column`, its change) | find the scenario no test holds, or remove the code nothing needs; never write a test for the mutant alone |
-| `mutants-not-checked` | the second pass's report misses mutants the first left alive; `mutants` names each          | read what Stryker printed, then run it again                                                               |
-| `mutation-run-failed` | Stryker stopped before it tested the mutants, as when a unit test already fails             | `pnpm test:unit`, then what Stryker printed                                                                |
+| `code`                | When                                                                                                            | What to do                                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `mutants-alive`       | mutants that compile are alive; `failures` names each: its `path` (`src/parse.ts:2:3`), its change in `problem` | find the scenario no test holds, or remove the code nothing needs; never write a test for the mutant alone |
+| `mutants-not-checked` | the second pass's report misses mutants the first left alive; `failures` names each                             | read what Stryker printed, then run it again                                                               |
+| `mutation-run-failed` | Stryker stopped before it tested the mutants, as when a unit test already fails                                 | `pnpm test:unit`, then what Stryker printed                                                                |
 
 It takes no word and no option: one is the `usage` fault, exit code 2.
 `test:mutation:incremental` runs Stryker itself, in one pass, each mutant type-checked.

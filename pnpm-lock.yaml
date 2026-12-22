@@ -252,11 +252,11 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@thyi/release-it-config':
-        specifier: 5.2.0
-        version: 5.2.0
+        specifier: 6.0.0
+        version: 6.0.0
       '@thyi/test-config':
-        specifier: 0.6.1
-        version: 0.6.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
+        specifier: 1.0.1
+        version: 1.0.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -1418,11 +1418,6 @@ packages:
     resolution: {integrity: sha512-Sg9ygmFx04KyEK2gQnzBxiZxFNo8iYpe1gsxEFvM/c38D601BtadctuceKmY+f+9TX8XOguAZKftCXMtMICMDA==}
     engines: {node: '>=24.14.1'}
 
-  '@thyi/contract@1.1.0':
-    resolution: {integrity: sha512-eaXUsggd/mH6A80hKXwoWe5DSHaJRo6xXdHFdQZj8UpxqlV30lG0c8e+oeNLMXC1d+wtu/eARgRfdlGqUZB7kQ==}
-    engines: {node: '>=24.14.1'}
-    hasBin: true
-
   '@thyi/contract@2.1.0':
     resolution: {integrity: sha512-5fufPnRlP0E2cKVqDkvqcGLzywC4M1hBXLRsjWJclbiV8VllMsxJA5sTXt5Vutz3ThT/yu0Ixt0R67k/tJJfag==}
     engines: {node: '>=24.14.1'}
@@ -1433,13 +1428,13 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/release-it-config@5.2.0':
-    resolution: {integrity: sha512-0YYX6lDH1Mr8vkw/ZRcv9ssSEi6yuseoVDcxJ2pDG4hHEOzj0fLauNguOGFNNF8aASlpdF6K33wA1ioL+RcTcg==}
+  '@thyi/release-it-config@6.0.0':
+    resolution: {integrity: sha512-yf7sqriSgesIMAtVScJ/gY1RIDBTEba0/ntHrTuqVfwnoZY/506h0VplRLZ20KPKxj54lfTPNNgp0IDR+GJv3w==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/test-config@0.6.1':
-    resolution: {integrity: sha512-swYbkTqHne95VKnkmNGXGUKF398YF8WBNuapOPYjzfKkphOgahCAGrKWuBs54ikrHEVkD1ui6hZqsvkMRyeb5w==}
+  '@thyi/test-config@1.0.1':
+    resolution: {integrity: sha512-pSQHM804XmqIVgkbHPj312ZWeF3bs7MofymnNQ0vbI0QkqSyCZQkZWf+gZYtyJ49NjfVXlnR/DmX/oHUwaphsA==}
     engines: {node: '>=24.14.1'}
     hasBin: true
     peerDependencies:
@@ -4545,11 +4540,6 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  '@thyi/contract@1.1.0':
-    dependencies:
-      yaml: 2.9.1
-      zod: 4.6.7
-
   '@thyi/contract@2.1.0':
     dependencies:
       yaml: 2.9.1
@@ -4560,17 +4550,17 @@ snapshots:
       '@thyi/contract': 2.1.0
       zod: 4.6.7
 
-  '@thyi/release-it-config@5.2.0':
+  '@thyi/release-it-config@6.0.0':
     dependencies:
       '@thyi/contract': 2.1.0
       yaml: 2.9.1
       zod: 4.6.7
 
-  '@thyi/test-config@0.6.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)':
+  '@thyi/test-config@1.0.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)':
     dependencies:
       '@fast-check/poisoning': 0.3.1
       '@thyi/affected-files': 0.3.0
-      '@thyi/contract': 1.1.0
+      '@thyi/contract': 2.1.0
       fast-check: 4.9.0
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       yaml: 2.9.1
