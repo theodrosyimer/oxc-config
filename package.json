@@ -94,6 +94,9 @@
     }
   },
   "publishConfig": {
+    "imports": {
+      "#/*": "./dist/*.js"
+    },
     "access": "public",
     "tag": "latest"
   },
