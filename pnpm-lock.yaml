@@ -187,9 +187,9 @@ importers:
       '@tanstack/eslint-plugin-query':
         specifier: ^5.108.7
         version: 5.108.9(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      '@thyi/contract':
-        specifier: 2.1.0
-        version: 2.1.0
+      '@thyi/command-line':
+        specifier: 0.1.0
+        version: 0.1.0
       eslint-import-resolver-typescript:
         specifier: ^4.4.6
         version: 4.4.6(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-plugin-import-x@4.19.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))
@@ -248,6 +248,9 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: 10.1.1
         version: 10.1.1(@stryker-mutator/core@10.1.1(patch_hash=e0047e26d9f6a9656fc7e48e7895cf4858f3b7b06d03ce7fc5e50a76276b8318)(@types/node@26.6.12))(vitest@5.1.2)
+      '@thyi/contract':
+        specifier: 2.1.0
+        version: 2.1.0
       '@thyi/note-copies':
         specifier: 1.0.0
         version: 1.0.0
@@ -1538,6 +1541,10 @@ packages:
 
   '@thyi/affected-files@0.3.0':
     resolution: {integrity: sha512-Sg9ygmFx04KyEK2gQnzBxiZxFNo8iYpe1gsxEFvM/c38D601BtadctuceKmY+f+9TX8XOguAZKftCXMtMICMDA==}
+    engines: {node: '>=24.14.1'}
+
+  '@thyi/command-line@0.1.0':
+    resolution: {integrity: sha512-hZh6XaFQyvSk3tjP/HwjXibJ9nXVc1wY+W0gYI0s2l7T13uLt+QCRRjhXAkKGoBbai1YZEfyvgVNdhGqatpOWw==}
     engines: {node: '>=24.14.1'}
 
   '@thyi/contract@2.1.0':
@@ -4722,6 +4729,8 @@ snapshots:
   '@thyi/affected-files@0.3.0':
     dependencies:
       typescript: 6.0.3
+
+  '@thyi/command-line@0.1.0': {}
 
   '@thyi/contract@2.1.0':
     dependencies:

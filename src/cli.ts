@@ -2,13 +2,13 @@
 /**
  * The command line, run at the project's root: the folder it runs in is the project. Its words are
  * `COMMAND_LINE` (`setup/contracts/command-line.ts`), which the contract records, and
- * `@thyi/contract`'s `answerCommandLine` reads a run's words from it and prints its answer. The
+ * `@thyi/command-line`'s `answerCommandLine` reads a run's words from it and prints its answer. The
  * versions it writes are its own package's: its version, and the tools it is validated with, its own
  * devDependencies.
  */
 import { readFileSync } from 'node:fs'
 
-import { type Answer, answerCommandLine } from '@thyi/contract'
+import { type Answer, answerCommandLine } from '@thyi/command-line'
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/setup/contracts/command-line'

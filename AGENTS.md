@@ -61,7 +61,7 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
 - **The setup loses nothing a project wrote** without the owner's yes (owner, 2026-12-22): its own
   entries of an ignore list and packages/config's oxfmt options are kept, and what would be lost is
   refused with `destructive-action` until `--allow-destructive <path>` names it
-  (`src/setup/domain/lost-content.ts`). Every answer goes through `@thyi/contract`: one line of JSON.
+  (`src/setup/domain/lost-content.ts`). Every answer goes through `@thyi/command-line`: one line of JSON.
 - **The setup leaves a project nothing to do by hand** (owner, 2026-12-10), in both layouts: a
   single package, and a pnpm + Turborepo monorepo, where every package under `packages/`, `apps/`
   and `infra/` lints and formats once it has run.
