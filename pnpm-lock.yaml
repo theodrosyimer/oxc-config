@@ -249,8 +249,8 @@ importers:
         specifier: 10.1.1
         version: 10.1.1(@stryker-mutator/core@10.1.1(patch_hash=e0047e26d9f6a9656fc7e48e7895cf4858f3b7b06d03ce7fc5e50a76276b8318)(@types/node@26.6.12))(vitest@5.1.2)
       '@thyi/note-copies':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@thyi/release-it-config':
         specifier: 5.2.0
         version: 5.2.0
@@ -1428,8 +1428,8 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/note-copies@0.1.0':
-    resolution: {integrity: sha512-tdP0+6YLGFUXbacZyuFrwLl5RDgOfgNmqE04ZGtdyQUpF5hU1ZmmhH7gs/+GwXVkzy75jlpmbQ8va2Gv7nCXBQ==}
+  '@thyi/note-copies@1.0.0':
+    resolution: {integrity: sha512-JgygwHehNJ/r3ZPWE+9dfUyw2juZpfmqH6R+oS28x+Ual59FspqBISGEyn9XLtFzt06O6V8FjkiOBeFyHr56AQ==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -4555,8 +4555,9 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
 
-  '@thyi/note-copies@0.1.0':
+  '@thyi/note-copies@1.0.0':
     dependencies:
+      '@thyi/contract': 2.1.0
       zod: 4.6.7
 
   '@thyi/release-it-config@5.2.0':

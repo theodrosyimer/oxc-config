@@ -2,7 +2,7 @@
  * The React hooks policy the two rules' messages print: what replaces `useState`, the cases that
  * are never an Effect, the four legitimate Effects and how one is written. Each list is a table or
  * a list of `docs/rules/react-hooks-policy.md`, cell for cell (`policy-page.test.js`); that page is
- * a one-way copy of the policy's note, written by `note-copies sync`, and the note owns the wording.
+ * a one-way copy of the policy's note, written by `note-copies copy sync`, and the note owns the wording.
  */
 
 /** `[case, use instead]`: the "Use instead of `useState`" table. */
