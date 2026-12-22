@@ -47,6 +47,9 @@ and the type check took 0.1 to 0.2 s of it.
 - **Dropping the import plugin.** The type check reports the same mistake for 6 of 9 planted in
   TypeScript, and none in JavaScript. It misses `no-duplicates`, `no-named-as-default` and
   `no-named-as-default-member`.
+- **Loading only the 8 import rules in use**, in place of the whole plugin: 494 to 470 ms for
+  `oxlint --fix` on one file, 443 to 417 ms for the check, medians of 13 runs, each pair overlapping.
+  Too little for a plugin file to keep. The findings were the same.
 - **oxlint's native import rules**: their resolver reads no `customConditions` (`base.js`).
 
 ## What keeps it
