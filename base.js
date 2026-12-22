@@ -127,7 +127,7 @@ const RESOLVER_DEFAULT_CONDITIONS = [
  * without it the resolver follows `default` into gitignored dist/." (eslint-config `base.js`) A
  * project whose packages export another condition (`@reservation-platform/source`) got
  * `import-x-js/no-unresolved` on every cross-package import from `baseSettings` (63, measured on
- * 4.8.0 and oxlint 1.97.0): `oxc-config setup` writes this call with the conditions it reads from
+ * 4.8.0 and oxlint 1.97.0): `oxc-config project setup` writes this call with the conditions it reads from
  * the project's tsconfig.
  *
  * IMPORTANT: put the result in the ROOT config's `settings` yourself, like `baseIgnorePatterns`.

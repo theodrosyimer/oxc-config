@@ -1,6 +1,6 @@
 /**
  * The commitlint preset: the commit messages every project of the owner's accepts. Every project's
- * `commitlint.config.mjs`, which `oxc-config setup` writes, re-exports it, and its commit-msg hook
+ * `commitlint.config.mjs`, which `oxc-config project setup` writes, re-exports it, and its commit-msg hook
  * runs commitlint with it, so the rules have one owner.
  *
  * The commit types are the release configuration's (release-it-config's `.release-it.json`, whose

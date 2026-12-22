@@ -33,8 +33,13 @@ TypeScript 7.0.2.
 ## Set a project up
 
 ```sh
-pnpm dlx @thyi/oxc-config setup
+pnpm dlx @thyi/oxc-config project setup
 ```
+
+It answers one line of JSON, or text with `--text`. It keeps your own entries of an ignore list, and
+refuses to replace or remove anything else you wrote (a Prettier or ESLint configuration, a `lint`
+script running another tool, rules added to `oxlint.config.ts`): the error `destructive-action` names
+each path, and its `fix` is the command that allows them.
 
 Run once at a project's root, it does everything this README describes by
 hand, for a single package and for a pnpm + Turborepo monorepo (where the
@@ -87,7 +92,7 @@ export default defineConfig({
 
 A project whose packages export another source condition than `@repo/source` gives the resolver
 the conditions its tsconfig names, `compilerOptions.customConditions`, the list tsc, Vite and
-Vitest resolve with; `oxc-config setup` reads them (through the tsconfig's `extends`, a monorepo's
+Vitest resolve with; `oxc-config project setup` reads them (through the tsconfig's `extends`, a monorepo's
 workspace package included) and writes the call itself:
 
 ```ts
@@ -246,7 +251,7 @@ the TypeScript and Vitest presets. Every app and package lints itself through
 turbo with a one-line config; the root lints only its own tooling. Checked on
 a pnpm workspace with `oxlint@1.79.0` and `oxfmt@0.64.0`.
 
-`pnpm dlx @thyi/oxc-config setup` at the monorepo's root writes all of what
+`pnpm dlx @thyi/oxc-config project setup` at the monorepo's root writes all of what
 follows but the Tailwind entry file of step 4: it creates `packages/config`
 when the monorepo has none (named after the scope its workspaces carry,
 `@<scope>/config`) or adds to the one it has, gives each workspace holding code
@@ -436,7 +441,7 @@ reads it too, on top of `baseIgnorePatterns`.
 
 ## Migration checklist (from eslint-config v3 + Prettier)
 
-`oxc-config setup` does steps 1 and 2 (see [Set a project up](#set-a-project-up)); what
+`oxc-config project setup` does steps 1 and 2 (see [Set a project up](#set-a-project-up)); what
 follows is the same by hand.
 
 1. Remove: `@thyi/eslint-config`, `eslint`, `prettier`,

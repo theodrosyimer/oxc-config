@@ -31,7 +31,7 @@ export type WorkspacePackage = { folder: string; packageJsonText: string }
 /**
  * The workspace's packages, by folder in code-unit order: a pattern ending in `/*` names each
  * folder one level below it, any other pattern its own folder; a folder counts when it holds a
- * package.json.
+ * package.json, fitness's copy aside.
  */
 export const listWorkspacePackages = (
   project: ProjectPort,
@@ -45,6 +45,8 @@ export const listWorkspacePackages = (
   })
 
   return [...new Set(folders)].sort().flatMap((folder) => {
+    // Nobody edits the copy, and its own repository lints it
+    if (folder === FITNESS_COPY) return []
     const packageJsonText = project.readText(`${folder}/package.json`)
 
     return packageJsonText === undefined ? [] : [{ folder, packageJsonText }]

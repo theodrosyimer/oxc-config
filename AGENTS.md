@@ -5,7 +5,7 @@ work follow, and how to do what every session does — and it MUST NOT contain t
 yet (`plan.md`'s), what a session leaves for the next (`handoff.md`'s), or history.
 
 `@thyi/oxc-config`: the owner's shared Oxlint and Oxfmt presets, and the one-time setup that makes
-any project lint and format with them, `oxc-config setup`. The presets are the package's root
+any project lint and format with them, `oxc-config project setup`. The presets are the package's root
 `.js` files; their usage is [README.md](README.md).
 
 | What                                 | Where                    |
@@ -19,9 +19,9 @@ any project lint and format with them, `oxc-config setup`. The presets are the p
 From the repository's root: `pnpm check` (types, then vitest: the React Native plugin's rules,
 the presets' behaviour and the setup's scenarios), `pnpm format:check` and `pnpm lint:check`, the
 checks CI runs (`pnpm format` and `pnpm lint` fix); the repository formats and lints with its own
-presets, set up by its own `oxc-config setup`, importing them by the package's name. After a
+presets, set up by its own `oxc-config project setup`, importing them by the package's name. After a
 deliberate change of `src/setup/contracts/`, `pnpm contract:record`, then
-`node --conditions=@repo/source ~/dev/projects/oss/contract/src/cli.ts generate` writes
+`node_modules/.bin/contract reference generate` writes
 `docs/contract-reference.md`.
 Releases run only in CI, from release-it-config's setup (`release.yml` after `NPM Package CI`).
 
@@ -58,6 +58,10 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   further than the root config, since `ignorePatterns` coming through `extends` do not apply
   (`base.js`, measured on oxlint 1.79.0).
 
+- **The setup loses nothing a project wrote** without the owner's yes (owner, 2026-12-22): its own
+  entries of an ignore list and packages/config's oxfmt options are kept, and what would be lost is
+  refused with `destructive-action` until `--allow-destructive <path>` names it
+  (`src/setup/domain/lost-content.ts`). Every answer goes through `@thyi/contract`: one line of JSON.
 - **The setup leaves a project nothing to do by hand** (owner, 2026-12-10), in both layouts: a
   single package, and a pnpm + Turborepo monorepo, where every package under `packages/`, `apps/`
   and `infra/` lints and formats once it has run.

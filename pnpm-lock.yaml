@@ -178,6 +178,9 @@ importers:
       '@tanstack/eslint-plugin-query':
         specifier: ^5.108.7
         version: 5.108.9(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      '@thyi/contract':
+        specifier: 2.1.0
+        version: 2.1.0
       '@typescript-eslint/parser':
         specifier: ^8.75.0
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)

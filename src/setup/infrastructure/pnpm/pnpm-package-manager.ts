@@ -1,4 +1,4 @@
-/** pnpm at the project's root, its output shown as it runs; a failure keeps what it printed. */
+/** pnpm at the project's root, its output shown on standard error once it ends; a failure keeps what it printed. */
 import { spawnSync } from 'node:child_process'
 
 import type { PackageManagerPort, RunOutcome } from '#/setup/domain/package-manager.port'
@@ -23,8 +23,8 @@ export class PnpmPackageManager implements PackageManagerPort {
       cwd: this.root,
       encoding: 'utf8',
     })
-    process.stdout.write(stdout)
-    process.stderr.write(stderr)
+    // Standard output is the answer's alone
+    process.stderr.write(`${stdout}${stderr}`)
 
     return status === 0 ? { _tag: 'Ran' } : { _tag: 'Failed', output: `${stdout}${stderr}` }
   }

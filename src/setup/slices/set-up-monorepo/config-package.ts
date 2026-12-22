@@ -7,13 +7,16 @@
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/setup/contracts/command-line'
-import { CONFIG_PACKAGE_PATH } from '#/setup/contracts/project-layout'
+import { CONFIG_PACKAGE_PATH, WORKSPACE_FOLDERS } from '#/setup/contracts/project-layout'
 import {
+  OXFMT_PRESET,
   type Preset,
   createOxfmtConfiguration,
   createOxlintConfiguration,
+  readOwnIgnorePatterns,
 } from '#/setup/domain/configuration-files'
 import { sortByKey } from '#/setup/domain/package-json'
+import { keepOxfmtConfiguration } from '#/setup/domain/project-files'
 
 /** The file under `packages/config/oxlint/` holding each preset's whole configuration. */
 export const PRESET_FILE_BY_PRESET = {
@@ -21,6 +24,8 @@ export const PRESET_FILE_BY_PRESET = {
   reactConfig: 'react',
   reactWebConfig: 'react-web',
 } as const satisfies Record<Preset, string>
+
+const OXFMT_PATH = `${CONFIG_PACKAGE_PATH}/oxfmt/index.js`
 
 const PRESETS = ['defaultConfig', 'reactConfig', 'reactWebConfig'] as const satisfies Array<Preset>
 
@@ -79,11 +84,14 @@ export const WORKSPACE_SCRIPTS = {
 export const createWorkspaceOxlintConfiguration = (scope: string, preset: Preset): string =>
   `export { default } from '${scope}/config/oxlint/${PRESET_FILE_BY_PRESET[preset]}'\n`
 
-/** The root's folders that hold workspaces: its own oxlint leaves them to theirs. */
-export const WORKSPACE_FOLDERS = ['packages', 'apps', 'infra']
+/** The list a root's oxlint.config.ts starts from: the node configuration's and each workspace's folder. */
+const ROOT_IGNORE_PATTERNS = `[...(node.ignorePatterns ?? []), ${WORKSPACE_FOLDERS.map((folder) => `'${folder}/'`).join(', ')}]`
 
-/** The root's oxlint.config.ts: the node configuration, every workspace left to its own. */
-export const createRootOxlintConfiguration = (scope: string): string =>
+/**
+ * The root's oxlint.config.ts: the node configuration, every workspace left to its own, the ignore
+ * list the root holds with entries of its own kept.
+ */
+export const createRootOxlintConfiguration = (scope: string, current?: string): string =>
   [
     `import node from '${scope}/config/oxlint/node'`,
     "import { defineConfig } from 'oxlint'",
@@ -92,14 +100,14 @@ export const createRootOxlintConfiguration = (scope: string): string =>
     '// turbo.',
     'export default defineConfig({',
     '  ...node,',
-    `  ignorePatterns: [...(node.ignorePatterns ?? []), ${WORKSPACE_FOLDERS.map((folder) => `'${folder}/'`).join(', ')}],`,
+    `  ignorePatterns: ${readOwnIgnorePatterns(current, '...(node.ignorePatterns ?? [])') ?? ROOT_IGNORE_PATTERNS},`,
     '})',
     '',
   ].join('\n')
 
 /**
  * The files of `packages/config` the setup owns, each preset given the conditions the monorepo's
- * tsconfig names, and its tsconfig.json when it has none: one it has is the owner's, extended from
+ * tsconfig names and the ignore entries it holds of its own, and its tsconfig.json when it has none: one it has is the owner's, extended from
  * the monorepo's own TypeScript configuration (edec's).
  */
 export const createConfigPackageFiles = (
@@ -107,13 +115,19 @@ export const createConfigPackageFiles = (
   isTurborepo: boolean,
   hasTsconfig: boolean,
   customConditions: ReadonlyArray<string>,
+  readText: (path: string) => string | undefined,
 ): Array<[string, string]> => [
-  ...PRESETS.map((preset): [string, string] => [
-    `${CONFIG_PACKAGE_PATH}/oxlint/${PRESET_FILE_BY_PRESET[preset]}.js`,
-    createOxlintConfiguration(preset, isTurborepo, customConditions),
-  ]),
+  ...PRESETS.map((preset): [string, string] => {
+    const path = `${CONFIG_PACKAGE_PATH}/oxlint/${PRESET_FILE_BY_PRESET[preset]}.js`
+
+    return [path, createOxlintConfiguration(preset, isTurborepo, customConditions, readText(path))]
+  }),
   [`${CONFIG_PACKAGE_PATH}/oxlint/config.d.ts`, OXLINT_TYPES],
-  [`${CONFIG_PACKAGE_PATH}/oxfmt/index.js`, createOxfmtConfiguration([])],
+  // Kept when the monorepo has it, with the options it adds, as a root's oxfmt.config.ts is
+  [
+    OXFMT_PATH,
+    keepOxfmtConfiguration(readText(OXFMT_PATH), OXFMT_PRESET) ?? createOxfmtConfiguration([]),
+  ],
   [`${CONFIG_PACKAGE_PATH}/oxfmt/index.d.ts`, OXFMT_TYPES],
   [
     `${CONFIG_PACKAGE_PATH}/oxlint.config.ts`,

@@ -7,20 +7,46 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
 ## Command line
 
 - **program**: oxc-config
-- **run**: pnpm dlx @thyi/oxc-config setup
-- **commands**:
-  - **setup**:
-    - **arguments**: [--lint-staged | --no-lint-staged] [--git-hooks | --no-git-hooks]
-    - **description**: Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; gives the project its git hooks, in git's own hooks folder, unless it opted out or another tool manages them (`gitHooks`): `.githooks/pre-commit` running lint-staged, `.githooks/commit-msg` running commitlint with the commitlint preset, `commitlint.config.mjs`, `prepare` pointing git there and `@commitlint/cli`, a project on husky moved off it (`projectLayout.huskyHooks`); then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted (`runs`). In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. Run again, it writes nothing it already wrote.
 - **options**:
-  - **lintStaged**: `--no-lint-staged` opts the project out of lint-staged, recorded in package.json (`oxc-config.lintStaged: false`) so a later run keeps it; `--lint-staged` opts it in again. With neither, a project that did not opt out gets it.
-  - **gitHooks**: `--no-git-hooks` opts the project out of the git hooks, recorded in package.json (`oxc-config.gitHooks: false`) so a later run keeps it; `--git-hooks` opts it in again. With neither, a project that did not opt out gets them.
-- **output**: The preset it chose (in a monorepo, one line per workspace holding code: `preset: <preset> (<folder>)`), what the command wrote and removed, one line each, then what it ran, on standard output; a refusal on standard error.
+  - **text**:
+    - **description**: Prints the answer for a person, in place of the JSON.
+  - **lint-staged**:
+    - **description**: Opts the project in to lint-staged again, after `--no-lint-staged`.
+  - **no-lint-staged**:
+    - **description**: Opts the project out of lint-staged, recorded in package.json (`oxc-config.lintStaged: false`) so a later run keeps it. With neither, a project that did not opt out gets it.
+  - **git-hooks**:
+    - **description**: Opts the project in to the git hooks again, after `--no-git-hooks`.
+  - **no-git-hooks**:
+    - **description**: Opts the project out of the git hooks, recorded in package.json (`oxc-config.gitHooks: false`) so a later run keeps it. With neither, a project that did not opt out gets them.
+  - **allow-destructive**:
+    - **value**: path
+    - **repeated**: true
+    - **description**: Once per path a `destructive-action` error named: lets the setup replace or remove it, on the owner's word.
+- **commands**:
+  - **project setup**:
+    - **options**: `lint-staged`, `no-lint-staged`, `git-hooks`, `no-git-hooks`, `allow-destructive`, `text`
+    - **writes**: project-files
+    - **description**: Sets the project up, once, from its root, so it formats with oxfmt and lints with oxlint configured from `@thyi/oxc-config`, and leaves it nothing to do by hand: writes `oxlint.config.ts`, `oxfmt.config.ts` and, unless the project opted out, `lint-staged.config.mjs`; moves it off Prettier and its own ESLint (`projectLayout`); adds the scripts and the exact development dependencies to package.json; turns CI's `lint` and `format` into their checks; writes the editor's settings; gives the project its git hooks, in git's own hooks folder, unless it opted out or another tool manages them (`gitHooks`): `.githooks/pre-commit` running lint-staged, `.githooks/commit-msg` running commitlint with the commitlint preset, `commitlint.config.mjs`, `prepare` pointing git there and `@commitlint/cli`, a project on husky moved off it (`projectLayout.huskyHooks`); then runs `pnpm install`, `pnpm lint` and `pnpm format`, so the fixes oxlint writes are formatted. In a pnpm + Turborepo monorepo (`projectLayout.workspace`) the configurations go into the monorepo's `packages/config` (`projectLayout.configPackage`), created when it has none; each workspace holding code (a `src` folder or a tsconfig.json) gets an `oxlint.config.ts` reading the configuration its dependencies call for, the `lint` and `lint:check` scripts and its tools from the catalog; the root lints its own tooling, then every workspace through turbo (`monorepoScripts`), and turbo.json gains the lint tasks. What the project wrote and would lose is refused until `--allow-destructive` names it (`projectLayout`); its own entries of an ignore list are kept. Answers `{ presets, written, removed, lintStaged, gitHooks, runs }`, and exits 1 when a run failed, which its `runs` names with its fix, the project set up all the same. pnpm's own output goes to standard error. Run again, it writes nothing it already wrote.
+    - **usage**: oxc-config project setup [--lint-staged] [--no-lint-staged] [--git-hooks] [--no-git-hooks] [--allow-destructive &lt;path&gt;]... [--text]
+- **faults**:
+  - **package-json-missing**:
+    - **problem**: The folder holds no `package.json`.
+    - **fix**: run the setup at the project's root, or pnpm init there first
+  - **destructive-action**:
+    - **problem**: The setup would replace or remove what the project wrote: it writes nothing, and `paths` names each.
+    - **fix**: the same command with --allow-destructive &lt;path&gt;, once per path the error names, on the owner's yes
+  - **usage**:
+    - **problem**: No command, an unknown one, an option or a word the command does not take, or one it needs and was not given.
+    - **fix**: the usage the error names, that of the command, or of every command when none was read
+  - **unexpected**:
+    - **problem**: The command stopped on an error it does not handle: a bug, or a machine at fault.
+    - **see**: standard error, which holds where it stopped
+- **output**: The answer, one line of JSON on standard output: the value of the command, or `{ "error": { "code", "problem", "fix" } }`. With `--text`, the same for a person.
 - **exitCodes**:
-  - **0**: The project is set up, formatted, and lints clean, or already was.
-  - **1**: Refused, writing nothing: no package.json.
-  - **2**: A usage error: no command, an unknown one, an unknown option, or an argument the command does not take.
-  - **3**: The project is set up, but a run failed (`runs`): `pnpm install` or `pnpm format` failed, or oxlint reports problems `--fix` could not fix, which `pnpm lint:check` lists.
+  - **0**: The command did what it says.
+  - **1**: It refused, found what it looks for, or was stopped by one of its steps.
+  - **2**: The error `usage`: the words of the call could not be read.
+- **run**: pnpm dlx @thyi/oxc-config project setup
 - **packageScripts**:
   - **format**:
     - **command**: oxfmt
@@ -53,16 +79,22 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **InPlace**: the git hooks were already in place
   - **Removed**: moved husky's hooks there and removed
 - **runs**:
-  - **Ran**: ran
-  - **Failed**: failed, its output above says why:
-  - **LintFailed**: oxlint reports problems `--fix` could not fix; `pnpm lint:check` lists them, to fix by hand
+  - **install**:
+    - **problem**: pnpm install failed: standard error holds what it printed
+    - **fix**: correct what pnpm install reports, then run the setup again
+  - **lint**:
+    - **problem**: oxlint reports problems --fix could not fix
+    - **fix**: run pnpm lint:check, which lists them, and fix each by hand
+  - **format**:
+    - **problem**: pnpm format failed: standard error holds what it printed
+    - **fix**: correct what pnpm format reports, then run it again
 - **nothingWritten**: wrote nothing: the project is already set up
 
 ## Project layout
 
 - **oxlintConfiguration**:
   - **path**: oxlint.config.ts
-  - **description**: Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`, or `settings: createBaseSettings({ customConditions })` with the conditions the project's tsconfig.json names (its own `compilerOptions.customConditions`, else those of the tsconfig it extends, the last of a list naming them, a monorepo's workspace package read where it is) when they are other than `@repo/source`.
+  - **description**: Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`, or `settings: createBaseSettings({ customConditions })` with the conditions the project's tsconfig.json names (its own `compilerOptions.customConditions`, else those of the tsconfig it extends, the last of a list naming them, a monorepo's workspace package read where it is) when they are other than `@repo/source`. The project's own entries of `ignorePatterns`, after the preset's, are kept as written; a configuration that adds anything else is the project's, replaced only when `--allow-destructive` names it.
 - **oxfmtConfiguration**:
   - **path**: oxfmt.config.ts
   - **description**: Oxfmt's configuration: `@thyi/oxc-config`'s `oxfmtConfig`, with the project's ignore list carried over from `.prettierignore` (when Prettier read it: a script passing `--ignore-path` without naming it replaced it) or `.oxfmtrc.json`, comments kept, and `CHANGELOG.md` in a project released by release-it; a list of its own spreads the preset's patterns first, which it would replace, and a kept configuration whose list drops them gains that spread.
@@ -74,7 +106,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: A lint-staged configuration of the project's own (one of these, a `lint-staged.config.mjs` other than the setup's, or package.json's `lint-staged` key): kept as written, none written, no lint-staged version set.
 - **packageJson**:
   - **path**: package.json
-  - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. With the git hooks, `@commitlint/cli` at the setup's exact version and a `prepare` pointing git at `.githooks` (after what the project's own `prepare` does), husky leaving both; `oxc-config.gitHooks: false` records that the project opted out of them. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.
+  - **description**: Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. With the git hooks, `@commitlint/cli` at the setup's exact version and a `prepare` pointing git at `.githooks` (after what the project's own `prepare` does), husky leaving both; `oxc-config.gitHooks: false` records that the project opted out of them. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script. A `format`, `format:check`, `lint` or `lint:check` script that runs anything else, and the `prettier` and `eslintConfig` keys, go only when `--allow-destructive` names them (`package.json#/scripts/lint`).
 - **tsconfig**:
   - **path**: tsconfig.json
   - **description**: When its `include` lists what it holds, it gains each folder, and each file at the root, that holds TypeScript oxlint lints and the include leaves out, its comments kept: `lint:check`'s `--type-check` reads a file outside the tsconfig with no compiler options (no Node types). A folder the project excludes, one the presets ignore (`dist`, `node_modules`…) and one `.gitignore` names are not added; a tsconfig with no `include` stays as written: it holds every file, or only the `files` it names (a monorepo root's solution file, whose `"files": []` is the project's choice).
@@ -101,7 +133,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: Another tool's git hooks, as git's `core.hooksPath` (other than `.githooks` and husky's `.husky/_`) or package.json's `simple-git-hooks` also tell: the setup writes no hook, no commitlint configuration and no `prepare` then, and leaves them as they are.
 - **editorSettings**:
   - **path**: .vscode/settings.json
-  - **description**: The Oxc extension formats on save and fixes what oxlint can: `editor.defaultFormatter` `oxc.oxc-vscode`, `editor.formatOnSave`, `source.fixAll.oxc`; the project's other settings are kept.
+  - **description**: The Oxc extension formats on save and fixes what oxlint can: `editor.defaultFormatter` `oxc.oxc-vscode`, `editor.formatOnSave`, `source.fixAll.oxc`; the project's other settings are kept; one of these it set otherwise is replaced only when `--allow-destructive` names it (`.vscode/settings.json#/editor.defaultFormatter`).
 - **editorExtensions**:
   - **path**: .vscode/extensions.json
   - **description**: Recommends `oxc.oxc-vscode`, beside the project's other recommendations.
@@ -119,10 +151,10 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: A monorepo's tooling package (`@<scope>/config`): the setup writes the oxlint configurations there, `oxlint/node.js`, `oxlint/react.js` and `oxlint/react-web.js`, and the oxfmt one, `oxfmt/index.js`, which each workspace and the root read; it creates the package when the monorepo has none.
 - **prettierConfigurations**:
   - **paths**: `.prettierrc`, `.prettierrc.json`, `.prettierrc.yaml`, `.prettierrc.yml`, `.prettierrc.json5`, `.prettierrc.js`, `.prettierrc.cjs`, `.prettierrc.mjs`, `.prettierrc.ts`, `.prettierrc.toml`, `prettier.config.js`, `prettier.config.cjs`, `prettier.config.mjs`, `prettier.config.ts`, `.prettierignore`, `.oxfmtrc.json`
-  - **description**: Every other formatter configuration: removed, its ignore list carried into `oxfmt.config.ts`.
+  - **description**: Every other formatter configuration: removed, its ignore list carried into `oxfmt.config.ts`; one that holds more than an ignore list only when `--allow-destructive` names it.
 - **eslintConfigurations**:
   - **paths**: `eslint.config.js`, `eslint.config.cjs`, `eslint.config.mjs`, `eslint.config.ts`, `.eslintrc`, `.eslintrc.js`, `.eslintrc.cjs`, `.eslintrc.json`, `.eslintrc.yaml`, `.eslintrc.yml`, `.eslintignore`, `tsconfig.eslint.json`
-  - **description**: The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies.
+  - **description**: The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies, each file once `--allow-destructive` names it.
 - **changelog**:
   - **path**: CHANGELOG.md
   - **description**: In a project released by release-it (in its devDependencies), oxfmt's ignore list holds it: release-it writes it in a form the format check refuses.

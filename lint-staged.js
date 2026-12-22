@@ -1,7 +1,7 @@
 /**
  * The lint-staged preset: what runs on the staged files before each commit, as the README's
  * "lint-staged" section gives it. Every project's `lint-staged.config.mjs`, which
- * `oxc-config setup` writes, re-exports it, so the commands have one owner. The pre-commit hook
+ * `oxc-config project setup` writes, re-exports it, so the commands have one owner. The pre-commit hook
  * that runs lint-staged, `.githooks/pre-commit`, is that setup's too.
  *
  * `--no-error-on-unmatched-pattern` stops a failure only for a file the tool will not handle (one

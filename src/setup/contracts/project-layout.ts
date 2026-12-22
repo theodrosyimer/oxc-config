@@ -7,7 +7,7 @@ export const PROJECT_LAYOUT = {
   oxlintConfiguration: {
     path: 'oxlint.config.ts',
     description:
-      "Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`, or `settings: createBaseSettings({ customConditions })` with the conditions the project's tsconfig.json names (its own `compilerOptions.customConditions`, else those of the tsconfig it extends, the last of a list naming them, a monorepo's workspace package read where it is) when they are other than `@repo/source`.",
+      "Oxlint's configuration, in one shape: `extends` the preset the project's dependencies call for (`reactConfig` with react-native or expo, `reactWebConfig` with react, `defaultConfig` otherwise) and `turboAddon` where `turbo.json` exists, `ignorePatterns: baseIgnorePatterns`, `settings: baseSettings`, or `settings: createBaseSettings({ customConditions })` with the conditions the project's tsconfig.json names (its own `compilerOptions.customConditions`, else those of the tsconfig it extends, the last of a list naming them, a monorepo's workspace package read where it is) when they are other than `@repo/source`. The project's own entries of `ignorePatterns`, after the preset's, are kept as written; a configuration that adds anything else is the project's, replaced only when `--allow-destructive` names it.",
   },
   oxfmtConfiguration: {
     path: 'oxfmt.config.ts',
@@ -38,7 +38,7 @@ export const PROJECT_LAYOUT = {
   packageJson: {
     path: 'package.json',
     description:
-      "Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. With the git hooks, `@commitlint/cli` at the setup's exact version and a `prepare` pointing git at `.githooks` (after what the project's own `prepare` does), husky leaving both; `oxc-config.gitHooks: false` records that the project opted out of them. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script.",
+      "Gains the scripts `format` (`oxfmt`), `format:check` (`oxfmt --check`), `lint` (`oxlint --fix`) and `lint:check` (`oxlint --type-aware --type-check --max-warnings=0`), and in its devDependencies oxfmt, oxlint, oxlint-tsgolint, lint-staged and `@thyi/oxc-config` at the setup's exact versions, with typescript 6.0.3, the library the presets' import rules need (a TypeScript 7 moves to `ts7`, its `tsc` called by path). Loses Prettier and its plugins from its devDependencies, the `prettier` and `eslintConfig` keys, and, where the project had an ESLint configuration, ESLint and its plugins from its devDependencies; a Prettier or ESLint in its dependencies or peerDependencies is the product's and stays. `oxc-config.lintStaged: false` records that the project opted out of lint-staged. With the git hooks, `@commitlint/cli` at the setup's exact version and a `prepare` pointing git at `.githooks` (after what the project's own `prepare` does), husky leaving both; `oxc-config.gitHooks: false` records that the project opted out of them. A script of the project's own that runs oxfmt or Prettier under another name (`fmt`, `fmt:check`) goes, and every call of it in the scripts, the workflows and the git hooks comes to run `format`, or `format:check` when it checks: one name for each script. A `format`, `format:check`, `lint` or `lint:check` script that runs anything else, and the `prettier` and `eslintConfig` keys, go only when `--allow-destructive` names them (`package.json#/scripts/lint`).",
   },
   tsconfig: {
     path: 'tsconfig.json',
@@ -102,7 +102,7 @@ export const PROJECT_LAYOUT = {
   editorSettings: {
     path: '.vscode/settings.json',
     description:
-      "The Oxc extension formats on save and fixes what oxlint can: `editor.defaultFormatter` `oxc.oxc-vscode`, `editor.formatOnSave`, `source.fixAll.oxc`; the project's other settings are kept.",
+      "The Oxc extension formats on save and fixes what oxlint can: `editor.defaultFormatter` `oxc.oxc-vscode`, `editor.formatOnSave`, `source.fixAll.oxc`; the project's other settings are kept; one of these it set otherwise is replaced only when `--allow-destructive` names it (`.vscode/settings.json#/editor.defaultFormatter`).",
   },
   editorExtensions: {
     path: '.vscode/extensions.json',
@@ -147,7 +147,7 @@ export const PROJECT_LAYOUT = {
       '.oxfmtrc.json',
     ],
     description:
-      'Every other formatter configuration: removed, its ignore list carried into `oxfmt.config.ts`.',
+      'Every other formatter configuration: removed, its ignore list carried into `oxfmt.config.ts`; one that holds more than an ignore list only when `--allow-destructive` names it.',
   },
   eslintConfigurations: {
     paths: [
@@ -165,7 +165,7 @@ export const PROJECT_LAYOUT = {
       'tsconfig.eslint.json',
     ],
     description:
-      "The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies.",
+      "The project's own ESLint configuration: removed, with ESLint and its plugins in its devDependencies, each file once `--allow-destructive` names it.",
   },
   changelog: {
     path: 'CHANGELOG.md',
@@ -179,6 +179,8 @@ export const PROJECT_LAYOUT = {
   },
 } as const
 
+/** The root's folders that hold workspaces: its own oxlint leaves them to theirs. */
+export const WORKSPACE_FOLDERS = ['packages', 'apps', 'infra']
 export const OXLINT_CONFIGURATION_PATH = PROJECT_LAYOUT.oxlintConfiguration.path
 export const OXFMT_CONFIGURATION_PATH = PROJECT_LAYOUT.oxfmtConfiguration.path
 export const LINT_STAGED_CONFIGURATION_PATH = PROJECT_LAYOUT.lintStagedConfiguration.path

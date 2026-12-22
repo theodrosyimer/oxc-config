@@ -29,6 +29,7 @@ import {
 } from '#/setup/domain/editor-settings'
 import { findFormatScriptRenames } from '#/setup/domain/format-script-names'
 import type { GitHooksOutcome } from '#/setup/domain/git-hooks'
+import { refuseLoss } from '#/setup/domain/lost-content'
 import {
   type SetupVersions,
   choosePreset,
@@ -66,6 +67,8 @@ export type SetUpProjectInput = {
   lintStaged?: boolean | undefined
   /** `--git-hooks` (true) or `--no-git-hooks` (false); none keeps what the project chose. */
   gitHooks?: boolean | undefined
+  /** The paths the owner lets the setup replace or remove, each as a refusal named it. */
+  allowed?: ReadonlyArray<string> | undefined
 }
 
 export type SetUpProjectAnswer =
@@ -99,6 +102,7 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     versions,
     lintStaged: lintStagedChoice,
     gitHooks: gitHooksChoice,
+    allowed,
   }: SetUpProjectInput): SetUpProjectAnswer {
     const packageJsonText = this.project.readText(PACKAGE_JSON_PATH)
 
@@ -131,6 +135,7 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
           preset,
           this.project.readText(TURBO_PATH) !== undefined,
           readCustomConditions(this.project),
+          this.project.readText(OXLINT_CONFIGURATION_PATH),
         ),
       ],
       [OXFMT_CONFIGURATION_PATH, planOxfmtConfiguration(this.project, packageJson)],
@@ -153,6 +158,14 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       ...gitHooks.files,
       ...planTsconfig(this.project),
     ])
+
+    const loss = refuseLoss(
+      this.project,
+      { files, removing },
+      { lintStaged: lintStagedChoice, gitHooks: gitHooksChoice, allowed },
+    )
+
+    if (loss !== undefined) return { _tag: 'Refused', error: loss }
 
     const written = writeChanged(this.project, files)
 

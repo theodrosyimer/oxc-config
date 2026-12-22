@@ -7,6 +7,9 @@ import { isDeepStrictEqual } from 'node:util'
 import { baseSettings, createBaseSettings } from '@thyi/oxc-config'
 import { oxfmtConfig } from '@thyi/oxc-config/oxfmt'
 
+import { WORKSPACE_FOLDERS } from '#/setup/contracts/project-layout'
+import { readSetupShape } from '#/setup/domain/oxlint-configuration-shape'
+
 /** The oxlint presets `@thyi/oxc-config` exports, one per kind of project. */
 export type Preset = 'defaultConfig' | 'reactConfig' | 'reactWebConfig'
 
@@ -53,14 +56,31 @@ const getSettings = (
 }
 
 /**
+ * The ignore list a configuration in the setup's shape holds with entries of its own, which spreads
+ * the base given; none when it adds nothing.
+ */
+export const readOwnIgnorePatterns = (
+  current: string | undefined,
+  spread: string,
+): string | undefined => {
+  if (current === undefined) return undefined
+  const own = readSetupShape(current, WORKSPACE_FOLDERS)?.ownIgnorePatterns
+
+  return own?.includes(spread) === true ? own : undefined
+}
+
+/**
  * oxlint.config.ts in its one shape (AGENTS.md), `turboAddon` only in a Turborepo project, its
- * import resolver given the conditions the project's tsconfig names.
+ * import resolver given the conditions the project's tsconfig names, the project's own ignore list
+ * carried from the configuration it holds.
  */
 export const createOxlintConfiguration = (
   preset: Preset,
   isTurborepo: boolean,
   customConditions: ReadonlyArray<string> = [],
+  current?: string,
 ): string => {
+  const own = readOwnIgnorePatterns(current, '...baseIgnorePatterns')
   const extended = isTurborepo ? [preset, 'turboAddon'] : [preset]
   const settings = getSettings(customConditions)
   const imported = ['baseIgnorePatterns', settings.imported, ...extended]
@@ -71,7 +91,7 @@ export const createOxlintConfiguration = (
     '',
     'export default defineConfig({',
     `  extends: [${extended.join(', ')}],`,
-    '  ignorePatterns: baseIgnorePatterns,',
+    `  ignorePatterns: ${own ?? 'baseIgnorePatterns'},`,
     `  settings: ${settings.expression},`,
     '})',
     '',

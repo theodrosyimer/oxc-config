@@ -92,6 +92,13 @@ const spreadBaseIgnorePatterns = (text: string, base: OxfmtBase): string => {
     : text.replace('ignorePatterns: [', `ignorePatterns: [${spread} `)
 }
 
+/** An oxfmt configuration the project holds, kept with its base's ignore patterns; none when it holds none. */
+export const keepOxfmtConfiguration = (
+  current: string | undefined,
+  base: OxfmtBase,
+): string | undefined =>
+  current === undefined ? undefined : spreadBaseIgnorePatterns(current, base)
+
 /**
  * oxfmt.config.ts: kept when the project has it, so its own ignore list stays, the base's patterns
  * spread into that list when it drops them; else its base with
@@ -103,9 +110,9 @@ export const planOxfmtConfiguration = (
   packageJson: PackageJson,
   base: OxfmtBase = OXFMT_PRESET,
 ): string => {
-  const current = project.readText(OXFMT_CONFIGURATION_PATH)
+  const kept = keepOxfmtConfiguration(project.readText(OXFMT_CONFIGURATION_PATH), base)
 
-  if (current !== undefined) return spreadBaseIgnorePatterns(current, base)
+  if (kept !== undefined) return kept
   const prettierIgnore = isPrettierIgnoreRead(packageJson)
     ? project.readText('.prettierignore')
     : undefined

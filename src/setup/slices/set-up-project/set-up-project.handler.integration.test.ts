@@ -271,7 +271,7 @@ describe(SLICE, () => {
         '.eslintignore': 'dist\n',
       })
 
-      const answer = setUp(scratch)
+      const answer = setUp(scratch, { allowed: ['.eslintignore'] })
 
       expect(answer).toMatchObject({ removed: ['.eslintignore'] })
       expect(readPackageJson(scratch).devDependencies).toMatchObject({ eslint: '10.12.0' })
@@ -307,7 +307,9 @@ describe(SLICE, () => {
         '.prettierignore': '# Written by the tools.\npnpm-lock.yaml\n\nprd.json\n',
       })
 
-      const answer = setUp(scratch)
+      const answer = setUp(scratch, {
+        allowed: ['.prettierrc.json', 'package.json#/scripts/format:check'],
+      })
 
       expect(answer).toMatchObject({ removed: ['.prettierrc.json', '.prettierignore'] })
       expect(scratch.project.readText('.prettierrc.json')).toBeUndefined()
@@ -340,7 +342,7 @@ describe(SLICE, () => {
         '.prettierignore': '**/lib/*\n',
       })
 
-      const answer = setUp(scratch)
+      const answer = setUp(scratch, { allowed: ['package.json#/scripts/format'] })
 
       expect(answer).toMatchObject({ removed: ['.prettierignore'] })
       expect(scratch.project.readText('oxfmt.config.ts')).not.toContain('ignorePatterns')
@@ -399,7 +401,14 @@ describe(SLICE, () => {
         'tsconfig.eslint.json': '{}\n',
       })
 
-      const answer = setUp(scratch)
+      const answer = setUp(scratch, {
+        allowed: [
+          'eslint.config.js',
+          'tsconfig.eslint.json',
+          'package.json#/eslintConfig',
+          'package.json#/scripts/lint',
+        ],
+      })
 
       expect(answer).toMatchObject({ removed: ['eslint.config.js', 'tsconfig.eslint.json'] })
       const packageJson = readPackageJson(scratch)
@@ -1140,6 +1149,112 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: An ignore list with entries of its own', () => {
+    it("keeps them after the preset's, comments included, and moves the rest to the preset the project calls for", () => {
+      const list = [
+        '[',
+        '    ...baseIgnorePatterns,',
+        '    // Third-party code, kept as upstream wrote it.',
+        "    'vendors/**',",
+        '  ]',
+      ].join('\n')
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ dependencies: { react: '19.3.0' } }),
+        'oxlint.config.ts': NODE_OXLINT_CONFIGURATION.replace(
+          'ignorePatterns: baseIgnorePatterns',
+          `ignorePatterns: ${list}`,
+        ),
+      })
+
+      const answer = setUp(scratch)
+
+      expect(answer).toMatchObject({ _tag: 'SetUp' })
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(
+        NODE_OXLINT_CONFIGURATION.replaceAll('defaultConfig', 'reactWebConfig').replace(
+          'ignorePatterns: baseIgnorePatterns',
+          `ignorePatterns: ${list}`,
+        ),
+      )
+    })
+  })
+
+  describe('Scenario: What the project wrote and would lose', () => {
+    const OWN = {
+      'package.json': createPackageJsonFixture({
+        prettier: { semi: false },
+        scripts: { lint: 'my-linter --mine', format: 'oxfmt .', build: 'tsc' },
+      }),
+      'oxlint.config.ts': NODE_OXLINT_CONFIGURATION.replace(
+        '  settings: baseSettings,\n',
+        "  settings: baseSettings,\n  rules: { 'no-console': 'error' },\n",
+      ),
+      '.prettierrc.json': '{ "semi": false }\n',
+      '.oxfmtrc.json': '{ "semi": false, "ignorePatterns": ["a"] }\n',
+      '.vscode/settings.json':
+        '{ "editor.defaultFormatter": "esbenp.prettier-vscode", "editor.tabSize": 2 }\n',
+    }
+    const LOST = [
+      '.prettierrc.json',
+      '.oxfmtrc.json',
+      'oxlint.config.ts',
+      'package.json#/prettier',
+      'package.json#/scripts/lint',
+      '.vscode/settings.json#/editor.defaultFormatter',
+    ]
+    const ALLOWING = LOST.map((path) => `--allow-destructive ${path}`).join(' ')
+
+    it('is refused, each path named and nothing written, the fix the whole command', () => {
+      const scratch = createScratch(OWN)
+      const packageManager = new PackageManagerFake()
+
+      const answer = setUp(scratch, { gitHooks: false }, packageManager)
+
+      expect(answer).toMatchObject({
+        _tag: 'Refused',
+        error: {
+          code: 'destructive-action',
+          paths: LOST,
+          fix: `pnpm dlx @thyi/oxc-config project setup --no-git-hooks ${ALLOWING}`,
+        },
+      })
+      expect({
+        files: Object.keys(OWN).map((path) => scratch.project.readText(path)),
+        oxfmt: scratch.project.readText('oxfmt.config.ts'),
+        calls: packageManager.calls,
+      }).toEqual({ files: Object.values(OWN), oxfmt: undefined, calls: [] })
+    })
+
+    it('refuses the paths not allowed alone, its fix allowing every one', () => {
+      const scratch = createScratch(OWN)
+      const [refused = '', ...allowed] = LOST
+
+      expect(setUp(scratch, { allowed })).toMatchObject({
+        _tag: 'Refused',
+        error: { paths: [refused], fix: `pnpm dlx @thyi/oxc-config project setup ${ALLOWING}` },
+      })
+    })
+
+    it('is replaced once each path is allowed', () => {
+      const scratch = createScratch(OWN)
+
+      expect(setUp(scratch, { allowed: LOST })).toMatchObject({ _tag: 'SetUp' })
+      expect(scratch.project.readText('oxlint.config.ts')).toBe(NODE_OXLINT_CONFIGURATION)
+      expect(readPackageJson(scratch).scripts).toMatchObject({ lint: 'oxlint --fix' })
+    })
+  })
+
+  describe('Scenario: An .oxfmtrc.json holding an ignore list alone', () => {
+    it('is removed with no path allowed, its list carried into oxfmt.config.ts', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        '.oxfmtrc.json': '{ "ignorePatterns": ["generated/**"] }\n',
+      })
+
+      expect(setUp(scratch)).toMatchObject({ _tag: 'SetUp', removed: ['.oxfmtrc.json'] })
+      expect(scratch.project.readText('oxfmt.config.ts')).toContain("    'generated/**',\n")
+    })
+  })
+
   describe('Scenario: A project already set up', () => {
     it('writes nothing the second time', () => {
       const scratch = createScratch({
@@ -1192,7 +1307,10 @@ describe(SLICE, () => {
     it('refuses, writing nothing', () => {
       const scratch = createScratch({})
 
-      expect(setUp(scratch)).toMatchObject({ _tag: 'Refused', error: { code: 'NO_PACKAGE_JSON' } })
+      expect(setUp(scratch)).toMatchObject({
+        _tag: 'Refused',
+        error: { code: 'package-json-missing' },
+      })
       expect(scratch.project.readText('oxlint.config.ts')).toBeUndefined()
     })
   })

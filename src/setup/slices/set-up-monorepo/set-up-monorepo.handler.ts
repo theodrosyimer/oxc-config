@@ -18,6 +18,7 @@ import {
   OXLINT_CONFIGURATION_PATH,
   PACKAGE_JSON_PATH,
   TURBO_PATH,
+  WORKSPACE_FOLDERS,
   WORKSPACE_PATH,
 } from '#/setup/contracts/project-layout'
 import { LINT_STAGED_CONFIGURATION, type Preset } from '#/setup/domain/configuration-files'
@@ -28,6 +29,7 @@ import {
 } from '#/setup/domain/editor-settings'
 import { findFormatScriptRenames } from '#/setup/domain/format-script-names'
 import type { GitHooksOutcome } from '#/setup/domain/git-hooks'
+import { type DestructiveSetupError, refuseLoss } from '#/setup/domain/lost-content'
 import { type SetupVersions, choosePreset, parsePackageJson } from '#/setup/domain/package-json'
 import type { PackageManagerPort } from '#/setup/domain/package-manager.port'
 import {
@@ -53,7 +55,6 @@ import {
   readPackagePatterns,
 } from '#/setup/domain/workspace'
 import {
-  WORKSPACE_FOLDERS,
   createConfigPackageFiles,
   createRootOxlintConfiguration,
   createWorkspaceOxlintConfiguration,
@@ -71,20 +72,24 @@ export type SetUpMonorepoInput = {
   lintStaged?: boolean | undefined
   /** `--git-hooks` (true) or `--no-git-hooks` (false); none keeps what the project chose. */
   gitHooks?: boolean | undefined
+  /** The paths the owner lets the setup replace or remove, each as a refusal named it. */
+  allowed?: ReadonlyArray<string> | undefined
 }
 
 /** The preset each workspace holding code lints with, `packages/config` among them. */
 export type WorkspacePreset = { path: string; preset: Preset }
 
-export type SetUpMonorepoAnswer = {
-  _tag: 'SetUp'
-  presets: Array<WorkspacePreset>
-  written: Array<string>
-  removed: Array<string>
-  lintStaged: LintStagedOutcome
-  gitHooks: GitHooksOutcome
-  runs: Array<Run>
-}
+export type SetUpMonorepoAnswer =
+  | {
+      _tag: 'SetUp'
+      presets: Array<WorkspacePreset>
+      written: Array<string>
+      removed: Array<string>
+      lintStaged: LintStagedOutcome
+      gitHooks: GitHooksOutcome
+      runs: Array<Run>
+    }
+  | { _tag: 'Refused'; error: DestructiveSetupError }
 
 const SCOPE = /^(@[^/]+)\//
 
@@ -107,6 +112,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
     versions,
     lintStaged: lintStagedChoice,
     gitHooks: gitHooksChoice,
+    allowed,
   }: SetUpMonorepoInput): SetUpMonorepoAnswer {
     const workspaceText = this.project.readText(WORKSPACE_PATH) ?? ''
     const rootPackageJson = parsePackageJson(this.project.readText(PACKAGE_JSON_PATH) ?? '{}')
@@ -148,6 +154,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
         turboText !== undefined,
         this.project.readText(`${CONFIG_PACKAGE_PATH}/tsconfig.json`) !== undefined,
         readCustomConditions(this.project, this.getPackageFolders(packages)),
+        (path) => this.project.readText(path),
       ),
       [configPackageJson, updateConfigPackageJson(this.project.readText(configPackageJson), scope)],
       ...workspaces.flatMap(({ path, preset, packageJsonText }): Array<[string, string]> => [
@@ -158,7 +165,10 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
         ],
         ...planTsconfig(this.project, path),
       ]),
-      [OXLINT_CONFIGURATION_PATH, createRootOxlintConfiguration(scope)],
+      [
+        OXLINT_CONFIGURATION_PATH,
+        createRootOxlintConfiguration(scope, this.project.readText(OXLINT_CONFIGURATION_PATH)),
+      ],
       [
         OXFMT_CONFIGURATION_PATH,
         planOxfmtConfiguration(this.project, root, {
@@ -187,6 +197,14 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
       ...gitHooks.files,
       ...planTsconfig(this.project, '.', WORKSPACE_FOLDERS),
     ])
+
+    const loss = refuseLoss(
+      this.project,
+      { files, removing },
+      { lintStaged: lintStagedChoice, gitHooks: gitHooksChoice, allowed },
+    )
+
+    if (loss !== undefined) return { _tag: 'Refused', error: loss }
 
     const written = writeChanged(this.project, files)
 

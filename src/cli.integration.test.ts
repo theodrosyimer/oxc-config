@@ -34,12 +34,13 @@ const createScratch = (files: Record<string, string>): ScratchProject => {
 
 /**
  * The command line run at the scratch project's root, a stand-in `pnpm` first on the PATH: it
- * logs each call and fails `pnpm run <script>` for each script `failing` names.
+ * logs each call, prints `printed` and fails `pnpm run <script>` for each script `failing` names.
  */
 const runCommandLine = (
   scratch: ScratchProject,
   words: Array<string>,
   failing: Array<string> = [],
+  printed?: string,
 ) => {
   const bin = join(scratch.root, '.stand-in-bin')
   scratch.project.writeText(
@@ -47,6 +48,7 @@ const runCommandLine = (
     [
       '#!/bin/sh',
       `echo "$*" >> "${join(bin, 'calls.log')}"`,
+      ...(printed === undefined ? [] : [`echo '${printed}'`]),
       ...failing.map((script) => `if [ "$1 $2" = "run ${script}" ]; then exit 1; fi`),
       'exit 0',
       '',
@@ -71,64 +73,72 @@ const ownRecordSchema = z.looseObject({
   'oxc-config': z.looseObject({ lintStaged: z.boolean(), gitHooks: z.boolean() }).optional(),
 })
 
-const USAGE = `usage: ${COMMAND_LINE.program} setup ${COMMAND_LINE.commands.setup.arguments}\n`
+/** The error of words the command line does not take, as one line of JSON. */
+const createUsageError = (problem: string): string =>
+  JSON.stringify({
+    error: { code: 'usage', problem, fix: `run ${COMMAND_LINE.commands['project setup'].usage}` },
+  })
 
 describe('oxc-config/setup/set-up-project', () => {
   describe('Scenario: An unknown option is a usage error of the command line', () => {
-    it('exits 2 with the usage on standard error and writes nothing', () => {
+    it('exits 2 with the error usage, its fix the usage, and writes nothing', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const { status, lines, stderr } = runCommandLine(scratch, ['setup', '--frobnicate'])
+      const { status, lines, stderr } = runCommandLine(scratch, [
+        'project',
+        'setup',
+        '--frobnicate',
+      ])
 
       expect({ status, lines, stderr, files: scratch.project.listFiles('.') }).toEqual({
         status: 2,
-        lines: [],
-        stderr: USAGE,
+        lines: [createUsageError('project setup does not take --frobnicate')],
+        stderr: '',
         files: ['package.json'],
       })
     })
   })
 
   describe('Scenario: No command is a usage error', () => {
-    it('exits 2 with the usage on standard error and writes nothing', () => {
+    it('exits 2 with the error usage, its fix the usage, and writes nothing', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
       const { status, lines, stderr } = runCommandLine(scratch, [])
 
       expect({ status, lines, stderr, files: scratch.project.listFiles('.') }).toEqual({
         status: 2,
-        lines: [],
-        stderr: USAGE,
+        lines: [createUsageError('no command was given')],
+        stderr: '',
         files: ['package.json'],
       })
     })
   })
 
   describe('Scenario: An unknown command is a usage error', () => {
-    it('exits 2 with the usage on standard error and writes nothing', () => {
+    it('exits 2 with the error usage, its fix the usage, and writes nothing', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const { status, lines, stderr } = runCommandLine(scratch, ['install'])
+      const { status, lines, stderr } = runCommandLine(scratch, ['setup'])
 
       expect({ status, lines, stderr, files: scratch.project.listFiles('.') }).toEqual({
         status: 2,
-        lines: [],
-        stderr: USAGE,
+        lines: [createUsageError('setup is no command')],
+        stderr: '',
         files: ['package.json'],
       })
     })
   })
 
   describe('Scenario: An argument setup does not take is a usage error', () => {
-    it('exits 2 with the usage on standard error and writes nothing', () => {
+    it('exits 2 with the error usage, its fix the usage, and writes nothing', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const { status, lines, stderr } = runCommandLine(scratch, ['setup', 'now'])
+      const { status, lines, stderr } = runCommandLine(scratch, ['project', 'setup', 'now'])
 
       expect({ status, lines, stderr, files: scratch.project.listFiles('.') }).toEqual({
         status: 2,
-        lines: [],
-        stderr: USAGE,
+        lines: [createUsageError('project setup does not take now')],
+        stderr: '',
         files: ['package.json'],
       })
     })
@@ -141,7 +151,10 @@ describe('oxc-config/setup/set-up-project', () => {
         '.prettierrc.json': '{}\n',
       })
 
-      const { status, lines } = runCommandLine(scratch, ['setup'])
+      const { status, lines } = runCommandLine(scratch, [
+        ...['project', 'setup', '--text'],
+        ...['--allow-destructive', '.prettierrc.json'],
+      ])
 
       expect({ status, lines }).toEqual({
         status: 0,
@@ -160,11 +173,72 @@ describe('oxc-config/setup/set-up-project', () => {
           'removed .prettierrc.json',
           COMMAND_LINE.lintStaged.Written,
           COMMAND_LINE.gitHooks.Written,
-          `${COMMAND_LINE.runs.Ran} pnpm install`,
-          `${COMMAND_LINE.runs.Ran} pnpm lint`,
-          `${COMMAND_LINE.runs.Ran} pnpm format`,
+          'ran pnpm install',
+          'ran pnpm lint',
+          'ran pnpm format',
         ],
       })
+    })
+  })
+
+  describe("Scenario: The setup's answer, as one line of JSON", () => {
+    it("holds the presets, what it wrote and removed and each run, pnpm's own output on standard error", () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      runCommandLine(scratch, ['project', 'setup'])
+
+      const { status, lines, stderr } = runCommandLine(
+        scratch,
+        ['project', 'setup'],
+        [],
+        'from pnpm',
+      )
+
+      expect({ status, answer: lines.map((line): unknown => JSON.parse(line)), stderr }).toEqual({
+        status: 0,
+        answer: [
+          {
+            presets: [{ path: '.', preset: 'defaultConfig' }],
+            written: [],
+            removed: [],
+            lintStaged: { _tag: 'InPlace' },
+            gitHooks: { _tag: 'InPlace' },
+            runs: ['install', 'lint', 'format'].map((name) => ({
+              run: `pnpm ${name}`,
+              outcome: 'done',
+            })),
+          },
+        ],
+        stderr: 'from pnpm\n'.repeat(3),
+      })
+    })
+  })
+
+  describe('Scenario: What the project wrote and would lose, at the command line', () => {
+    it("exits 1 with the error destructive-action, and its fix's words then set the project up", () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ scripts: { lint: 'my-linter' } }),
+      })
+      const allowing = ['project', 'setup', '--allow-destructive', 'package.json#/scripts/lint']
+
+      const refused = runCommandLine(scratch, ['project', 'setup'])
+
+      expect({ ...refused, files: scratch.project.listFiles('.') }).toEqual({
+        status: 1,
+        lines: [
+          JSON.stringify({
+            error: {
+              code: 'destructive-action',
+              problem:
+                'the setup would replace or remove package.json#/scripts/lint, which the project wrote',
+              fix: `pnpm dlx @thyi/oxc-config ${allowing.join(' ')}`,
+              paths: ['package.json#/scripts/lint'],
+            },
+          }),
+        ],
+        stderr: '',
+        files: ['package.json'],
+      })
+      expect(runCommandLine(scratch, allowing).status).toBe(0)
     })
   })
 
@@ -172,7 +246,7 @@ describe('oxc-config/setup/set-up-project', () => {
     it('records both opt-outs in package.json', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      runCommandLine(scratch, ['setup', '--no-lint-staged', '--no-git-hooks'])
+      runCommandLine(scratch, ['project', 'setup', '--no-lint-staged', '--no-git-hooks'])
 
       expect(
         ownRecordSchema.parse(JSON.parse(scratch.project.readText('package.json') ?? '{}'))[
@@ -183,28 +257,50 @@ describe('oxc-config/setup/set-up-project', () => {
   })
 
   describe('Scenario: Lint problems --fix could not fix', () => {
-    it('exits 3, its answer naming pnpm lint:check', () => {
+    it('exits 1, its answer holding the failed run with its problem and its fix, the later one done', () => {
       const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
 
-      const { status, lines } = runCommandLine(scratch, ['setup'], ['lint'])
+      const { status, lines } = runCommandLine(scratch, ['project', 'setup'], ['lint'])
 
-      expect({ status, lintLine: lines.includes(COMMAND_LINE.runs.LintFailed) }).toEqual({
-        status: 3,
-        lintLine: true,
+      expect({ status, answer: lines.map((line): unknown => JSON.parse(line)) }).toMatchObject({
+        status: 1,
+        answer: [
+          {
+            runs: [
+              { run: 'pnpm install', outcome: 'done' },
+              {
+                run: 'pnpm lint',
+                outcome: 'failed',
+                problem: 'oxlint reports problems --fix could not fix',
+                fix: 'run pnpm lint:check, which lists them, and fix each by hand',
+              },
+              { run: 'pnpm format', outcome: 'done' },
+            ],
+          },
+        ],
       })
     })
   })
 
   describe('Scenario: No package.json', () => {
-    it('exits 1, the refusal on standard error', () => {
+    it('exits 1 with the error package-json-missing and its fix', () => {
       const scratch = createScratch({ 'README.md': '# acme\n' })
 
-      const { status, lines, stderr } = runCommandLine(scratch, ['setup'])
+      const { status, lines, stderr } = runCommandLine(scratch, ['project', 'setup'])
 
       expect({ status, lines, stderr }).toEqual({
         status: 1,
-        lines: [],
-        stderr: 'no package.json: run the setup at the root of a Node project\n',
+        lines: [
+          JSON.stringify({
+            error: {
+              code: 'package-json-missing',
+              problem: 'the folder holds no package.json',
+              fix: "run the setup at the project's root, or pnpm init there first",
+              paths: ['package.json'],
+            },
+          }),
+        ],
+        stderr: '',
       })
     })
   })
@@ -225,7 +321,7 @@ describe('oxc-config/setup/set-up-monorepo', () => {
         'apps/web/src/main.tsx': 'export const main = 1\n',
       })
 
-      const { status, lines } = runCommandLine(scratch, ['setup'])
+      const { status, lines } = runCommandLine(scratch, ['project', 'setup', '--text'])
 
       expect({ status, head: lines.slice(0, 4) }).toEqual({
         status: 0,

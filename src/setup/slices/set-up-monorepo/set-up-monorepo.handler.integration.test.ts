@@ -385,6 +385,105 @@ describe(SLICE, () => {
     })
   })
 
+  describe("Scenario: A monorepo's own entries and options", () => {
+    it("keeps the root's and a preset's ignore entries and packages/config's oxfmt options", () => {
+      const scratch = createScratch(createMonorepoFiles())
+      setUp(scratch)
+      const read = (path: string) => scratch.project.readText(path) ?? ''
+      const own = {
+        'oxlint.config.ts': read('oxlint.config.ts').replace("'infra/']", "'infra/', 'docs/']"),
+        'packages/config/oxlint/react-web.js': read('packages/config/oxlint/react-web.js').replace(
+          'ignorePatterns: baseIgnorePatterns',
+          "ignorePatterns: [...baseIgnorePatterns, '**/routeTree.gen.ts']",
+        ),
+        'packages/config/oxfmt/index.js': read('packages/config/oxfmt/index.js').replace(
+          '  ...oxfmtConfig,\n',
+          "  ...oxfmtConfig,\n  proseWrap: 'always',\n",
+        ),
+      }
+
+      for (const [path, text] of Object.entries(own)) scratch.project.writeText(path, text)
+
+      expect(setUp(scratch)).toMatchObject({ _tag: 'SetUp', written: [] })
+      expect(Object.keys(own).map(read)).toEqual(Object.values(own))
+    })
+  })
+
+  describe('Scenario: What a monorepo wrote and would lose', () => {
+    it('is refused, each path named, in the root, a preset and a workspace, and nothing written', () => {
+      const files = {
+        ...createMonorepoFiles(),
+        'oxlint.config.ts': 'export default { rules: {} }\n',
+        'packages/config/package.json': createPackageJsonFixture({
+          name: '@acme/config',
+          exports: { './oxlint/*': './rules/*.js' },
+        }),
+        'packages/config/oxlint/react-web.js': getConfigurationOf('reactWebConfig').replace(
+          '  settings: baseSettings,\n',
+          "  settings: baseSettings,\n  rules: { 'react/todo': 'error' },\n",
+        ),
+        'packages/core/package.json': createPackageJsonFixture({
+          name: '@acme/core',
+          scripts: { lint: 'my-linter' },
+        }),
+        'packages/core/oxlint.config.ts': 'export default { rules: {} }\n',
+      }
+      const scratch = createScratch(files)
+
+      expect(setUp(scratch)).toMatchObject({
+        _tag: 'Refused',
+        error: {
+          code: 'destructive-action',
+          paths: [
+            'packages/config/oxlint/react-web.js',
+            'packages/config/package.json#/exports/.~1oxlint~1*',
+            'packages/core/oxlint.config.ts',
+            'packages/core/package.json#/scripts/lint',
+            'oxlint.config.ts',
+          ],
+        },
+      })
+      expect(Object.keys(files).map((path) => scratch.project.readText(path))).toEqual(
+        Object.values(files),
+      )
+    })
+  })
+
+  describe("Scenario: A monorepo holding fitness's copy", () => {
+    it("leaves packages/fitness as fitness's setup wrote it", () => {
+      const copy = createPackageJsonFixture({ name: '@repo/fitness' })
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'packages/fitness/package.json': copy,
+        'packages/fitness/src/check.ts': 'export {}\n',
+      })
+
+      setUp(scratch)
+
+      expect({
+        manifest: scratch.project.readText('packages/fitness/package.json'),
+        oxlint: scratch.project.readText('packages/fitness/oxlint.config.ts'),
+      }).toEqual({ manifest: copy, oxlint: undefined })
+    })
+  })
+
+  describe('Scenario: A single package that became a monorepo', () => {
+    it("moves the root off the single package's configuration and scripts with no path allowed", () => {
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'package.json': createPackageJsonFixture({
+          name: 'acme',
+          private: true,
+          scripts: WORKSPACE_SCRIPTS,
+        }),
+        'oxlint.config.ts': getConfigurationOf('defaultConfig'),
+      })
+
+      expect(setUp(scratch)).toMatchObject({ _tag: 'SetUp' })
+      expect(scratch.project.readText('oxlint.config.ts')).toContain('  ...node,\n')
+    })
+  })
+
   describe('Scenario: A monorepo already set up', () => {
     it('writes nothing the second time', () => {
       const scratch = createScratch(createMonorepoFiles())
