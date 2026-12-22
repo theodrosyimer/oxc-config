@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.0.0](https://github.com/theodrosyimer/oxc-config/compare/4.11.1...5.0.0) (2026-12-22)
+
+### ⚠ BREAKING CHANGES
+
+* run oxc-config project setup in place of setup, read
+  its answer as JSON, and expect exit status 1 where a failed run gave 3.
+  The presets are unchanged.
+
+### ✨ Features
+
+* lose nothing a project wrote, answer json ([585c5f9](https://github.com/theodrosyimer/oxc-config/commit/585c5f933530dbc43f5fe0b3ef4bdde5626e4b38))
+
 ## [4.11.1](https://github.com/theodrosyimer/oxc-config/compare/4.11.0...4.11.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
