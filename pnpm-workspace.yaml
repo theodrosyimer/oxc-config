@@ -5,3 +5,4 @@ minimumReleaseAgeExclude:
   - '@thyi/*'
   - '@types/node'
   - typescript
+minimumReleaseAgeExcludePrune: true
