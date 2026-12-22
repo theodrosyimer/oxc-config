@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.11.1](https://github.com/theodrosyimer/oxc-config/compare/4.11.0...4.11.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* publish a manifest naming shipped files ([e63482b](https://github.com/theodrosyimer/oxc-config/commit/e63482baf3846b0614cd7a0cc211fe5d232000d5))
+
 ## [4.11.0](https://github.com/theodrosyimer/oxc-config/compare/4.10.0...4.11.0) (2026-12-21)
 
 ### ✨ Features
