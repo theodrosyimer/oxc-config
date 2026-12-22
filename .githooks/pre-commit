@@ -2,3 +2,4 @@
 # that opted out of lint-staged commits without it.
 # Written by oxc-config setup; the project's own to change.
 if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi
+pnpm verify:pre-commit

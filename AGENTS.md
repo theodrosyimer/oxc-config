@@ -16,8 +16,8 @@ any project lint and format with them, `oxc-config project setup`. The presets a
 
 ## Commands
 
-From the repository's root: `pnpm check` (types, then vitest: the React Native plugin's rules,
-the presets' behaviour and the setup's scenarios), `pnpm format:check` and `pnpm lint:check`, the
+From the repository's root: `pnpm check` (types, the setup's scenarios, then `pnpm test:presets`:
+the React Native plugin's rules and the presets' behaviour, which the CI runs as `check:own`), `pnpm format:check` and `pnpm lint:check`, the
 checks CI runs (`pnpm format` and `pnpm lint` fix); the repository formats and lints with its own
 presets, set up by its own `oxc-config project setup`, importing them by the package's name. After a
 deliberate change of `src/setup/contracts/`, `pnpm contract:record`, then

@@ -20,6 +20,7 @@
     "src",
     "scripts",
     "vitest.config.ts",
+    "vitest.config.presets.ts",
     "base.d.ts",
     "commitlint.d.ts",
     "default.d.ts",

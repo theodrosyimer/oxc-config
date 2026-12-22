@@ -474,7 +474,7 @@ follows is the same by hand.
   eslint-plugin-react-native v5.0.0 (MIT, `react-native/LICENSE`) to Oxlint's
   `createOnce` API.[^11] Same rule names, options, messages and fixes; its
   tests are that plugin's own 114 test cases, run with Oxlint's `RuleTester`
-  (`pnpm test`). `eslintCompatPlugin` also makes it load in ESLint.
+  (`pnpm test:presets`). `eslintCompatPlugin` also makes it load in ESLint.
 - **React Native rules from the skills** (`reactConfig` only, all `error`;
   every message ends with "Fix: …"):
 
