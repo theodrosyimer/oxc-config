@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.2](https://github.com/theodrosyimer/oxc-config/compare/5.0.1...5.0.2) (2026-12-22)
+
+### ⚡ Performance Improvements
+
+* parse the imports with oxc's parser ([0aeac9a](https://github.com/theodrosyimer/oxc-config/commit/0aeac9a08466765bd5977a354a789e00c710cbff))
+* read the command line without contract ([a33b4b5](https://github.com/theodrosyimer/oxc-config/commit/a33b4b51597d650eb40f4e0c186359ad3d0d6efd))
+
+### 📚 Documentation
+
+* loading fewer import rules saves too little ([2f0a7c8](https://github.com/theodrosyimer/oxc-config/commit/2f0a7c867821c5156c6955bceccc68ac4ad5d336))
+
 ## [5.0.1](https://github.com/theodrosyimer/oxc-config/compare/5.0.0...5.0.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
