@@ -99,6 +99,9 @@ export const baseJsPlugins = [
   neverUsePluginPath,
 ]
 
+/** The parser import-x reads modules with, this package's own (`import-parser/`). */
+const importParserPath = fileURLToPath(new URL('./import-parser/index.js', import.meta.url))
+
 /**
  * The conditions the `typescript` resolver tries after the project's own: eslint-import-resolver-
  * typescript's defaults. "Supplying conditionNames REPLACES the resolver defaults, hence the tail."
@@ -121,7 +124,7 @@ const RESOLVER_DEFAULT_CONDITIONS = [
  * The import-x settings @thyi/eslint-config v3.0.1 resolves to, with the project's own conditions
  * first in the `typescript` resolver: the `customConditions` of its tsconfig, which tsc, Vite and
  * Vitest resolve with (the live-types source export, `@repo/source` or the project's own name for
- * it), and the parser import-x reads TypeScript dependencies with.
+ * it), and the parser import-x reads a project's modules with.
  *
  * "Live-types repos resolve #/ and workspace specifiers through the @repo/source condition;
  * without it the resolver follows `default` into gitignored dist/." (eslint-config `base.js`) A
@@ -141,9 +144,9 @@ export const createBaseSettings = ({ customConditions }) => ({
   'import-x/external-module-folders': ['node_modules', 'node_modules/@types'],
   // JavaScript too: ESLint parses it with its own parser, but Oxlint 1.79.0 gives JS plugins no
   // `context.languageOptions.parser.parse`, so import-x failed on every JavaScript module it
-  // read ("not implemented yet"). typescript-eslint's parser reads JavaScript as well.
+  // read ("not implemented yet"). This package's parser reads JavaScript as well.
   'import-x/parsers': {
-    '@typescript-eslint/parser': ['.ts', '.tsx', '.cts', '.mts', '.js', '.jsx', '.mjs', '.cjs'],
+    [importParserPath]: ['.ts', '.tsx', '.cts', '.mts', '.js', '.jsx', '.mjs', '.cjs'],
   },
   'import-x/resolver': {
     typescript: {

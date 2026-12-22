@@ -127,6 +127,51 @@ describe('the base preset', { timeout: 30_000 }, () => {
     ).toEqual(['eslint(no-restricted-globals)', 'never-use(no-banned-imports)'])
   })
 
+  it.each(['ts', 'js'])('reports each wrong import of a .%s file', (extension) => {
+    const target = "'./target.ts'"
+
+    expect(
+      lint({
+        'target.ts': 'export const one = 1\n\nexport const two = 2\n',
+        'again.ts': 'export const one = 3\n',
+        'both.ts': 'export const one = 1\n\nconst both = { one }\n\nexport default both\n',
+        [`unresolved.${extension}`]: "import { a } from './nowhere.ts'\n\nexport const b = a\n",
+        [`namespace.${extension}`]: `import * as all from ${target}\n\nexport const b = all.gone\n`,
+        [`export.${extension}`]: `export * from ${target}\n\nexport * from './again.ts'\n`,
+        [`duplicates.${extension}`]: `import { one } from ${target}\nimport { two } from ${target}\n\nexport const b = one + two\n`,
+        [`default.${extension}`]: "import one from './both.ts'\n\nexport const b = one\n",
+        [`member.${extension}`]: "import both from './both.ts'\n\nexport const b = both.one\n",
+      })
+        .filter((code) => code.startsWith('import-x-js'))
+        .sort(),
+    ).toEqual([
+      'import-x-js(export)',
+      'import-x-js(export)',
+      'import-x-js(namespace)',
+      'import-x-js(no-duplicates)',
+      'import-x-js(no-duplicates)',
+      'import-x-js(no-named-as-default)',
+      'import-x-js(no-named-as-default-member)',
+      'import-x-js(no-unresolved)',
+    ])
+  })
+
+  it("reads a project's modules for the import rules without loading TypeScript's compiler", () => {
+    // Every run of oxlint pays for what the parser loads: the compiler took about 370 ms
+    const script = `
+      const { createRequire } = await import('node:module')
+      const { baseSettings } = await import(${JSON.stringify(presets)})
+      const require = createRequire(${JSON.stringify(presets)})
+      for (const parser of Object.keys(baseSettings['import-x/parsers'])) require(parser)
+      console.log(Object.keys(require.cache).some((path) => path.includes('/node_modules/typescript/')))
+    `
+    const run = spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
+      encoding: 'utf8',
+    })
+
+    expect(run.stdout.trim()).toBe('false')
+  })
+
   it("lints the code of a lib/ folder, which is source in the owner's projects", () => {
     expect(lint({ 'src/lib/total.js': 'export const total = missing;\n' })).toEqual([
       'eslint(no-undef)',

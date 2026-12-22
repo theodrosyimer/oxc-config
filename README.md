@@ -65,9 +65,9 @@ pnpm add -D oxlint oxfmt oxlint-tsgolint @thyi/oxc-config
 ```
 
 `oxlint-tsgolint` is only needed where type-aware linting runs (skip it for
-pure-JS packages). The import rules parse TypeScript with
-`@typescript-eslint/parser`, which needs `typescript` 6.0.x installed in the
-project (`pnpm add -D typescript@~6.0.3`), as with `@thyi/eslint-config`.
+pure-JS packages). The TanStack Query plugin of the React presets needs
+`typescript` 6.0.x installed in the project (`pnpm add -D typescript@~6.0.3`),
+as with `@thyi/eslint-config`.
 
 ## Usage
 

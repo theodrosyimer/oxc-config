@@ -93,6 +93,10 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   date-fns and `@nestjs/cqrs` by this package's `never-use/` plugin, the `Date` global by
   `no-restricted-globals`, every message naming the replacement; NativeWind stays the React Native
   preset's `react-native/no-banned-imports`.
+- **A plugin loads no TypeScript compiler**: every run of oxlint pays for what a preset's plugins load,
+  once per package, so the import rules read modules with this package's own parser
+  (`import-parser/`, over `oxc-parser`). Each optimization has its page in
+  `docs/performance/optimizations/`, which names no private project.
 - **No `lib/` folder is ignored** (owner, 2026-12-11): `baseIgnorePatterns` lists build output by
   the names the owner's projects build to (`dist/`), and a `lib/` folder is source, as webcapt's
   `src/lib`; a project that builds to `lib/` lists it in its own `ignorePatterns`.
