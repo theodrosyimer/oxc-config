@@ -225,8 +225,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0
       '@thyi/release-it-config':
-        specifier: 4.1.0
-        version: 4.1.0
+        specifier: 5.0.0
+        version: 5.0.0
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -1128,8 +1128,8 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/contract@1.0.1':
-    resolution: {integrity: sha512-GdAxatQ0i8aD4nOexYGz+NwEDxJKjKsKXCCjG1Den0GZslSehvnEe/6xTAd0iNv7Z9Y80XdLYFZ69YbxSc/IAg==}
+  '@thyi/contract@2.1.0':
+    resolution: {integrity: sha512-5fufPnRlP0E2cKVqDkvqcGLzywC4M1hBXLRsjWJclbiV8VllMsxJA5sTXt5Vutz3ThT/yu0Ixt0R67k/tJJfag==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -1138,8 +1138,8 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/release-it-config@4.1.0':
-    resolution: {integrity: sha512-Hju9gCPiyzk4ZfSdjRV26/9z5BuWwk3g9Z/DZpbjIyJTC1HMV8zI68CdcGb9xDrMY9Y2RwvvwuaAya6eFLooTQ==}
+  '@thyi/release-it-config@5.0.0':
+    resolution: {integrity: sha512-ayc5RNnuAoIL7q4TC/knFv6haNwx4q/yIa4rRd1JHqABGZ947aE42NBN93IcKE8XDwZxG3bHgfAUM7c906orPg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -3633,7 +3633,7 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@thyi/contract@1.0.1':
+  '@thyi/contract@2.1.0':
     dependencies:
       yaml: 2.9.1
       zod: 4.6.7
@@ -3642,9 +3642,9 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@thyi/release-it-config@4.1.0':
+  '@thyi/release-it-config@5.0.0':
     dependencies:
-      '@thyi/contract': 1.0.1
+      '@thyi/contract': 2.1.0
       yaml: 2.9.1
       zod: 4.6.7
 
