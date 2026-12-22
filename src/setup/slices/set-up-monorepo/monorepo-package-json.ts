@@ -89,6 +89,9 @@ export const updateRootPackageJson = (
       },
       devDependencies: addTools(devDependencies, {
         [`${scope}/config`]: 'workspace:*',
+        // What the root's lint-staged and commitlint configurations import: Node looks for it at the
+        // root, never in packages/config
+        ...((lintStaged || gitHooks !== undefined) && { '@thyi/oxc-config': 'catalog:' }),
         ...(lintStaged && { 'lint-staged': 'catalog:' }),
         ...(gitHooks !== undefined && { '@commitlint/cli': 'catalog:' }),
         oxfmt: 'catalog:',

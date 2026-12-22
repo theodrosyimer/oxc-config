@@ -648,7 +648,7 @@
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "packages/config is created as @acme/config: oxlint/node.js, react.js and react-web.js each a whole oxlint configuration from @thyi/oxc-config's preset with turboAddon, baseIgnorePatterns and baseSettings, oxfmt/index.js the oxfmt preset, their types, its exports and catalog dependencies; the root's oxlint.config.ts is the node configuration ignoring packages/, apps/ and infra/, its oxfmt.config.ts the configuration of @acme/config, and its scripts lint and lint:check run the root with --disable-nested-config, then turbo; each workspace's oxlint.config.ts re-exports the configuration its dependencies call for, with lint and lint:check scripts and @acme/config, oxlint, oxlint-tsgolint and typescript among its devDependencies; pnpm-workspace.yaml's catalog holds the tools at the setup's versions; turbo.json holds the lint and lint:check tasks; then pnpm install, pnpm lint and pnpm format ran"
+                "entity": "packages/config is created as @acme/config: oxlint/node.js, react.js and react-web.js each a whole oxlint configuration from @thyi/oxc-config's preset with turboAddon, baseIgnorePatterns and baseSettings, oxfmt/index.js the oxfmt preset, their types, its exports and catalog dependencies; the root's oxlint.config.ts is the node configuration ignoring packages/, apps/ and infra/, its oxfmt.config.ts the configuration of @acme/config, and its scripts lint and lint:check run the root with --disable-nested-config, then turbo, and its devDependencies hold @thyi/oxc-config from the catalog, which its lint-staged and commitlint configurations import; each workspace's oxlint.config.ts re-exports the configuration its dependencies call for, with lint and lint:check scripts and @acme/config, oxlint, oxlint-tsgolint and typescript among its devDependencies; pnpm-workspace.yaml's catalog holds the tools at the setup's versions; turbo.json holds the lint and lint:check tasks; then pnpm install, pnpm lint and pnpm format ran"
               }
             },
             {
@@ -708,7 +708,7 @@
               "given": ["The acme monorepo"],
               "when": "The owner runs oxc-config project setup --no-git-hooks --no-lint-staged at the project's root",
               "then": {
-                "entity": "the root's package.json records oxc-config.gitHooks and oxc-config.lintStaged false, as a single package records them"
+                "entity": "the root's package.json records oxc-config.gitHooks and oxc-config.lintStaged false, as a single package records them, and does not gain @thyi/oxc-config, which no file at its root imports"
               }
             },
             {

@@ -177,6 +177,7 @@ describe(SLICE, () => {
         },
         devDependencies: {
           '@acme/config': 'workspace:*',
+          '@thyi/oxc-config': 'catalog:',
           'lint-staged': 'catalog:',
           oxfmt: 'catalog:',
           oxlint: 'catalog:',
@@ -374,14 +375,14 @@ describe(SLICE, () => {
   })
 
   describe("Scenario: A monorepo's root records its opt-outs", () => {
-    it('records both in the root package.json, as a single package records them', () => {
+    it('records both in the root package.json, as a single package records them, and leaves out the package only its commit configurations import', () => {
       const scratch = createScratch(createMonorepoFiles())
 
       setUp(scratch, new PackageManagerFake(), { gitHooks: false, lintStaged: false })
 
-      expect(readPackageJson(scratch, 'package.json')).toMatchObject({
-        'oxc-config': { gitHooks: false, lintStaged: false },
-      })
+      const root = readPackageJson(scratch, 'package.json')
+      expect(root).toMatchObject({ 'oxc-config': { gitHooks: false, lintStaged: false } })
+      expect(root.devDependencies).not.toHaveProperty('@thyi/oxc-config')
     })
   })
 
