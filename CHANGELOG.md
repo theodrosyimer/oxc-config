@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.1](https://github.com/theodrosyimer/oxc-config/compare/5.0.0...5.0.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **setup:** a monorepo's commits find the package ([ea6c0d9](https://github.com/theodrosyimer/oxc-config/commit/ea6c0d99dc1fe9dbb4eb8fdbf03fcff3fb045f81))
+
 ## [5.0.0](https://github.com/theodrosyimer/oxc-config/compare/4.11.1...5.0.0) (2026-12-22)
 
 ### ⚠ BREAKING CHANGES
