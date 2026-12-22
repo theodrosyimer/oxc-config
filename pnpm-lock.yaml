@@ -252,8 +252,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@thyi/release-it-config':
-        specifier: 6.0.0
-        version: 6.0.0
+        specifier: 6.0.3
+        version: 6.0.3
       '@thyi/test-config':
         specifier: 1.0.1
         version: 1.0.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
@@ -1550,8 +1550,8 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/release-it-config@6.0.0':
-    resolution: {integrity: sha512-yf7sqriSgesIMAtVScJ/gY1RIDBTEba0/ntHrTuqVfwnoZY/506h0VplRLZ20KPKxj54lfTPNNgp0IDR+GJv3w==}
+  '@thyi/release-it-config@6.0.3':
+    resolution: {integrity: sha512-06ku8NvEyy8SzUIf+hNimzjd7ux25Jnudsb6UFUDsUYmIb5AF4q+U70v/WGaV0beYMzBApFXmm3mSfDHdb11wg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -4733,7 +4733,7 @@ snapshots:
       '@thyi/contract': 2.1.0
       zod: 4.6.7
 
-  '@thyi/release-it-config@6.0.0':
+  '@thyi/release-it-config@6.0.3':
     dependencies:
       '@thyi/contract': 2.1.0
       yaml: 2.9.1

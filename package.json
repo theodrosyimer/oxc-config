@@ -157,7 +157,7 @@
     "@stryker-mutator/typescript-checker": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@thyi/note-copies": "1.0.0",
-    "@thyi/release-it-config": "6.0.0",
+    "@thyi/release-it-config": "6.0.3",
     "@thyi/test-config": "1.0.1",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
