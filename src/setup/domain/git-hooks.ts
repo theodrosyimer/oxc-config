@@ -18,13 +18,23 @@ import type { PackageJson } from '#/setup/domain/package-json'
 import type { ProjectPort } from '#/setup/domain/project.port'
 import type { RepositoryPort } from '#/setup/domain/repository.port'
 
-export const PRE_COMMIT_HOOK = [
-  '# lint-staged formats and lints the staged files, as lint-staged.config.mjs says; a project',
-  '# that opted out of lint-staged commits without it.',
-  "# Written by oxc-config setup; the project's own to change.",
-  'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi',
-  '',
-].join('\n')
+const createPreCommitHook = (lintStagedCommand: string): string =>
+  [
+    '# lint-staged formats and lints the staged files, as lint-staged.config.mjs says; a project',
+    '# that opted out of lint-staged commits without it.',
+    "# Written by oxc-config setup; the project's own to change.",
+    `if [ -x node_modules/.bin/lint-staged ]; then ${lintStagedCommand}; fi`,
+    '',
+  ].join('\n')
+
+/**
+ * It exits when lint-staged fails: a hook's status is its last command's, so a line the project
+ * adds below would else let the commit through.
+ */
+export const PRE_COMMIT_HOOK = createPreCommitHook('pnpm exec lint-staged || exit 1')
+
+/** The hook this setup wrote up to 5.0.2, which a line below it made ignore a failing lint-staged. */
+const PRE_COMMIT_HOOK_IGNORING_FAILURE = createPreCommitHook('pnpm exec lint-staged')
 
 export const COMMIT_MESSAGE_HOOK = [
   "# commitlint refuses a message @thyi/oxc-config's commitlint preset refuses: only the commit",
@@ -138,9 +148,19 @@ const hasOwnCommitlintConfiguration = (project: ProjectPort): boolean => {
   )
 }
 
+/** The project's pre-commit hook with this setup's older lines replaced; none when it has none. */
+const planPreCommitHookRepair = (project: ProjectPort): Array<[string, string]> => {
+  const current = project.readText(PRE_COMMIT_HOOK_PATH)
+
+  return current?.includes(PRE_COMMIT_HOOK_IGNORING_FAILURE) === true
+    ? [[PRE_COMMIT_HOOK_PATH, current.replace(PRE_COMMIT_HOOK_IGNORING_FAILURE, PRE_COMMIT_HOOK)]]
+    : []
+}
+
 /**
  * The project's git hooks: none when it opted out; another tool's, kept; else git's own hooks
- * folder, each file written when the project lacks it or release-it-config's setup wrote it,
+ * folder, each file written when the project lacks it or release-it-config's setup wrote it, this
+ * setup's older pre-commit lines replaced with the project's own kept around them,
  * husky's hooks moved there as written and husky's folder removed.
  */
 export const planGitHooks = (
@@ -173,7 +193,7 @@ export const planGitHooks = (
       ? []
       : [[COMMITLINT_CONFIGURATION_PATH, COMMITLINT_CONFIGURATION] satisfies [string, string]]),
   ]
-  const files = candidates.filter(([path, text], index) => {
+  const missing = candidates.filter(([path, text], index) => {
     const current = project.readText(path)
 
     return (
@@ -181,6 +201,7 @@ export const planGitHooks = (
       (current === undefined || (isWrittenByReleaseItConfig(current) && current !== text))
     )
   })
+  const files = [...planPreCommitHookRepair(project), ...missing]
   const removed = onHusky ? [HUSKY_FOLDER_PATH] : []
 
   return {

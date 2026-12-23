@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in a project of theirs",
             "duplicate-command": "A project already set up",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out, A conventional commit message passes the commit-msg hook, A message the commitlint preset refuses stops the commit, The pre-commit hook with lint-staged installed, The pre-commit hook without lint-staged, A project with a prepare script and no git hooks, The setup's answer, as the command line prints it, The command line's options reach the setup, A project whose tsconfig names its own source condition, A tsconfig extending an installed package, A tsconfig extending a list of tsconfigs",
+            "rule-combination": "A React web package, A React Native package, A Turborepo project, Prettier or ESLint that is part of the product, Lint problems --fix could not fix, A tool the product depends on, React only for tests, An ESLint ignore file alone, A Prettier ignore file Prettier never read, A project released by release-it, A format script under another name, TypeScript its tsconfig leaves out, A conventional commit message passes the commit-msg hook, A message the commitlint preset refuses stops the commit, The pre-commit hook with lint-staged installed, The pre-commit hook without lint-staged, A project with a prepare script and no git hooks, The setup's answer, as the command line prints it, The command line's options reach the setup, A project whose tsconfig names its own source condition, A tsconfig extending an installed package, A tsconfig extending a list of tsconfigs, The pre-commit hook when lint-staged fails, An oxc-config hook that ignores a failing lint-staged",
             "invalid-input": "An unknown option is a usage error of the command line, No command is a usage error, An unknown command is a usage error, An argument setup does not take is a usage error",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its schema refuses is refused at the boundary"
           },
@@ -379,6 +379,16 @@
               "then": { "entity": "the hook runs pnpm exec lint-staged" }
             },
             {
+              "scenario": "The pre-commit hook when lint-staged fails",
+              "given": [
+                "A package the setup gave its git hooks, the project's own line pnpm verify:pre-commit added below, lint-staged failing on a staged file"
+              ],
+              "when": "The owner commits",
+              "then": {
+                "entity": "the hook exits 1 before the project's own line runs: the commit does not happen"
+              }
+            },
+            {
               "scenario": "The pre-commit hook without lint-staged",
               "given": [
                 "A package the setup gave its git hooks, lint-staged not installed, as a project that opted out of it"
@@ -430,6 +440,16 @@
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
                 "entity": ".githooks/pre-commit kept as written: a hook the project changed is its own"
+              }
+            },
+            {
+              "scenario": "An oxc-config hook that ignores a failing lint-staged",
+              "given": [
+                "A package whose .githooks/pre-commit is this setup's hook of 5.0.2 or before, whose lint-staged line has no || exit 1, with the project's own line pnpm verify:pre-commit added below it, as test-config's setup adds it"
+              ],
+              "when": "The owner runs oxc-config project setup at the project's root",
+              "then": {
+                "entity": "that line replaced by the one that stops the commit, every other line kept as written; a second run writes nothing"
               }
             },
             {

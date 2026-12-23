@@ -894,7 +894,7 @@ describe(SLICE, () => {
         },
       })
       expect(scratch.project.readText('.githooks/pre-commit')).toContain(
-        'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi\n',
+        'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged || exit 1; fi\n',
       )
       expect(scratch.project.readText('.githooks/commit-msg')).toContain(
         'pnpm exec commitlint --edit "$1"\n',
@@ -943,6 +943,22 @@ describe(SLICE, () => {
 
       expect(runHook(scratch, '.githooks/pre-commit', [])).toEqual({
         status: 0,
+        calls: ['exec lint-staged'],
+      })
+    })
+  })
+
+  describe('Scenario: The pre-commit hook when lint-staged fails', () => {
+    it("stops the commit before the project's own line runs", () => {
+      const scratch = createScratch({ 'package.json': createPackageJsonFixture() })
+      setUp(scratch)
+      const written = scratch.project.readText('.githooks/pre-commit') ?? ''
+      scratch.project.writeText('.githooks/pre-commit', `${written}pnpm verify:pre-commit\n`)
+      scratch.project.writeText('node_modules/.bin/lint-staged', '#!/bin/sh\nexit 1\n')
+      chmodSync(join(scratch.root, 'node_modules/.bin/lint-staged'), 0o755)
+
+      expect(runHook(scratch, '.githooks/pre-commit', [])).toEqual({
+        status: 1,
         calls: ['exec lint-staged'],
       })
     })
@@ -1052,6 +1068,35 @@ describe(SLICE, () => {
       setUp(scratch)
 
       expect(scratch.project.readText('.githooks/pre-commit')).toBe(extended)
+    })
+  })
+
+  describe('Scenario: An oxc-config hook that ignores a failing lint-staged', () => {
+    it("replaces that line alone, the project's own kept, once", () => {
+      const createHook = (lintStagedLine: string): string =>
+        [
+          '# lint-staged formats and lints the staged files, as lint-staged.config.mjs says; a project',
+          '# that opted out of lint-staged commits without it.',
+          "# Written by oxc-config setup; the project's own to change.",
+          lintStagedLine,
+          'pnpm verify:pre-commit',
+          '',
+        ].join('\n')
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture(),
+        '.githooks/pre-commit': createHook(
+          'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi',
+        ),
+      })
+
+      setUp(scratch)
+
+      expect(scratch.project.readText('.githooks/pre-commit')).toBe(
+        createHook(
+          'if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged || exit 1; fi',
+        ),
+      )
+      expect(setUp(scratch)).toMatchObject({ written: [], gitHooks: { _tag: 'InPlace' } })
     })
   })
 

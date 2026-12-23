@@ -1,5 +1,5 @@
 # lint-staged formats and lints the staged files, as lint-staged.config.mjs says; a project
 # that opted out of lint-staged commits without it.
 # Written by oxc-config setup; the project's own to change.
-if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged; fi
+if [ -x node_modules/.bin/lint-staged ]; then pnpm exec lint-staged || exit 1; fi
 pnpm verify:pre-commit
