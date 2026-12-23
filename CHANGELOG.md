@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.4](https://github.com/theodrosyimer/oxc-config/compare/5.0.3...5.0.4) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **deps:** pin dependencies ([#11](https://github.com/theodrosyimer/oxc-config/issues/11)) ([0d2a083](https://github.com/theodrosyimer/oxc-config/commit/0d2a083add86de466be005c124e9f9aed58775a7))
+
 ## [5.0.3](https://github.com/theodrosyimer/oxc-config/compare/5.0.2...5.0.3) (2026-12-23)
 
 ### 🐛 Bug Fixes
