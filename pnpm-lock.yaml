@@ -179,31 +179,31 @@ importers:
         specifier: 21.3.0
         version: 21.3.0
       '@oxlint/plugins':
-        specifier: ^1.97.0
+        specifier: 1.98.0
         version: 1.98.0
       '@stylistic/eslint-plugin':
-        specifier: ^6.1.0
+        specifier: 6.1.0
         version: 6.1.0(eslint@10.17.0(jiti@2.7.0))(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))
       '@tanstack/eslint-plugin-query':
-        specifier: ^5.108.7
+        specifier: 5.108.9
         version: 5.108.9(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       '@thyi/command-line':
         specifier: 0.1.0
         version: 0.1.0
       eslint-import-resolver-typescript:
-        specifier: ^4.4.6
+        specifier: 4.4.6
         version: 4.4.6(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-plugin-import-x@4.19.0(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-better-tailwindcss:
-        specifier: ^4.11.0
+        specifier: 4.12.0
         version: 4.12.0(eslint@10.17.0(jiti@2.7.0))(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(typescript@6.0.3)
       eslint-plugin-import-x:
         specifier: 4.19.0
         version: 4.19.0(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-react-hooks:
-        specifier: ^7.1.1
+        specifier: 7.1.1
         version: 7.1.1(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-turbo:
-        specifier: ^2.11.14
+        specifier: 2.11.17
         version: 2.11.17(eslint@10.17.0(jiti@2.7.0))(turbo@2.11.17)
       ignore:
         specifier: 7.0.17
