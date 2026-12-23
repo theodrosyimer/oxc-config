@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.3](https://github.com/theodrosyimer/oxc-config/compare/5.0.2...5.0.3) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* stop the commit when lint-staged fails ([1938448](https://github.com/theodrosyimer/oxc-config/commit/19384485e4ce968b31b9172ab7118e94beb0064b))
+
 ## [5.0.2](https://github.com/theodrosyimer/oxc-config/compare/5.0.1...5.0.2) (2026-12-22)
 
 ### ⚡ Performance Improvements
