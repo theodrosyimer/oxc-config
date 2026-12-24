@@ -515,9 +515,12 @@ follows is the same by hand.
   parses in the file and reports when every use reads a declared key by name;
   `oxlint --fix` then writes the plain `z.object`. An exported schema has its
   own message and no fix: another file may rewrite the whole object, and calls
-  `.loose()` on it there. It reads one file and follows no list element, no
-  function argument and no shape held in a variable, so it stays silent on
-  those: it misses some loose objects rather than reporting a needed one.
+  `.loose()` on it there. A loose object nested in an exported schema has a
+  third message and no fix either: `.loose()` does not reach it, so a file that
+  uses its unknown keys declares its own schema. The rule reads one file and
+  follows no list element, no function argument and no shape held in a
+  variable, so it stays silent on those: it misses some loose objects rather
+  than reporting a needed one.
 
 - **The React hooks policy** (`react-hooks-policy/`, both React configs, both
   `error`): every message lists every replacement and every legitimate case, so

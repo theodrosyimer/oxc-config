@@ -18,6 +18,10 @@ const getPrivateMessage = (name, method) =>
 const getExportedMessage = (name) =>
   `${name} is exported loose, and nothing in this file uses the keys it does not name. Fix: export z.object; a file that rewrites the whole object calls .loose() on it.`
 
+/** The message for an object under a key of an exported schema, which `.loose()` does not reach. */
+const getNestedExportedMessage = (name) =>
+  `${name} is loose inside an exported schema, and nothing in this file uses the keys it does not name. Fix: z.object; a file that uses those keys declares its own schema.`
+
 /** Writes `z.object` for `z.looseObject`, or takes away the method that loosens a `z.object(…)`. */
 const makePlain = (fixer, node, object) =>
   node === object
@@ -67,13 +71,15 @@ export default defineRule({
 
       const name = id === undefined ? 'this schema' : [id.name, ...path].join('.')
 
+      const getSharedMessage = path.length === 0 ? getExportedMessage : getNestedExportedMessage
+
       context.report({
         node: node === object ? node.callee : node.callee.property,
         message: isShared
-          ? getExportedMessage(name)
+          ? getSharedMessage(name)
           : getPrivateMessage(name, node === object ? undefined : node.callee.property.name),
-        // Another file may rewrite the whole of an exported object: made plain, it would lose its
-        // keys without a word
+        // Another file may use the keys of an exported object, or rewrite the whole of it: made
+        // plain, it would lose them without a word
         fix: isShared ? null : (fixer) => makePlain(fixer, node, object),
       })
     },

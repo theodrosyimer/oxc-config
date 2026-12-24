@@ -115,6 +115,15 @@
               "then": { "view": "The rule reports it as exported loose, with the same fix" }
             },
             {
+              "scenario": "A loose object nested in an exported schema",
+              "given": [
+                "file-read — the file exports packageSchema, z.object({ engines: z.looseObject({ vscode }).optional() }), and reads .engines?.vscode alone of the value it parses"
+              ],
+              "then": {
+                "view": "The rule reports, at the nested z.looseObject: `packageSchema.engines is loose inside an exported schema, and nothing in this file uses the keys it does not name. Fix: z.object; a file that uses those keys declares its own schema.`"
+              }
+            },
+            {
               "scenario": "An exported loose object its file writes back",
               "given": [
                 "file-read — the file exports turboSchema, z.looseObject({ tasks }), and gives JSON.stringify a copy of the value it parses with it"

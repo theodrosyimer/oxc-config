@@ -374,6 +374,30 @@ describe('oxc-config/zod-policy/loose-object', { timeout: 30_000 }, () => {
     })
   })
 
+  describe('Scenario: A loose object nested in an exported schema', () => {
+    ruleTester.run('loose-object', rule, {
+      valid: [],
+      invalid: [
+        {
+          code: `import { z } from 'zod'
+                 export const packageSchema = z.object({ engines: z.looseObject({ vscode: z.string() }).optional() })
+                 export const readVersion = (json) => packageSchema.parse(json).engines?.vscode`,
+          // No fix is written: another file may use the keys
+          output: null,
+          errors: [
+            {
+              message:
+                'packageSchema.engines is loose inside an exported schema, and nothing in this file uses the keys it does not name. Fix: z.object; a file that uses those keys declares its own schema.',
+              line: 2,
+              column: 66,
+              endColumn: 79,
+            },
+          ],
+        },
+      ],
+    })
+  })
+
   describe('Scenario: An exported loose object its file writes back', () => {
     ruleTester.run('loose-object', rule, {
       valid: [
