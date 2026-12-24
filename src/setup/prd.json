@@ -15,14 +15,14 @@
           "sliceType": "state-change",
           "complexity": "tool",
           "priority": "P0",
-          "status": "in-progress",
+          "status": "done",
           "actor": "owner",
           "endpoint": "n/a — a command of the CLI",
           "definitionOfDone": ["baseline"],
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "No package.json; A pnpm workspace, which the monorepo slice sets up",
-            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A release-it-config hook the project extended, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include, An include list holding a bracket in a comment, TypeScript git ignores by a deeper path, TypeScript a negated .gitignore line keeps, A tsconfig extending a package not installed",
+            "state-variant": "A project formatted by Prettier, A project linted by ESLint, A project on TypeScript 7, A project already set up, The owner opts out of lint-staged, A project that opted out of lint-staged, set up again, The owner opts back in to lint-staged, A project with its own lint-staged configuration, A project with no git hooks, A project on husky, A project with its own hooks in git's hooks folder, Hooks release-it-config's setup wrote, A release-it-config hook the project extended, A project with its own commitlint configuration, A project with another hook manager, A project whose git points at its own hooks, The owner opts out of git hooks, A project that opted out of git hooks, set up again, The owner opts back in to git hooks, A tsconfig with no include, An include list holding a bracket in a comment, TypeScript git ignores by a deeper path, TypeScript a negated .gitignore line keeps, A tsconfig extending a package not installed, A project that depends on TypeScript 6 to run",
             "boundary": "A project on TypeScript 6 keeps it, A tsconfig naming @repo/source",
             "zero-one-many": "The owner sets up a Node package (no formatter, no linter before), A CI workflow running the old tools (many steps), A tsconfig naming several conditions",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
@@ -189,6 +189,16 @@
               "given": ["A package whose devDependencies hold typescript 6.0.3"],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": { "entity": "typescript kept at 6.0.3, no ts7 added" }
+            },
+            {
+              "scenario": "A project that depends on TypeScript 6 to run",
+              "given": [
+                "A package whose dependencies hold typescript 6.0.3, as fitness, whose shipped code loads the compiler, and whose devDependencies hold none"
+              ],
+              "when": "The owner runs oxc-config project setup at the project's root",
+              "then": {
+                "entity": "typescript kept at 6.0.3 in its dependencies, and none added to its devDependencies"
+              }
             },
             {
               "scenario": "A project whose tsconfig names its own source condition",
@@ -638,7 +648,7 @@
           "sliceType": "state-change",
           "complexity": "tool",
           "priority": "P0",
-          "status": "in-progress",
+          "status": "done",
           "actor": "owner",
           "endpoint": "n/a — a command of the CLI",
           "definitionOfDone": ["baseline"],

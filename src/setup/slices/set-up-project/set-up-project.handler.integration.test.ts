@@ -514,6 +514,20 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: A project that depends on TypeScript 6 to run', () => {
+    it('keeps typescript at 6.0.3 in its dependencies, and adds none to its devDependencies', () => {
+      const scratch = createScratch({
+        'package.json': createPackageJsonFixture({ dependencies: { typescript: '6.0.3' } }),
+      })
+
+      setUp(scratch)
+
+      const { dependencies, devDependencies } = readPackageJson(scratch)
+      expect(dependencies).toStrictEqual({ typescript: '6.0.3' })
+      expect(devDependencies).not.toHaveProperty('typescript')
+    })
+  })
+
   describe('Scenario: A project whose tsconfig names its own source condition', () => {
     it("resolves the project's imports through the conditions its tsconfig names", () => {
       const scratch = createScratch({
