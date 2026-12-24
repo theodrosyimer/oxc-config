@@ -59,7 +59,7 @@ export const getLintStagedOutcome = (
   return hadLintStaged ? { _tag: 'InPlace' } : { _tag: 'Written' }
 }
 
-const oxfmtrcSchema = z.looseObject({ ignorePatterns: z.array(z.string()).optional() })
+const oxfmtrcSchema = z.object({ ignorePatterns: z.array(z.string()).optional() })
 
 /**
  * Where the project's own lint-staged configuration is, none when it has none or has the one

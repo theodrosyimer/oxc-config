@@ -69,7 +69,7 @@ const runCommandLine = (
   return { status, lines: stdout.split('\n').filter((line) => line.length > 0), stderr }
 }
 
-const ownRecordSchema = z.looseObject({
+const ownRecordSchema = z.object({
   'oxc-config': z.looseObject({ lintStaged: z.boolean(), gitHooks: z.boolean() }).optional(),
 })
 

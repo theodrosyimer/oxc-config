@@ -14,14 +14,14 @@ import type { ProjectPort } from '#/setup/domain/project.port'
 
 // `extends` is one tsconfig, or a list of them (TypeScript 5.0 on), a later one overriding an
 // earlier one
-const tsconfigSchema = z.looseObject({
+const tsconfigSchema = z.object({
   extends: z.union([z.string(), z.array(z.string())]).optional(),
-  compilerOptions: z.looseObject({ customConditions: z.array(z.string()).optional() }).optional(),
+  compilerOptions: z.object({ customConditions: z.array(z.string()).optional() }).optional(),
 })
 
 // A target of another form (a `{ types, default }` object, the oxlint configurations' own) is
 // never a tsconfig's
-const packageJsonSchema = z.looseObject({ exports: z.record(z.string(), z.unknown()).optional() })
+const packageJsonSchema = z.object({ exports: z.record(z.string(), z.unknown()).optional() })
 
 const PACKAGE_NAME = /^(@[^/]+\/[^/]+|[^/]+)(?:\/(.*))?$/
 

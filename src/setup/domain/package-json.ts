@@ -15,7 +15,7 @@ import { dependsOnTypeScript6, getMajor } from '#/setup/domain/typescript-versio
 
 const dependenciesSchema = z.record(z.string(), z.string()).optional()
 
-export const packageJsonSchema = z.looseObject({
+export const packageJsonSchema = z.object({
   name: z.string().optional(),
   scripts: z.record(z.string(), z.string()).optional(),
   dependencies: dependenciesSchema,
@@ -33,7 +33,7 @@ export const packageJsonSchema = z.looseObject({
 
 export type PackageJson = z.infer<typeof packageJsonSchema>
 
-/** package.json as written, every field in its own order: a Zod object puts its known keys first. */
+/** package.json as written, every field in its own order: a Zod object keeps its known keys alone. */
 const rawPackageJsonSchema = z.record(z.string(), z.unknown())
 
 export type ProjectPackageJson = { fields: PackageJson; raw: Record<string, unknown> }

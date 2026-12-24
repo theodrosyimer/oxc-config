@@ -10,7 +10,7 @@ import { z } from 'zod'
 import type { ProjectPort } from '#/setup/domain/project.port'
 
 const workspaceSchema = z
-  .looseObject({
+  .object({
     packages: z.array(z.string()).optional(),
     // YAML reads an unquoted `19` as a number, which is a version here all the same
     catalog: z.record(z.string(), z.coerce.string()).nullish(),

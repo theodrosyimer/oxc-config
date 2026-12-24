@@ -138,7 +138,7 @@ export const createConfigPackageFiles = (
     : [[`${CONFIG_PACKAGE_PATH}/tsconfig.json`, TSCONFIG] satisfies [string, string]]),
 ]
 
-const configPackageSchema = z.looseObject({
+const configPackageSchema = z.object({
   exports: z.record(z.string(), z.unknown()).optional(),
   scripts: z.record(z.string(), z.string()).optional(),
   dependencies: z.record(z.string(), z.string()).optional(),
