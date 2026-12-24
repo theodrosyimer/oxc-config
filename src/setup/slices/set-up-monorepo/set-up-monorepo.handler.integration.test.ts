@@ -485,6 +485,30 @@ describe(SLICE, () => {
     })
   })
 
+  describe('Scenario: A workspace that depends on TypeScript 6 to run', () => {
+    it('keeps its typescript in its dependencies, and adds none to its devDependencies', () => {
+      const scratch = createScratch({
+        ...createMonorepoFiles(),
+        'pnpm-workspace.yaml':
+          "packages:\n  - 'packages/*'\n  - 'apps/*'\ncatalog:\n  typescript: 6.0.3\n",
+        'packages/checker/package.json': createPackageJsonFixture({
+          name: '@acme/checker',
+          dependencies: { typescript: 'catalog:' },
+        }),
+        'packages/checker/src/index.ts': 'export const checker = 1\n',
+      })
+
+      setUp(scratch)
+
+      const { dependencies, devDependencies } = readPackageJson(
+        scratch,
+        'packages/checker/package.json',
+      )
+      expect(dependencies).toStrictEqual({ typescript: 'catalog:' })
+      expect(devDependencies).not.toHaveProperty('typescript')
+    })
+  })
+
   describe('Scenario: A monorepo already set up', () => {
     it('writes nothing the second time', () => {
       const scratch = createScratch(createMonorepoFiles())

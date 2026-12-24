@@ -11,6 +11,7 @@ import { COMMAND_LINE } from '#/setup/contracts/command-line'
 import type { Preset } from '#/setup/domain/configuration-files'
 import { findFormatScriptRenames, withoutRenamedScripts } from '#/setup/domain/format-script-names'
 import type { GitHooksPackageChanges } from '#/setup/domain/git-hooks'
+import { dependsOnTypeScript6, getMajor } from '#/setup/domain/typescript-version'
 
 const dependenciesSchema = z.record(z.string(), z.string()).optional()
 
@@ -122,9 +123,6 @@ const isPast = (current: string | undefined, version: string): boolean =>
 const BARE_TSC = /(^|&&\s*|;\s*|\|\|\s*)tsc(?=\s|$)/g
 const TS7_TSC = 'node node_modules/ts7/bin/tsc'
 
-const getMajor = (version: string | undefined): number =>
-  Number(/(\d+)\./.exec(version ?? '')?.[1] ?? '0')
-
 /**
  * TypeScript 7 as `ts7`, its `tsc` called by path; TypeScript 6 as the library, left where the
  * project has it: its devDependencies, or its dependencies when its shipped code loads it.
@@ -138,8 +136,7 @@ const planTypeScript = (
   const current = devDependencies['typescript']
   const major = getMajor(current)
 
-  if (major === 6 || getMajor(dependencies?.['typescript']) === 6)
-    return { devDependencies, scripts }
+  if (major === 6 || dependsOnTypeScript6(dependencies)) return { devDependencies, scripts }
   const movesToTs7 = major >= 7 && current !== undefined && devDependencies['ts7'] === undefined
 
   return {

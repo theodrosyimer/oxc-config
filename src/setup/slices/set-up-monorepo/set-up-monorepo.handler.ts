@@ -52,6 +52,7 @@ import { planTsconfig } from '#/setup/domain/tsconfig-include'
 import {
   type WorkspacePackage,
   listWorkspacePackages,
+  readCatalog,
   readPackagePatterns,
 } from '#/setup/domain/workspace'
 import {
@@ -118,6 +119,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
     const rootPackageJson = parsePackageJson(this.project.readText(PACKAGE_JSON_PATH) ?? '{}')
     const root = rootPackageJson.fields
     const packages = listWorkspacePackages(this.project, readPackagePatterns(workspaceText))
+    const catalog = readCatalog(workspaceText)
     const scope = this.getScope(root.name, packages)
     const turboText = this.project.readText(TURBO_PATH)
     const configPackageJson = `${CONFIG_PACKAGE_PATH}/package.json`
@@ -161,7 +163,7 @@ export class SetUpMonorepoHandler implements Executable<SetUpMonorepoInput, SetU
         [`${path}/${OXLINT_CONFIGURATION_PATH}`, createWorkspaceOxlintConfiguration(scope, preset)],
         [
           `${path}/${PACKAGE_JSON_PATH}`,
-          updateWorkspacePackageJson(parsePackageJson(packageJsonText), scope),
+          updateWorkspacePackageJson(parsePackageJson(packageJsonText), scope, catalog),
         ],
         ...planTsconfig(this.project, path),
       ]),

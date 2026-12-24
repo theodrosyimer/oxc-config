@@ -1,19 +1,29 @@
 /**
- * The pnpm workspace a project may be: the package patterns `pnpm-workspace.yaml` lists, and the
- * folders of the packages they name. A workspace file that holds only settings (note-copies',
- * eslint-config's) lists none, and its project is a single package, as is one listing only the copy
- * `@thyi/fitness`'s setup writes, `packages/fitness`.
+ * The pnpm workspace a project may be: the package patterns `pnpm-workspace.yaml` lists, the
+ * versions its catalog holds, and the folders of the packages the patterns name. A workspace file
+ * that holds only settings (note-copies', eslint-config's) lists none, and its project is a single
+ * package, as is one listing only the copy `@thyi/fitness`'s setup writes, `packages/fitness`.
  */
 import { parse } from 'yaml'
 import { z } from 'zod'
 
 import type { ProjectPort } from '#/setup/domain/project.port'
 
-const workspaceSchema = z.looseObject({ packages: z.array(z.string()).optional() }).nullable()
+const workspaceSchema = z
+  .looseObject({
+    packages: z.array(z.string()).optional(),
+    // YAML reads an unquoted `19` as a number, which is a version here all the same
+    catalog: z.record(z.string(), z.coerce.string()).nullish(),
+  })
+  .nullable()
 
 /** The package patterns `pnpm-workspace.yaml` lists; none when it lists none, or is absent. */
 export const readPackagePatterns = (text: string | undefined): Array<string> =>
   text === undefined ? [] : (workspaceSchema.parse(parse(text))?.packages ?? [])
+
+/** The versions `pnpm-workspace.yaml`'s catalog holds, by package: what `catalog:` stands for. */
+export const readCatalog = (text: string): Record<string, string> =>
+  workspaceSchema.parse(parse(text))?.catalog ?? {}
 
 // The copy @thyi/fitness's setup writes into every project, a single package's one member
 const FITNESS_COPY = 'packages/fitness'

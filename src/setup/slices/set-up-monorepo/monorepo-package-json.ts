@@ -19,6 +19,7 @@ import {
   withoutHookManager,
   withoutPackages,
 } from '#/setup/domain/package-json'
+import { dependsOnTypeScript6 } from '#/setup/domain/typescript-version'
 import { WORKSPACE_SCRIPTS } from '#/setup/slices/set-up-monorepo/config-package'
 
 /** A tool the package already declares keeps its version; a missing one comes from the catalog. */
@@ -27,10 +28,14 @@ const addTools = (
   tools: Record<string, string>,
 ): Record<string, string> => sortByKey({ ...tools, ...current })
 
-/** A workspace holding code: its lint scripts, `packages/config` and the tools it lints with. */
+/**
+ * A workspace holding code: its lint scripts, `packages/config` and the tools it lints with, no
+ * second TypeScript when its dependencies hold TypeScript 6.
+ */
 export const updateWorkspacePackageJson = (
   { fields, raw }: ProjectPackageJson,
   scope: string,
+  catalog: Record<string, string>,
 ): string =>
   `${JSON.stringify(
     {
@@ -40,7 +45,7 @@ export const updateWorkspacePackageJson = (
         [`${scope}/config`]: 'workspace:*',
         oxlint: 'catalog:',
         'oxlint-tsgolint': 'catalog:',
-        typescript: 'catalog:',
+        ...(!dependsOnTypeScript6(fields.dependencies, catalog) && { typescript: 'catalog:' }),
       }),
     },
     null,

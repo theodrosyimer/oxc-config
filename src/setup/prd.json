@@ -655,7 +655,7 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "n/a — a pnpm workspace that lists packages is all the slice needs; a single package is the other slice's",
-            "state-variant": "A monorepo with no packages/config, A monorepo whose packages/config holds other tooling, A monorepo already set up, A monorepo gets its git hooks at its root, A monorepo's root records its opt-outs",
+            "state-variant": "A monorepo with no packages/config, A monorepo whose packages/config holds other tooling, A monorepo already set up, A monorepo gets its git hooks at its root, A monorepo's root records its opt-outs, A workspace that depends on TypeScript 6 to run",
             "boundary": "A workspace holding only a package.json gets no lint configuration",
             "zero-one-many": "The owner sets up a monorepo (one workspace per kind: a Node package, a React web app, a React Native app)",
             "before-at-after-deadline": "n/a — the setup depends on no date or time",
@@ -785,6 +785,16 @@
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
                 "entity": "the root takes the monorepo's configuration and scripts with no path allowed: the setup wrote both"
+              }
+            },
+            {
+              "scenario": "A workspace that depends on TypeScript 6 to run",
+              "given": [
+                "The acme monorepo, whose @acme/checker loads the compiler in the code it ships: its dependencies hold typescript, catalog:, which the catalog holds at 6.0.3, and its devDependencies hold none"
+              ],
+              "when": "The owner runs oxc-config project setup at the project's root",
+              "then": {
+                "entity": "@acme/checker's typescript stays in its dependencies, and none is added to its devDependencies"
               }
             },
             {
