@@ -23,6 +23,7 @@ TypeScript 7.0.2.
 | `eslint-plugin-react-native`                       | This package's own JS plugin, `react-native/`: a port of v5.0.0's 7 rules plus 8 from the skills[^11]                                                                                                             |
 | (new) React hooks policy                           | This package's own JS plugin, `react-hooks-policy/`: no `useState`, an Effect only in a `use-<name>.effect.ts` hook, both React configs                                                                           |
 | (new) Packages never used                          | This package's own JS plugin, `never-use/`: Jest, Axios, Prisma, Moment.js, date-fns and `@nestjs/cqrs` refused, and the `Date` global, every config                                                              |
+| (new) Zod policy                                   | This package's own JS plugin, `zod-policy/`: a loose Zod object refused in a file that uses none of the keys it keeps, every config                                                                               |
 | `@stylistic/eslint-plugin`                         | Same plugin through JS plugins (`padding-line-between-statements` only)                                                                                                                                           |
 | `@tanstack/eslint-plugin-query`                    | Same plugin through JS plugins (`flat/recommended` rules, React configs)                                                                                                                                          |
 | (new) `eslint-plugin-better-tailwindcss`           | Same plugin through JS plugins, all 15 rules, React configs[^12]                                                                                                                                                  |
@@ -506,6 +507,17 @@ follows is the same by hand.
   reported. NativeWind stays with `react-native/no-banned-imports`, so it is never
   reported twice. A package used only through its command line or a config
   file (the `jest` binary, Prisma's CLI) has no import to refuse.
+
+- **The Zod policy** (`zod-policy/`, every config, `error`):
+  `zod-policy/loose-object` refuses a loose object, `z.looseObject(…)` or a
+  `z.object(…)` followed by `.loose()` or `.passthrough()`, when its file uses
+  none of the keys the schema does not name. It follows each value the schema
+  parses in the file and reports when every use reads a declared key by name;
+  `oxlint --fix` then writes the plain `z.object`. An exported schema has its
+  own message and no fix: another file may rewrite the whole object, and calls
+  `.loose()` on it there. It reads one file and follows no list element, no
+  function argument and no shape held in a variable, so it stays silent on
+  those: it misses some loose objects rather than reporting a needed one.
 
 - **The React hooks policy** (`react-hooks-policy/`, both React configs, both
   `error`): every message lists every replacement and every legitimate case, so

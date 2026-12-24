@@ -1,0 +1,209 @@
+{
+  "product": "oxc-config",
+  "version": "1.0.0",
+  "chapters": [
+    {
+      "id": "oxc-config/zod-policy/loose-objects",
+      "name": "Loose Zod objects",
+      "intent": "A Zod object is loose only in the file that uses the keys its schema does not name, so a schema says what the code reads and a rewritten file never loses a key",
+      "domain": "oxc-config",
+      "boundedContext": "zod-policy",
+      "slices": [
+        {
+          "id": "oxc-config/zod-policy/loose-object",
+          "name": "Refuse a loose object nobody needs",
+          "sliceType": "state-view",
+          "complexity": "fitness-function",
+          "priority": "P1",
+          "status": "done",
+          "actor": "developer",
+          "endpoint": "n/a — a lint rule of the presets, zod-policy/loose-object",
+          "definitionOfDone": ["baseline"],
+          "edgeCases": {
+            "empty-view": "A file with no loose object",
+            "event-delivered-twice": "n/a — each run reads the file as it is; nothing is kept for the next",
+            "update-before-creation": "n/a — each run reads the file as it is; nothing updates its report later",
+            "read-right-after-write": "n/a — the rule reads the file on disk when it runs",
+            "actor-and-permission": "n/a — whoever lints the project already has its files"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "A loose object its file writes back",
+              "given": [
+                "file-read — turboSchema is z.looseObject({ tasks }); the file parses turbo.json with it, and gives JSON.stringify a copy of the value, { ...turbo, tasks }"
+              ],
+              "then": { "view": "The rule reports nothing" }
+            },
+            {
+              "scenario": "A loose object whose declared keys alone are read",
+              "given": [
+                "file-read — in a project whose oxlint.config.ts extends the base preset, workspaceSchema is z.looseObject({ packages }).nullable(), not exported, and every value parsed with it is read as .packages"
+              ],
+              "then": {
+                "view": "The rule reports, at z.looseObject: `z.looseObject keeps the keys workspaceSchema does not name, and nothing here uses them. Fix: z.object, which accepts them and drops them.`"
+              }
+            },
+            {
+              "scenario": "A file with no loose object",
+              "given": ["file-read — its schemas are z.object and z.strictObject"],
+              "then": { "view": "The rule reports nothing" }
+            },
+            {
+              "scenario": "A key the schema does not name is read",
+              "given": [
+                "file-read — manifestSchema is z.looseObject({ name }), and the file reads .name and .version of the value it parses"
+              ],
+              "then": {
+                "view": "The rule reports nothing: version is one of the keys a loose object keeps"
+              }
+            },
+            {
+              "scenario": "A plain object loosened by a method",
+              "given": [
+                "file-read — hookSchema is z.object({ command }).loose(), not exported, and every value parsed with it is read as .command; another is z.object({ id }).passthrough(), read as .id"
+              ],
+              "then": {
+                "view": "The rule reports each, at .loose() and at .passthrough(), as it reports z.looseObject, its fix to take the method away"
+              }
+            },
+            {
+              "scenario": "A value read through safeParse",
+              "given": [
+                "file-read — reportSchema is z.looseObject({ files }), not exported, and the file reads result.success and result.data.files of what its safeParse answers"
+              ],
+              "then": {
+                "view": "The rule reports it: data is the parsed value, and its declared key alone is read"
+              }
+            },
+            {
+              "scenario": "A loose object nested under a key",
+              "given": [
+                "file-read — packageSchema is z.object({ engines: z.looseObject({ vscode }).optional() }), not exported, and the file reads .engines?.vscode alone"
+              ],
+              "then": { "view": "The rule reports the nested z.looseObject" }
+            },
+            {
+              "scenario": "A loose object inside an array",
+              "given": [
+                "file-read — hooksSchema is z.object({ hooks: z.array(z.looseObject({ command })) }), and the file maps over .hooks"
+              ],
+              "then": {
+                "view": "The rule reports nothing: it does not follow the elements of a list"
+              }
+            },
+            {
+              "scenario": "A type inferred from the schema",
+              "given": [
+                "file-read — the file of \"A loose object whose declared keys alone are read\", which also declares type Workspace = z.infer<typeof workspaceSchema>"
+              ],
+              "then": { "view": "The rule reports it still: a type uses no key" }
+            },
+            {
+              "scenario": "An exported loose object its file has no need of",
+              "given": [
+                "file-read — the file exports packageJsonSchema, z.looseObject({ name }), and reads .name alone of the value it parses"
+              ],
+              "then": {
+                "view": "The rule reports, at z.looseObject: `packageJsonSchema is exported loose, and nothing in this file uses the keys it does not name. Fix: export z.object; a file that rewrites the whole object calls .loose() on it.`"
+              }
+            },
+            {
+              "scenario": "An exported loose object its file never parses",
+              "given": [
+                "file-read — the file exports settingsSchema, z.looseObject({ hooks }), and parses nothing with it"
+              ],
+              "then": { "view": "The rule reports it as exported loose, with the same fix" }
+            },
+            {
+              "scenario": "An exported loose object its file writes back",
+              "given": [
+                "file-read — the file exports turboSchema, z.looseObject({ tasks }), and gives JSON.stringify a copy of the value it parses with it"
+              ],
+              "then": { "view": "The rule reports nothing: the file shows why it is loose" }
+            },
+            {
+              "scenario": "A schema of another file loosened where it is needed",
+              "given": [
+                "file-read — the file imports packageJsonSchema, a z.object, and reads .scripts of packageJsonSchema.loose().parse(json)"
+              ],
+              "then": {
+                "view": "The rule reports nothing: the keys that schema names are not in this file"
+              }
+            },
+            {
+              "scenario": "A parsed value that leaves the file",
+              "given": [
+                "file-read — the file's readManifest returns manifestSchema.parse(json) whole, manifestSchema, z.looseObject({ name }), not exported"
+              ],
+              "then": {
+                "view": "The rule reports nothing: what its callers read is not in this file"
+              }
+            }
+          ]
+        },
+        {
+          "id": "oxc-config/zod-policy/fix-loose-object",
+          "name": "Make a loose object plain",
+          "sliceType": "state-change",
+          "complexity": "tool",
+          "priority": "P1",
+          "status": "done",
+          "actor": "developer",
+          "endpoint": "n/a — the fix of the rule zod-policy/loose-object, which oxlint --fix writes",
+          "definitionOfDone": ["baseline"],
+          "edgeCases": {
+            "broken-rule": "An exported loose object is left to the developer",
+            "state-variant": "A method that loosens is taken away",
+            "boundary": "n/a — the fix counts nothing",
+            "zero-one-many": "n/a — oxlint writes the fix of each report of a file, whatever their number",
+            "before-at-after-deadline": "n/a — no deadline applies to a fix",
+            "actor-and-permission": "n/a — the developer or their agent runs it on their own files",
+            "duplicate-command": "A file with nothing to fix",
+            "concurrent-commands": "n/a — oxlint alone writes the file while it runs",
+            "rule-combination": "n/a — one rule decides: whether the report has a fix",
+            "invalid-input": "n/a — oxlint refuses a file that does not parse",
+            "format-at-the-boundary": "n/a — pnpm lint is followed by the formatter"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "A private loose object is made plain",
+              "given": [
+                "The file of \"A loose object whose declared keys alone are read\", workspaceSchema being z.looseObject({ packages }).nullable()"
+              ],
+              "when": "The developer runs pnpm lint, which runs oxlint --fix",
+              "then": {
+                "entity": "workspaceSchema is z.object({ packages }).nullable(), the rest of the file as it was"
+              }
+            },
+            {
+              "scenario": "An exported loose object is left to the developer",
+              "given": [
+                "A file that exports packageJsonSchema, z.looseObject({ name }), and reads .name alone"
+              ],
+              "when": "The developer runs pnpm lint, which runs oxlint --fix",
+              "then": {
+                "error": "The file is as it was, and the report stands: another file may rewrite the whole object, and would lose its keys without a word"
+              }
+            },
+            {
+              "scenario": "A file with nothing to fix",
+              "given": ["The file \"A private loose object is made plain\" left"],
+              "when": "The developer runs pnpm lint again",
+              "then": { "entity": "The file is as it was" }
+            },
+            {
+              "scenario": "A method that loosens is taken away",
+              "given": [
+                "A file whose hookSchema, not exported, is z.object({ command }).loose(), and which reads .command alone"
+              ],
+              "when": "The developer runs pnpm lint, which runs oxlint --fix",
+              "then": {
+                "entity": "hookSchema is z.object({ command }), the rest of the file as it was"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ export default defineConfig({
       'react-native/**/*.test.js',
       'react-hooks-policy/**/*.test.js',
       'never-use/**/*.test.js',
+      'zod-policy/**/*.test.js',
     ],
     environment: 'node',
   },

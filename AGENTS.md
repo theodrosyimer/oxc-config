@@ -93,6 +93,11 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   date-fns and `@nestjs/cqrs` by this package's `never-use/` plugin, the `Date` global by
   `no-restricted-globals`, every message naming the replacement; NativeWind stays the React Native
   preset's `react-native/no-banned-imports`.
+- **Every preset refuses a loose Zod object nobody needs**, by this package's `zod-policy/` plugin
+  (its scenarios: `zod-policy/prd.json`): `z.looseObject`, `.loose()` or `.passthrough()` stands only
+  in the file that uses the keys the schema does not name. An exported schema is a `z.object`, and
+  the file that rewrites the whole object calls `.loose()` on it. The rule reads one file, and says
+  nothing of a use it cannot follow: it never reports correct code.
 - **A plugin loads no TypeScript compiler**: every run of oxlint pays for what a preset's plugins load,
   once per package, so the import rules read modules with this package's own parser
   (`import-parser/`, over `oxc-parser`). Each optimization has its page in

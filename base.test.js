@@ -127,6 +127,18 @@ describe('the base preset', { timeout: 30_000 }, () => {
     ).toEqual(['eslint(no-restricted-globals)', 'never-use(no-banned-imports)'])
   })
 
+  it('refuses a loose Zod object whose declared keys alone are read', () => {
+    expect(
+      lint({
+        // Installed, so the rule is the only thing reported about the schema
+        'node_modules/zod/package.json': '{ "name": "zod", "type": "module", "main": "index.js" }',
+        'node_modules/zod/index.js': 'export const z = {}\n',
+        'read-name.js':
+          'import { z } from "zod";\n\nconst schema = z.looseObject({ name: z.string() });\n\nexport const readName = (json) => schema.parse(json).name;\n',
+      }),
+    ).toEqual(['zod-policy(loose-object)'])
+  })
+
   it.each(['ts', 'js'])('reports each wrong import of a .%s file', (extension) => {
     const target = "'./target.ts'"
 

@@ -92,11 +92,18 @@ const importXPluginPath = fileURLToPath(import.meta.resolve('eslint-plugin-impor
  */
 const neverUsePluginPath = fileURLToPath(new URL('./never-use/index.js', import.meta.url))
 
+/**
+ * How the owner's projects write Zod schemas, this package's own JS plugin (`zod-policy/`): every
+ * preset refuses a loose object whose unknown keys its file never uses.
+ */
+const zodPolicyPluginPath = fileURLToPath(new URL('./zod-policy/index.js', import.meta.url))
+
 /** @type {NonNullable<OxlintConfig['jsPlugins']>} */
 export const baseJsPlugins = [
   stylisticPluginPath,
   { name: 'import-x-js', specifier: importXPluginPath },
   neverUsePluginPath,
+  zodPolicyPluginPath,
 ]
 
 /** The parser import-x reads modules with, this package's own (`import-parser/`). */
@@ -328,6 +335,9 @@ export const baseRules = {
         '`Date` is replaced by Temporal. Fix: Temporal.Now.instant() or Temporal.Now.zonedDateTimeISO(timeZone) for now, Temporal.ZonedDateTime for a moment with its time zone, Temporal.Instant for one without.',
     },
   ],
+  // A loose Zod object only in the file that uses the keys its schema does not name: a schema says
+  // what the code reads, and a rewritten file never loses a key
+  'zod-policy/loose-object': 'error',
 }
 
 /**
