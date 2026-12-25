@@ -1,5 +1,28 @@
 # Changelog
 
+## [5.1.0](https://github.com/theodrosyimer/oxc-config/compare/5.0.5...5.1.0) (2026-12-25)
+
+### ✨ Features
+
+* refuse a loose zod object nobody needs ([2852583](https://github.com/theodrosyimer/oxc-config/commit/2852583a0e69c204477b9e460235906dae86a3f5))
+* word a nested loose object apart ([4248201](https://github.com/theodrosyimer/oxc-config/commit/4248201375a1af6d086c807c6313c62224ba164f))
+
+### 🐛 Bug Fixes
+
+* name no project of mine in what it prints ([fba96fa](https://github.com/theodrosyimer/oxc-config/commit/fba96fa04d92c5ed402737ce249d260ff6642d47))
+* **setup:** leave a runtime typescript 6 alone ([53339bc](https://github.com/theodrosyimer/oxc-config/commit/53339bcabc86329396f0466e128be26d1f762da5))
+* **setup:** leave a workspace's typescript 6 alone ([47d035e](https://github.com/theodrosyimer/oxc-config/commit/47d035e12ff0803ab81c2863564b0e2bc1cfb26c))
+
+### 📚 Documentation
+
+* **prd:** give each slice its category ([a2817a3](https://github.com/theodrosyimer/oxc-config/commit/a2817a3f238a352c9270dda8291b1f33e76b80ca))
+* **prd:** match the scenarios to the code ([a9d8f36](https://github.com/theodrosyimer/oxc-config/commit/a9d8f36477515ee2e5da875727b88c8caa2051cb))
+* **prd:** say any package, any app ([edd53c8](https://github.com/theodrosyimer/oxc-config/commit/edd53c8fa265b2c65636900bdc9b82bc1032b861))
+
+### ♻️ Code Refactoring
+
+* keep a zod object loose only when used ([5e7b6de](https://github.com/theodrosyimer/oxc-config/commit/5e7b6de8b2921719460bd21774204d6a4232b838))
+
 ## [5.0.5](https://github.com/theodrosyimer/oxc-config/compare/5.0.4...5.0.5) (2026-12-24)
 
 ### 🐛 Bug Fixes
