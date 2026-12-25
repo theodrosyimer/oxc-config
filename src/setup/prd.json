@@ -251,7 +251,7 @@
             {
               "scenario": "A tsconfig extending a package not installed",
               "given": [
-                "A package whose tsconfig.json extends @acme/tsconfig/node, absent from node_modules"
+                "A package whose tsconfig.json extends a file of a package, <package>/<file>, absent from node_modules"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -281,11 +281,11 @@
             {
               "scenario": "TypeScript its tsconfig leaves out",
               "given": [
-                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, tools/release/run.mts, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them"
+                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, <folder>/release/run.mts, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "tsconfig.json's include gains scripts and tools, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added"
+                "entity": "tsconfig.json's include gains scripts and <folder>, its comment kept, so lint:check's --type-check reads every file it lints with the project's compiler options; templates, which the project excludes, dist, which the presets ignore, and tmp, which git ignores, are not added"
               }
             },
             {
@@ -309,10 +309,12 @@
             {
               "scenario": "TypeScript git ignores by a deeper path",
               "given": [
-                "A package whose .gitignore holds tools/generated/, tools/generated/client.ts the only TypeScript in tools, and whose tsconfig.json includes src"
+                "A package whose .gitignore holds <folder>/generated/, <folder>/generated/client.ts the only TypeScript in <folder>, and whose tsconfig.json includes src"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
-              "then": { "entity": "tsconfig.json left as written: oxlint lints nothing in tools" }
+              "then": {
+                "entity": "tsconfig.json left as written: oxlint lints nothing in <folder>"
+              }
             },
             {
               "scenario": "TypeScript a negated .gitignore line keeps",
@@ -478,10 +480,10 @@
             },
             {
               "scenario": "A project whose git points at its own hooks",
-              "given": ["A package whose git sets core.hooksPath to tools/hooks"],
+              "given": ["A package whose git sets core.hooksPath to <its own hooks folder>"],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "no hook, commitlint configuration or prepare written; the answer names git's core.hooksPath (tools/hooks) as kept"
+                "entity": "no hook, commitlint configuration or prepare written; the answer names git's core.hooksPath (<its own hooks folder>) as kept"
               }
             },
             {
@@ -701,9 +703,9 @@
             },
             {
               "scenario": "A workspace holding only a package.json",
-              "given": ["A workspace packages/docs with a package.json and no code"],
+              "given": ["A workspace <package> with a package.json and no code"],
               "when": "The owner runs oxc-config project setup at the project's root",
-              "then": { "entity": "packages/docs gets no oxlint.config.ts and no lint scripts" }
+              "then": { "entity": "<package> gets no oxlint.config.ts and no lint scripts" }
             },
             {
               "scenario": "A monorepo's format script under another name",
@@ -716,16 +718,16 @@
             {
               "scenario": "TypeScript a monorepo's tsconfigs leave out",
               "given": [
-                "A monorepo whose root tsconfig.json includes scripts, with tools/release.ts beside it; @acme/core's tsconfig.json includes src, with packages/core/scripts/generate.ts beside it"
+                "A monorepo whose root tsconfig.json includes scripts, with <folder>/release.ts beside it; <package>'s tsconfig.json includes src, with <package>/scripts/generate.ts beside it"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "the root tsconfig.json's include gains tools and none of packages, apps and infra, which the root's oxlint leaves to each workspace; packages/core/tsconfig.json's include gains scripts"
+                "entity": "the root tsconfig.json's include gains <folder> and none of packages, apps and infra, which the root's oxlint leaves to each workspace; <package>/tsconfig.json's include gains scripts"
               }
             },
             {
               "scenario": "A monorepo gets its git hooks at its root",
-              "given": ["The acme monorepo, with no git hooks"],
+              "given": ["The monorepo of \"The owner sets up a monorepo\", with no git hooks"],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
                 "entity": ".githooks/pre-commit, .githooks/commit-msg and commitlint.config.mjs written at the root, the root's prepare is git config core.hooksPath .githooks, its devDependencies hold @commitlint/cli from the catalog and the catalog holds the setup's version"
@@ -733,7 +735,7 @@
             },
             {
               "scenario": "A monorepo's root records its opt-outs",
-              "given": ["The acme monorepo"],
+              "given": ["The monorepo of \"The owner sets up a monorepo\""],
               "when": "The owner runs oxc-config project setup --no-git-hooks --no-lint-staged at the project's root",
               "then": {
                 "entity": "the root's package.json records oxc-config.gitHooks and oxc-config.lintStaged false, as a single package records them, and does not gain @thyi/oxc-config, which no file at its root imports"
@@ -741,7 +743,7 @@
             },
             {
               "scenario": "A monorepo's answer, as the command line prints it",
-              "given": ["The acme monorepo"],
+              "given": ["The monorepo of \"The owner sets up a monorepo\""],
               "when": "The owner runs oxc-config project setup at the project's root, with --text",
               "then": {
                 "entity": "it exits 0 and prints one preset: <preset> (<folder>) line for each workspace holding code, packages/config among them, before what it wrote"
@@ -758,7 +760,7 @@
             {
               "scenario": "What a monorepo wrote and would lose",
               "given": [
-                "A monorepo whose root and packages/core hold an oxlint.config.ts of their own, whose packages/config/oxlint/react-web.js adds rules, and exports ./oxlint/* elsewhere, and whose packages/core has a lint script running my-linter"
+                "A monorepo whose root and <package> hold an oxlint.config.ts of their own, whose packages/config/oxlint/react-web.js adds rules, and exports ./oxlint/* elsewhere, and whose <package> has a lint script running my-linter"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -768,7 +770,7 @@
             {
               "scenario": "A monorepo holding fitness's copy",
               "given": [
-                "The acme monorepo, packages/fitness the copy @thyi/fitness's setup writes"
+                "The monorepo of \"The owner sets up a monorepo\", packages/fitness the copy @thyi/fitness's setup writes"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -788,11 +790,11 @@
             {
               "scenario": "A workspace that depends on TypeScript 6 to run",
               "given": [
-                "The acme monorepo, whose @acme/checker loads the compiler in the code it ships: its dependencies hold typescript, catalog:, which the catalog holds at 6.0.3, and its devDependencies hold none"
+                "The acme monorepo, whose <package> loads the compiler in the code it ships: its dependencies hold typescript, catalog:, which the catalog holds at 6.0.3, and its devDependencies hold none"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "@acme/checker's typescript stays in its dependencies, and none is added to its devDependencies"
+                "entity": "<package>'s typescript stays in its dependencies, and none is added to its devDependencies"
               }
             },
             {
