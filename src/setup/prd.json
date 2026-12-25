@@ -203,11 +203,11 @@
             {
               "scenario": "A project whose tsconfig names its own source condition",
               "given": [
-                "A package whose tsconfig.json, a comment and trailing commas in it, extends ./tsconfig.base.json, whose compilerOptions.customConditions are @acme/source"
+                "A package whose tsconfig.json, a comment and trailing commas in it, extends ./tsconfig.base.json, whose compilerOptions.customConditions are @<scope>/source"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@acme/source'] }), imported in place of baseSettings: import-x resolves the project's imports through the conditions tsc resolves them with"
+                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@<scope>/source'] }), imported in place of baseSettings: import-x resolves the project's imports through the conditions tsc resolves them with"
               }
             },
             {
@@ -231,21 +231,21 @@
             {
               "scenario": "A tsconfig extending an installed package",
               "given": [
-                "A package whose tsconfig.json extends @acme/tsconfig/node, installed in node_modules, whose exports map ./node to ./node.json, its customConditions @acme/source"
+                "A package whose tsconfig.json extends <package>/node, a package installed in node_modules, whose exports map ./node to ./node.json, its customConditions @<scope>/source"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@acme/source'] })"
+                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@<scope>/source'] })"
               }
             },
             {
               "scenario": "A tsconfig extending a list of tsconfigs",
               "given": [
-                "A package whose tsconfig.json extends [./tsconfig.node.json, ./tsconfig.source.json] (TypeScript 5.0 on), the first naming the customConditions @acme/old, the second @acme/source"
+                "A package whose tsconfig.json extends [./tsconfig.node.json, ./tsconfig.source.json] (TypeScript 5.0 on), the first naming the customConditions @<other scope>/source, the second @<scope>/source"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@acme/source'] }): as in tsc, a later tsconfig of the list overrides an earlier one"
+                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@<scope>/source'] }): as in tsc, a later tsconfig of the list overrides an earlier one"
               }
             },
             {
@@ -281,7 +281,7 @@
             {
               "scenario": "TypeScript its tsconfig leaves out",
               "given": [
-                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, <folder>/release/run.mts, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them"
+                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, <folder>/release/run.mts, <folder> being one neither the presets nor git ignore, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -480,7 +480,9 @@
             },
             {
               "scenario": "A project whose git points at its own hooks",
-              "given": ["A package whose git sets core.hooksPath to <its own hooks folder>"],
+              "given": [
+                "A package whose git sets core.hooksPath to <its own hooks folder>, neither .githooks nor husky's .husky/_"
+              ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
                 "entity": "no hook, commitlint configuration or prepare written; the answer names git's core.hooksPath (<its own hooks folder>) as kept"
@@ -674,11 +676,11 @@
             {
               "scenario": "The owner sets up a monorepo",
               "given": [
-                "A pnpm workspace acme listing packages/* and apps/*, with turbo.json, its workspaces @acme/core (code, no React), @acme/web (React and Vite) and @acme/mobile (React Native), and no packages/config"
+                "A pnpm workspace listing packages/* and apps/*, with turbo.json, its workspaces, each named under the scope @<scope>, one with code and no React, one with React and Vite and one with React Native, and no packages/config"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "packages/config is created as @acme/config: oxlint/node.js, react.js and react-web.js each a whole oxlint configuration from @thyi/oxc-config's preset with turboAddon, baseIgnorePatterns and baseSettings, oxfmt/index.js the oxfmt preset, their types, its exports and catalog dependencies; the root's oxlint.config.ts is the node configuration ignoring packages/, apps/ and infra/, its oxfmt.config.ts the configuration of @acme/config, and its scripts lint and lint:check run the root with --disable-nested-config, then turbo, and its devDependencies hold @thyi/oxc-config from the catalog, which its lint-staged and commitlint configurations import; each workspace's oxlint.config.ts re-exports the configuration its dependencies call for, with lint and lint:check scripts and @acme/config, oxlint, oxlint-tsgolint and typescript among its devDependencies; pnpm-workspace.yaml's catalog holds the tools at the setup's versions; turbo.json holds the lint and lint:check tasks; then pnpm install, pnpm lint and pnpm format ran"
+                "entity": "packages/config is created as @<scope>/config: oxlint/node.js, react.js and react-web.js each a whole oxlint configuration from @thyi/oxc-config's preset with turboAddon, baseIgnorePatterns and baseSettings, oxfmt/index.js the oxfmt preset, their types, its exports and catalog dependencies; the root's oxlint.config.ts is the node configuration ignoring packages/, apps/ and infra/, its oxfmt.config.ts the configuration of @<scope>/config, and its scripts lint and lint:check run the root with --disable-nested-config, then turbo, and its devDependencies hold @thyi/oxc-config from the catalog, which its lint-staged and commitlint configurations import; each workspace's oxlint.config.ts re-exports the configuration its dependencies call for, with lint and lint:check scripts and @<scope>/config, oxlint, oxlint-tsgolint and typescript among its devDependencies; pnpm-workspace.yaml's catalog holds the tools at the setup's versions; turbo.json holds the lint and lint:check tasks; then pnpm install, pnpm lint and pnpm format ran"
               }
             },
             {
@@ -694,16 +696,18 @@
             {
               "scenario": "A monorepo whose packages export their own source condition",
               "given": [
-                "The acme monorepo, with no node_modules, whose root tsconfig.json extends @acme/config/typescript/base; packages/config exports ./typescript/* as ./typescript/*.json, and its typescript/base.json's customConditions are @acme/source"
+                "The monorepo of \"The owner sets up a monorepo\", with no node_modules, whose root tsconfig.json extends @<scope>/config/typescript/base; packages/config exports ./typescript/* as ./typescript/*.json, and its typescript/base.json's customConditions are @<scope>/source"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "packages/config's oxlint/node.js, react.js and react-web.js each set settings to createBaseSettings({ customConditions: ['@acme/source'] }), the workspace package read where it is, each as oxfmt prints it (react-web.js's import one name per line, 101 columns on one); a second run, its exports now holding the oxlint configurations, writes nothing"
+                "entity": "packages/config's oxlint/node.js, react.js and react-web.js each set settings to createBaseSettings({ customConditions: ['@<scope>/source'] }), the workspace package read where it is, each as oxfmt prints it (react-web.js's import one name per line, 101 columns on one); a second run, its exports now holding the oxlint configurations, writes nothing"
               }
             },
             {
               "scenario": "A workspace holding only a package.json",
-              "given": ["A workspace <package> with a package.json and no code"],
+              "given": [
+                "A workspace <package>, other than packages/config, with a package.json, no src folder and no tsconfig.json"
+              ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": { "entity": "<package> gets no oxlint.config.ts and no lint scripts" }
             },
@@ -718,7 +722,7 @@
             {
               "scenario": "TypeScript a monorepo's tsconfigs leave out",
               "given": [
-                "A monorepo whose root tsconfig.json includes scripts, with <folder>/release.ts beside it; <package>'s tsconfig.json includes src, with <package>/scripts/generate.ts beside it"
+                "A monorepo whose root tsconfig.json includes scripts, with <folder>/release.ts beside it, <folder> being none of packages, apps and infra, nor one the presets or git ignore; <package>'s tsconfig.json includes src, with <package>/scripts/generate.ts beside it, <package> being another than packages/config"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -760,7 +764,7 @@
             {
               "scenario": "What a monorepo wrote and would lose",
               "given": [
-                "A monorepo whose root and <package> hold an oxlint.config.ts of their own, whose packages/config/oxlint/react-web.js adds rules, and exports ./oxlint/* elsewhere, and whose <package> has a lint script running my-linter"
+                "A monorepo whose root and <package> hold an oxlint.config.ts of their own, whose packages/config/oxlint/react-web.js adds rules, and exports ./oxlint/* elsewhere, and whose <package>, which holds a src folder, has a lint script running my-linter"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -790,7 +794,7 @@
             {
               "scenario": "A workspace that depends on TypeScript 6 to run",
               "given": [
-                "The acme monorepo, whose <package> loads the compiler in the code it ships: its dependencies hold typescript, catalog:, which the catalog holds at 6.0.3, and its devDependencies hold none"
+                "The monorepo of \"The owner sets up a monorepo\", whose <package> loads the compiler in the code it ships: its dependencies hold typescript, catalog:, which the catalog holds at 6.0.3, and its devDependencies hold none"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
