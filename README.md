@@ -97,7 +97,7 @@ Vitest resolve with; `oxc-config project setup` reads them (through the tsconfig
 workspace package included) and writes the call itself:
 
 ```ts
-settings: createBaseSettings({ customConditions: ['@reservation-platform/source'] }),
+settings: createBaseSettings({ customConditions: ['@acme/source'] }),
 ```
 
 With `baseSettings` alone, such a project gets `import-x-js/no-unresolved` on every import across
@@ -479,15 +479,15 @@ follows is the same by hand.
 - **React Native rules from the skills** (`reactConfig` only, all `error`;
   every message ends with "Fix: …"):
 
-  | Rule                                      | Reports                                                                                         |
-  | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-  | `react-native/no-falsy-and`               | `{value && <X />}` children whose condition is not a boolean (crash on `""` / `0`)              |
-  | `react-native/no-raw-palette-classes`     | raw colors, numeric spacing, default shadows, `[…]` values in `*className` (rn-patterns tokens) |
-  | `react-native/no-dynamic-classnames`      | class names built at runtime: `` `bg-${color}-500` ``, `'bg-' + color`                          |
-  | `react-native/with-uniwind-module-scope`  | `withUniwind()` inside a function, or around a react-native / Reanimated component              |
-  | `react-native/scrollview-content-padding` | padding classes on a ScrollView's `className` instead of `contentContainerClassName`            |
-  | `react-native/no-legacy-shadow`           | `shadowColor` / `shadowOffset` / `shadowOpacity` / `shadowRadius` / `elevation`                 |
-  | `react-native/animate-transform-opacity`  | `width`, `height`, `top`, `left`, `margin*`, `padding*` returned by `useAnimatedStyle`          |
+  | Rule                                      | Reports                                                                                      |
+  | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+  | `react-native/no-falsy-and`               | `{value && <X />}` children whose condition is not a boolean (crash on `""` / `0`)           |
+  | `react-native/no-raw-palette-classes`     | raw colors, numeric spacing, default shadows, `[…]` values in `*className` (semantic tokens) |
+  | `react-native/no-dynamic-classnames`      | class names built at runtime: `` `bg-${color}-500` ``, `'bg-' + color`                       |
+  | `react-native/with-uniwind-module-scope`  | `withUniwind()` inside a function, or around a react-native / Reanimated component           |
+  | `react-native/scrollview-content-padding` | padding classes on a ScrollView's `className` instead of `contentContainerClassName`         |
+  | `react-native/no-legacy-shadow`           | `shadowColor` / `shadowOffset` / `shadowOpacity` / `shadowRadius` / `elevation`              |
+  | `react-native/animate-transform-opacity`  | `width`, `height`, `top`, `left`, `margin*`, `padding*` returned by `useAnimatedStyle`       |
 
   `react-native/no-banned-imports` bans `nativewind`, and `TouchableOpacity`,
   `TouchableHighlight`, `Image`, `SafeAreaView` and `KeyboardAvoidingView`

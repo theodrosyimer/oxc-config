@@ -567,7 +567,7 @@ describe(SLICE, () => {
           dependencies: { react: '19.3.0', 'react-native': '0.87.1' },
         }),
         'tsconfig.json': JSON.stringify({
-          compilerOptions: { customConditions: ['@reservation-platform/source', 'react-native'] },
+          compilerOptions: { customConditions: ['@neutral-organization/source', 'react-native'] },
         }),
       })
 
@@ -582,7 +582,7 @@ describe(SLICE, () => {
           '  extends: [reactConfig],',
           '  ignorePatterns: baseIgnorePatterns,',
           '  settings: createBaseSettings({',
-          "    customConditions: ['@reservation-platform/source', 'react-native'],",
+          "    customConditions: ['@neutral-organization/source', 'react-native'],",
           '  }),',
           '})',
           '',
@@ -1049,26 +1049,32 @@ describe(SLICE, () => {
   })
 
   describe("Scenario: Hooks release-it-config's setup wrote", () => {
-    it('replaces each with the one this setup writes', () => {
-      const scratch = createScratch({
-        'package.json': createPackageJsonFixture(),
-        '.githooks/pre-commit': RELEASE_IT_CONFIG_PRE_COMMIT_HOOK,
-        '.githooks/commit-msg': RELEASE_IT_CONFIG_COMMIT_MESSAGE_HOOK,
-        '.husky/pre-commit': RELEASE_IT_CONFIG_FIRST_PRE_COMMIT_HOOK,
-        'commitlint.config.mjs':
-          "export default { extends: ['./node_modules/@thyi/release-it-config/commitlint.config.js'] }\n",
-      })
-      const reference = createScratch({ 'package.json': createPackageJsonFixture() })
-      setUp(reference)
+    it.each([
+      { version: 'its first setup', preCommitHook: RELEASE_IT_CONFIG_FIRST_PRE_COMMIT_HOOK },
+      { version: 'its setup from 1.0.1 on', preCommitHook: RELEASE_IT_CONFIG_PRE_COMMIT_HOOK },
+    ])(
+      'replaces each with the one this setup writes, as $version wrote them',
+      ({ preCommitHook }) => {
+        const scratch = createScratch({
+          'package.json': createPackageJsonFixture(),
+          '.githooks/pre-commit': preCommitHook,
+          '.githooks/commit-msg': RELEASE_IT_CONFIG_COMMIT_MESSAGE_HOOK,
+          '.husky/pre-commit': RELEASE_IT_CONFIG_FIRST_PRE_COMMIT_HOOK,
+          'commitlint.config.mjs':
+            "export default { extends: ['./node_modules/@thyi/release-it-config/commitlint.config.js'] }\n",
+        })
+        const reference = createScratch({ 'package.json': createPackageJsonFixture() })
+        setUp(reference)
 
-      setUp(scratch)
+        setUp(scratch)
 
-      const read = (project: ScratchProject) =>
-        ['.githooks/pre-commit', '.githooks/commit-msg', 'commitlint.config.mjs'].map((path) =>
-          project.project.readText(path),
-        )
-      expect(read(scratch)).toEqual(read(reference))
-    })
+        const read = (project: ScratchProject) =>
+          ['.githooks/pre-commit', '.githooks/commit-msg', 'commitlint.config.mjs'].map((path) =>
+            project.project.readText(path),
+          )
+        expect(read(scratch)).toEqual(read(reference))
+      },
+    )
   })
 
   describe('Scenario: A release-it-config hook the project extended', () => {

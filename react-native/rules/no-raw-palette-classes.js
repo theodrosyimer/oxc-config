@@ -89,10 +89,7 @@ const rawFamily = (cls) => {
 export default defineRule({
   meta: {
     type: 'suggestion',
-    docs: {
-      description:
-        'Require rn-patterns semantic tokens instead of raw design values in class names',
-    },
+    docs: { description: 'Require semantic tokens instead of raw design values in class names' },
     schema: [],
   },
   createOnce(context) {
@@ -110,7 +107,7 @@ export default defineRule({
 
             context.report({
               node: piece,
-              message: `\`${cls}\` is a raw design value, not a token from the rn-patterns Token Vocabulary. Fix: ${FIXES[family]}`,
+              message: `\`${cls}\` is a raw design value, not a semantic token. Fix: ${FIXES[family]}`,
             })
           }
         }

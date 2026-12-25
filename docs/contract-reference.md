@@ -124,7 +124,7 @@ What `@thyi/oxc-config`'s contract makes possible, and nothing else: this page i
   - **description**: Husky's folder (husky is no longer maintained): each hook it holds moves to `.githooks` as written, unless `.githooks` holds one by that name or the hook is exactly one release-it-config's setup wrote, then the folder goes, with husky from devDependencies and `prepare`.
 - **commitlintConfiguration**:
   - **path**: commitlint.config.mjs
-  - **description**: Re-exports `@thyi/oxc-config/commitlint`: the commit types the release configuration knows, and edec's rules for the header and the body. Written when the project has no commitlint configuration of its own; the one release-it-config's setup wrote (extending `./node_modules/@thyi/release-it-config/commitlint.config.js`) is replaced.
+  - **description**: Re-exports `@thyi/oxc-config/commitlint`: the commit types the release configuration knows, and the preset's rules for the header and the body. Written when the project has no commitlint configuration of its own; the one release-it-config's setup wrote (extending `./node_modules/@thyi/release-it-config/commitlint.config.js`) is replaced.
 - **otherCommitlintConfigurations**:
   - **paths**: `commitlint.config.js`, `commitlint.config.cjs`, `commitlint.config.ts`, `.commitlintrc`, `.commitlintrc.json`, `.commitlintrc.yaml`, `.commitlintrc.yml`, `.commitlintrc.js`, `.commitlintrc.cjs`, `.commitlintrc.mjs`
   - **description**: A commitlint configuration the project already has: kept as it is, and none written.

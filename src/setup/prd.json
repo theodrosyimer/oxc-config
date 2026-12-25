@@ -63,7 +63,7 @@
             {
               "scenario": "React only for tests",
               "given": [
-                "A package with react and react-native in its devDependencies alone, for test fixtures, as eslint-config has"
+                "A package with react and react-native in its devDependencies alone, for test fixtures"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -89,7 +89,7 @@
             {
               "scenario": "A Prettier ignore file Prettier never read",
               "given": [
-                "A package whose format script runs prettier --write . --ignore-path .gitignore, and a .prettierignore holding **/lib/*, as webcapt had"
+                "A package whose format script runs prettier --write . --ignore-path .gitignore, and a .prettierignore holding **/lib/*"
               ],
               "when": "The owner runs oxc-config project setup at the project's root, with --allow-destructive for package.json#/scripts/format",
               "then": {
@@ -129,7 +129,7 @@
             {
               "scenario": "Prettier or ESLint that is part of the product",
               "given": [
-                "A package with prettier in its dependencies and peerDependencies, eslint in its devDependencies and no ESLint configuration, as eslint-config's and glossary's are"
+                "A package with prettier in its dependencies and peerDependencies, eslint in its devDependencies and no ESLint configuration"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -139,7 +139,7 @@
             {
               "scenario": "An ESLint ignore file alone",
               "given": [
-                "A package with a legacy .eslintignore and no ESLint configuration, eslint in its devDependencies for its own scripts, as eslint-config has"
+                "A package with a legacy .eslintignore and no ESLint configuration, eslint in its devDependencies for its own scripts"
               ],
               "when": "The owner runs oxc-config project setup at the project's root, with --allow-destructive for .eslintignore",
               "then": {
@@ -149,7 +149,7 @@
             {
               "scenario": "A tool the product depends on",
               "given": [
-                "A package whose dependencies hold oxfmt 0.64.0, as glossary's product formats with it"
+                "A package whose dependencies hold oxfmt 0.64.0, which its product formats with"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -193,7 +193,7 @@
             {
               "scenario": "A project that depends on TypeScript 6 to run",
               "given": [
-                "A package whose dependencies hold typescript 6.0.3, as fitness, whose shipped code loads the compiler, and whose devDependencies hold none"
+                "A package whose dependencies hold typescript 6.0.3, since the code it ships loads the compiler, and whose devDependencies hold none"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -203,7 +203,7 @@
             {
               "scenario": "A project whose tsconfig names its own source condition",
               "given": [
-                "A package whose tsconfig.json, a comment and trailing commas in it, extends ./tsconfig.base.json, whose compilerOptions.customConditions are @acme/source, as reservation-platform-lab's packages export @reservation-platform/source"
+                "A package whose tsconfig.json, a comment and trailing commas in it, extends ./tsconfig.base.json, whose compilerOptions.customConditions are @acme/source"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -221,11 +221,11 @@
             {
               "scenario": "A tsconfig naming several conditions",
               "given": [
-                "A React Native package whose tsconfig.json's customConditions are @reservation-platform/source and react-native"
+                "A React Native package whose tsconfig.json's customConditions are its own source condition, then react-native, the call that names both 103 columns wide on one line"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
-                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['@reservation-platform/source', 'react-native'] }), broken over three lines as oxfmt prints a call 103 columns wide"
+                "entity": "oxlint.config.ts's settings are createBaseSettings({ customConditions: ['<its own source condition>', 'react-native'] }), broken over three lines as oxfmt prints a call 103 columns wide"
               }
             },
             {
@@ -271,7 +271,7 @@
             {
               "scenario": "A format script under another name",
               "given": [
-                "A package whose scripts fmt and fmt:check run oxfmt . and oxfmt --check ., called as pnpm fmt:check by its check script, by its validate.yml and by its .githooks/pre-commit, and as pnpm run fmt by its .husky/pre-push, as release-it-config had"
+                "A package whose scripts fmt and fmt:check run oxfmt . and oxfmt --check ., called as pnpm fmt:check by its check script, by its validate.yml and by its .githooks/pre-commit, and as pnpm run fmt by its .husky/pre-push"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -281,7 +281,7 @@
             {
               "scenario": "TypeScript its tsconfig leaves out",
               "given": [
-                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, tools/release/run.mts, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them, as release-it-config had scripts/"
+                "A package whose tsconfig.json, a comment in it, includes src and vitest.config.ts and excludes templates; scripts/record.ts, tools/release/run.mts, templates/page.ts, dist/index.ts and a .gitignored tmp/probe.ts beside them"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -348,9 +348,7 @@
             },
             {
               "scenario": "A project with its own lint-staged configuration",
-              "given": [
-                "A package whose lint-staged.config.mjs runs its own gates, as claude-code has"
-              ],
+              "given": ["A package whose lint-staged.config.mjs runs its own gates"],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
                 "entity": "its lint-staged.config.mjs kept as written, none written, and the answer says lint-staged is the project's own"
@@ -415,7 +413,7 @@
             {
               "scenario": "A project on husky",
               "given": [
-                "A package whose git sets core.hooksPath to husky's .husky/_, holding .husky/pre-commit, which runs pnpm verify, with prepare running husky and husky among its devDependencies, as note-copies has"
+                "A package whose git sets core.hooksPath to husky's .husky/_, holding .husky/pre-commit, which runs pnpm verify, with prepare running husky and husky among its devDependencies"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -425,7 +423,7 @@
             {
               "scenario": "A project with its own hooks in git's hooks folder",
               "given": [
-                "A package whose git sets core.hooksPath to .githooks, holding .githooks/pre-commit, which runs pnpm check, as renovate-config has"
+                "A package whose git sets core.hooksPath to .githooks, holding .githooks/pre-commit, which runs pnpm check"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -435,7 +433,7 @@
             {
               "scenario": "Hooks release-it-config's setup wrote",
               "given": [
-                "A package whose .githooks/pre-commit, .githooks/commit-msg and commitlint.config.mjs are exactly as release-it-config's setup wrote them, in any of its versions, as this repository had; its .husky/pre-commit as release-it-config 1.0 wrote it"
+                "A package whose .githooks/pre-commit, .githooks/commit-msg and commitlint.config.mjs are exactly as release-it-config's setup wrote them, in any of its versions; its .husky/pre-commit as release-it-config 1.0 wrote it"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -445,7 +443,7 @@
             {
               "scenario": "A release-it-config hook the project extended",
               "given": [
-                "A package whose .githooks/pre-commit is release-it-config's hook with the project's own line pnpm contract check added after it, as contract has"
+                "A package whose .githooks/pre-commit is release-it-config's hook with the project's own line pnpm contract check added after it"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -513,7 +511,7 @@
             {
               "scenario": "An ignore list with entries of its own",
               "given": [
-                "A package whose oxlint.config.ts is the setup's, its ignorePatterns [...baseIgnorePatterns, a comment, 'vendors/**'], as claude-code's, and which came to depend on react"
+                "A package whose oxlint.config.ts is the setup's, its ignorePatterns [...baseIgnorePatterns, a comment, a glob of its own], and which came to depend on react"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -684,7 +682,7 @@
             {
               "scenario": "A monorepo whose packages/config holds other tooling",
               "given": [
-                "A packages/config named @acme/config exporting ./typescript/*, as edec's does"
+                "A packages/config named @<the packages' scope>/config exporting ./typescript/*"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {
@@ -752,7 +750,7 @@
             {
               "scenario": "A monorepo's own entries and options",
               "given": [
-                "A monorepo the setup ran in, whose root ignores docs/ too, whose packages/config/oxlint/react-web.js ignores **/routeTree.gen.ts, as reservation-platform-lab's, and whose packages/config/oxfmt/index.js sets proseWrap, as edec's"
+                "A monorepo the setup ran in, whose root ignores docs/ too, whose packages/config/oxlint/react-web.js ignores **/routeTree.gen.ts, and whose packages/config/oxfmt/index.js sets proseWrap"
               ],
               "when": "The owner runs oxc-config project setup at the project's root again",
               "then": { "entity": "each is kept, and nothing is written" }
@@ -760,7 +758,7 @@
             {
               "scenario": "What a monorepo wrote and would lose",
               "given": [
-                "A monorepo whose root and packages/core hold an oxlint.config.ts of their own, whose packages/config/oxlint/react-web.js adds rules, as edec's, and exports ./oxlint/* elsewhere, and whose packages/core has a lint script running my-linter"
+                "A monorepo whose root and packages/core hold an oxlint.config.ts of their own, whose packages/config/oxlint/react-web.js adds rules, and exports ./oxlint/* elsewhere, and whose packages/core has a lint script running my-linter"
               ],
               "when": "The owner runs oxc-config project setup at the project's root",
               "then": {

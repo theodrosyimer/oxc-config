@@ -312,20 +312,27 @@ describe('oxc-config/setup/set-up-monorepo', () => {
       const scratch = createScratch({
         'package.json': createPackageJsonFixture({ name: 'acme', private: true }),
         'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n  - 'apps/*'\n",
+        'turbo.json': '{ "tasks": { "build": { "dependsOn": ["^build"] } } }\n',
         'packages/core/package.json': createPackageJsonFixture({ name: '@acme/core' }),
         'packages/core/src/index.ts': 'export const core = 1\n',
         'apps/web/package.json': createPackageJsonFixture({
           name: '@acme/web',
-          dependencies: { react: '19.3.0' },
+          dependencies: { react: '19.3.0', vite: '8.4.2' },
         }),
         'apps/web/src/main.tsx': 'export const main = 1\n',
+        'apps/mobile/package.json': createPackageJsonFixture({
+          name: '@acme/mobile',
+          dependencies: { react: '19.3.0', 'react-native': '0.87.1' },
+        }),
+        'apps/mobile/src/app.tsx': 'export const app = 1\n',
       })
 
       const { status, lines } = runCommandLine(scratch, ['project', 'setup', '--text'])
 
-      expect({ status, head: lines.slice(0, 4) }).toEqual({
+      expect({ status, head: lines.slice(0, 5) }).toEqual({
         status: 0,
         head: [
+          'preset: reactConfig (apps/mobile)',
           'preset: reactWebConfig (apps/web)',
           'preset: defaultConfig (packages/config)',
           'preset: defaultConfig (packages/core)',

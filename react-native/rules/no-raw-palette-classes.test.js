@@ -8,8 +8,7 @@ RuleTester.it = it
 
 const ruleTester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' } } })
 
-const prefix = (cls) =>
-  `\`${cls}\` is a raw design value, not a token from the rn-patterns Token Vocabulary. Fix: `
+const prefix = (cls) => `\`${cls}\` is a raw design value, not a semantic token. Fix: `
 const background = (cls) =>
   `${prefix(cls)}use a surface, action or status token — bg-surface-default, bg-surface-raised, bg-surface-overlay, bg-surface-sunken, bg-action-primary, bg-action-secondary, bg-action-ghost or bg-status-error-bg.`
 const text = (cls) =>
