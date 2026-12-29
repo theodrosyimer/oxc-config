@@ -112,7 +112,9 @@
     "release": "release-it",
     "release:dry": "release-it --dry-run",
     "release:first-publish": "release-it-config package publish --text",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks",
+    "vault-copies:sync": "note-copies copy sync",
+    "vault-copies:check": "note-copies copy check"
   },
   "dependencies": {
     "@commitlint/config-conventional": "21.3.0",
@@ -134,6 +136,7 @@
     "@fast-check/vitest": "0.5.0",
     "@release-it/conventional-changelog": "12.0.2",
     "@repo/fitness": "workspace:*",
+    "@thyi/note-copies": "1.0.2",
     "@thyi/release-it-config": "6.2.0",
     "@thyi/test-config": "1.1.0",
     "@types/node": "26.6.12",

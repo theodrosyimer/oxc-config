@@ -244,6 +244,9 @@ importers:
       '@repo/fitness':
         specifier: workspace:*
         version: link:packages/fitness
+      '@thyi/note-copies':
+        specifier: 1.0.2
+        version: 1.0.2
       '@thyi/release-it-config':
         specifier: 6.2.0
         version: 6.2.0
@@ -1467,6 +1470,11 @@ packages:
   '@thyi/command-line@0.2.0':
     resolution: {integrity: sha512-3P+duNO+pHEkqJaEpKnhQzIIMIrI6PzkXwgDSOZWf56FJ971ZsB3QH0xgD570SjIEdsSrVWJMFlmSQPkRooN5A==}
     engines: {node: '>=24.14.1'}
+
+  '@thyi/note-copies@1.0.2':
+    resolution: {integrity: sha512-jK6tBsUC9cmzSwnU/nl3ay6SceP4Ow1zX/jcHxYCO3sxV+vKme3rpPJ/qVkjPnr1aQyxblHekIcokuicjZIetg==}
+    engines: {node: '>=24.14.1'}
+    hasBin: true
 
   '@thyi/release-it-config@6.2.0':
     resolution: {integrity: sha512-wg41AmBjCAIGiaSyFPxwtSWEZIHmGu5eE+TQnsDFvKYTPCbxTM16MJIf+4rq/8Kfc+D8proIsZ/5quqjeReiWg==}
@@ -4427,6 +4435,11 @@ snapshots:
   '@thyi/command-line@0.1.0': {}
 
   '@thyi/command-line@0.2.0': {}
+
+  '@thyi/note-copies@1.0.2':
+    dependencies:
+      '@thyi/command-line': 0.2.0
+      zod: 4.6.7
 
   '@thyi/release-it-config@6.2.0':
     dependencies:
