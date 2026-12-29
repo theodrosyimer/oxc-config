@@ -1,7 +1,6 @@
 # Written by `release-it-config project setup` from my CI template: run the setup again to change it.
 # CI for every library and command line I release with release-it-config, the same in each. It
-# follows the rules of my CD pipeline that hold for any project (deploy-platform's
-# infra/pipeline/AGENTS.md and the CD security stage map):
+# follows the rules of my CD pipeline that hold for any project:
 #   1. A run on main is never cancelled, so every commit on main gets its own result.
 #   2. `permissions: {}` for the workflow, each job granted only what it uses.
 #   3. Two results: the static checks and the unit tests first, the integration and end-to-end
@@ -25,6 +24,24 @@ on:
   # Renovate update ran everything twice, and a private repository pays for each run
   push:
     branches: ['main']
+    # Never for documents alone, but for those a check reads. The release workflow holds the same
+    # list: it releases a commit the CI tested when documents alone followed it
+    paths:
+      - '**'
+      - '!docs'
+      - '!docs/**'
+      - '!plan.md'
+      - '!plan.md/**'
+      - '!handoff.md'
+      - '!handoff.md/**'
+      - '!AGENTS.md'
+      - '!AGENTS.md/**'
+      - docs/contract-reference.md
+      - docs/contract-reference.md/**
+      - docs/rules
+      - docs/rules/**
+      - docs/adr
+      - docs/adr/**
   pull_request:
     branches: ['**']
   workflow_dispatch:
@@ -79,10 +96,8 @@ jobs:
       - name: Type check
         run: pnpm ts:check
 
-      # A package that records its contract (a contract.json at the root, @thyi/contract installed):
-      # its record is described, and its reference is the one the record generates
-      - name: Contract reference
-        run: pnpm exec contract reference check
+      - name: Fitness functions
+        run: pnpm test:architecture
 
       # A project with checks no other has, in a script of its own
       - name: The project's own checks
@@ -94,9 +109,6 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: compile
-    env:
-      TEST_COMPILED_OUTPUT: 1 # @thyi/test-config: the tests reach dist, never src
 
     permissions:
       contents: read
@@ -118,12 +130,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm ci
-
-      - name: Download compiled output
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: compiled-output
-          path: dist
 
       - name: Unit tests
         run: pnpm test:unit
@@ -170,58 +176,15 @@ jobs:
       - name: Scan the history for secrets (gitleaks)
         run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .'
 
-  # The code, compiled once: every test runs on it, and the release workflow publishes it,
-  # downloaded from this run.
-  compile:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
-
-      - name: Install Node.js
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm ci
-
-      - name: Build package
-        run: pnpm build
-
-      # Its digest is recorded with it, and every download checks the files against it
-      - name: Upload compiled output
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: compiled-output
-          path: dist
-          if-no-files-found: error
-          retention-days: 1
-
   # SECOND RESULT: on main and on pull requests into main, the tests that start a real service or
   # the package's own command, on the compiled output too.
   integration-tests:
     name: Integration and end-to-end tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: compile
     if:
       github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name ==
       'workflow_dispatch'
-    env:
-      TEST_COMPILED_OUTPUT: 1
 
     permissions:
       contents: read
@@ -243,12 +206,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm ci
-
-      - name: Download compiled output
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: compiled-output
-          path: dist
 
       - name: Integration tests
         run: pnpm test:integration
@@ -256,46 +213,12 @@ jobs:
       - name: End-to-end tests
         run: pnpm test:e2e
 
-  # On main and on pull requests into main, a package that mutates: every production line
-  # answers to a test (the full mutation test, at break 100).
-  mutation-tests:
-    name: Mutation tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    if:
-      github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name ==
-      'workflow_dispatch'
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
-
-      - name: Install Node.js
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm ci
-
-      - name: Mutation tests
-        run: pnpm test:mutation
-
   # Last: fails a run that went past the CI budget, whatever the other jobs concluded.
   budget:
     name: Time budget
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [static, unit-tests, security, compile, integration-tests, mutation-tests]
+    needs: [static, unit-tests, security, integration-tests]
     if: always()
 
     permissions:

@@ -1,32 +1,30 @@
 # AGENTS.md
 
-This file MUST contain what is always true in this repository — every ruling the code and the
+This file MUST contain what is always true in this package — every ruling the code and the
 work follow, and how to do what every session does — and it MUST NOT contain the work not done
 yet (`plan.md`'s), what a session leaves for the next (`handoff.md`'s), or history.
 
-`@thyi/oxc-config`: the owner's shared Oxlint and Oxfmt presets, and the one-time setup that makes
-any project lint and format with them, `oxc-config project setup`. The presets are the package's root
-`.js` files; their usage is [README.md](README.md).
+`@thyi/oxc-config`: the owner's shared Oxlint and Oxfmt presets, the package's root `.js` files; their
+usage is [README.md](README.md). The setup that makes a project use them is another package,
+[`@thyi/oxc-config-setup`](../oxc-config-setup/AGENTS.md).
 
-| What                                 | Where                    |
-| ------------------------------------ | ------------------------ |
-| The work not done yet, and its order | `plan.md`, local only    |
-| What the last session left           | `handoff.md`, local only |
-| What each preset holds, and why      | [README.md](README.md)   |
+| What                                 | Where                  |
+| ------------------------------------ | ---------------------- |
+| The work not done yet, and its order | `plan.md`              |
+| What the last session left           | `handoff.md`           |
+| What each preset holds, and why      | [README.md](README.md) |
 
 ## Commands
 
-From the repository's root: `pnpm check` (types, the setup's scenarios, then `pnpm test:presets`:
-the React Native plugin's rules and the presets' behaviour, which the CI runs as `check:own`), `pnpm format:check` and `pnpm lint:check`, the
-checks CI runs (`pnpm format` and `pnpm lint` fix); the repository formats and lints with its own
-presets, set up by its own `oxc-config project setup`, importing them by the package's name. After a
-deliberate change of `src/setup/contracts/`, `pnpm contract:record`, then
-`node_modules/.bin/contract reference generate` writes
-`docs/contract-reference.md`.
-Releases run only in CI, from release-it-config's setup (`release.yml` after `NPM Package CI`).
+`pnpm test:presets` runs the plugins' rules and the presets' behaviour, which the CI runs as
+`check:own`; `pnpm ts:check`, `pnpm format:check` and `pnpm lint:check` are the other checks (`pnpm format`
+and `pnpm lint` fix).
 
 ## Always true
 
+- **This package uses no other tool of mine** (2026-12-28): every package of the monorepo, `packages/config`
+  included, lints and formats with it, so a link from here to any of them makes a loop, which turbo
+  refuses. Its own Oxlint configuration imports `./index.js`.
 - **Every project formats with oxfmt, never Prettier** (owner, 2026-12-10: "i will use only oxfmt
   for all my projects from now on"), from this package's `oxfmtConfig`.
 - **Every project has the same settings** (owner, 2026-12-10): a setting one project needs that
@@ -50,7 +48,8 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   (owner, 2026-12-10). Where the project's tsconfig names conditions other than `@repo/source`
   (its `customConditions`, read through its `extends`), `settings` is
   `createBaseSettings({ customConditions: [...] })` with that list, so no project carries a local
-  override a later setup rewrites (the owner's plan, step 11). A project with folders it does not
+  override a later setup rewrites (the owner's plan, step 11). A React project's `settings` also name its
+  Tailwind CSS entry, which the setup finds, or keeps when the project names one. A project with folders it does not
   own (third-party code, packages with their own configuration, templates) adds them after the
   shared list,
   `ignorePatterns: [...baseIgnorePatterns, 'vendors/**']`, and keeps the preset and the settings
@@ -58,34 +57,13 @@ Releases run only in CI, from release-it-config's setup (`release.yml` after `NP
   further than the root config, since `ignorePatterns` coming through `extends` do not apply
   (`base.js`, measured on oxlint 1.79.0).
 
-- **The setup loses nothing a project wrote** without the owner's yes (owner, 2026-12-22): its own
-  entries of an ignore list and packages/config's oxfmt options are kept, and what would be lost is
-  refused with `destructive-action` until `--allow-destructive <path>` names it
-  (`src/setup/domain/lost-content.ts`). Every answer goes through `@thyi/command-line`: one line of JSON.
-- **The setup leaves a project nothing to do by hand** (owner, 2026-12-10), in both layouts: a
-  single package, and a pnpm + Turborepo monorepo, where every package under `packages/`, `apps/`
-  and `infra/` lints and formats once it has run.
-- **A monorepo's lint and format configuration lives in its `packages/config`** (owner,
-  2026-12-11: "packages/config will be in all my monorepo as it is how I organize my tooling
-  config"): the setup adds it there when the package exists, and creates the package when it does
-  not.
-- **The setup is built as release-it-config's and renovate-config's are**: a `prd.json`
-  blueprint, one test per scenario, a recorded contract, a published command (owner,
-  2026-12-10: "the same type of script").
-- **This package's setup owns every project's git hooks** (owner, 2026-12-11, moving them here
-  from release-it-config, whose setup a deployed application never runs): in git's own hooks
-  folder, `.githooks`, never husky; the pre-commit hook runs the lint-staged preset
-  (`lint-staged.js`), which lints each staged file, then formats it; the commit-msg hook runs
-  commitlint with the commitlint preset (`commitlint.js`), whose commit types are this package's
-  own list, which release-it-config's release types follow. A hook exactly as release-it-config's setup
-  wrote it, in any of its versions, is this setup's own, replaced on its next run; one the project
-  changed afterwards is the project's, kept.
 - **React code holds no `useState`, and an Effect lives only in a `use-<name>.effect.ts` hook**
   (owner, 2026-12-18), both React presets, from this package's `react-hooks-policy/` plugin.
   Its messages print `react-hooks-policy/policy.js`, which is `docs/rules/react-hooks-policy.md`
   cell for cell (`policy-page.test.js`); that page is a one-way copy of the owner's note
-  `programming/20261218145407-react-hooks-policy.md`, written by `pnpm vault-copies:sync`
-  (`note-copies.config.ts`), checked by `pnpm vault-copies:check` on the owner's machine, and never
+  `programming/20261218145407-react-hooks-policy.md`, written from the repository's root by
+  `pnpm vault-copies:sync` (its `note-copies.config.ts`), checked there by `pnpm vault-copies:check` on the
+  owner's machine, and never
   edited here: a change to the policy goes to the note, then the copy, then `policy.js`. The
   page is public: it holds React guidance and its sources, nothing personal.
 - **Every preset refuses the packages the owner never uses** (the global CLAUDE.md's "Never Use",

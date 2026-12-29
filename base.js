@@ -52,9 +52,7 @@ export const baseIgnorePatterns = [
   // fitness's copy of its functions, which its own repository checks: the setup of `@thyi/fitness`
   // writes it into every project, a single package included, where the root's lint reads it
   'packages/fitness/**',
-  // TanStack Router's route tree, generated on every build and dev start and never edited by hand:
-  // @stylistic's padding rule crashed on it ("Cannot read properties of undefined (reading
-  // 'start')", oxlint 1.97.0, reservation-platform-lab's, 2026-12-21)
+  // TanStack Router's route tree, generated on every build and dev start and never edited by hand
   '**/routeTree.gen.ts',
 ]
 

@@ -6,7 +6,7 @@ config — same rules, same severities, same path-based exceptions, ported to th
 Oxc toolchain.[^1][^2] The rules with no Oxlint port are listed under
 [Known caveats](#known-caveats).
 
-Validated against `oxlint@1.97.0`, `oxfmt@0.82.0`, `oxlint-tsgolint@7.0.2009`,
+Validated against `oxlint@1.99.0`, `oxfmt@0.82.0`, `oxlint-tsgolint@7.0.2009`,
 TypeScript 7.0.2.
 
 ## What replaced what
@@ -34,29 +34,11 @@ TypeScript 7.0.2.
 ## Set a project up
 
 ```sh
-pnpm dlx @thyi/oxc-config project setup
+pnpm dlx @thyi/oxc-config-setup project setup
 ```
 
-It answers one line of JSON, or text with `--text`. It keeps your own entries of an ignore list, and
-refuses to replace or remove anything else you wrote (a Prettier or ESLint configuration, a `lint`
-script running another tool, rules added to `oxlint.config.ts`): the error `destructive-action` names
-each path, and its `fix` is the command that allows them.
-
-Run once at a project's root, it does everything this README describes by
-hand, for a single package and for a pnpm + Turborepo monorepo (where the
-configuration goes into `packages/config`): the configuration files, the
-scripts, the tools at the versions this package is validated with, lint-staged,
-the editor's settings, Prettier and the project's own ESLint removed, CI's runs
-turned into checks, a format script under another name (`fmt`) folded into
-`format` with its callers, and `tsconfig.json`'s `include` given every folder
-holding TypeScript Oxlint lints, so `lint:check`'s type check reads it with the
-project's options, and the git hooks in git's own `.githooks` (lint-staged before
-a commit, commitlint with the commitlint preset on its message; a project on
-husky moved off it, `--no-git-hooks` to opt out); then it installs, lints and
-formats. Run again, it writes
-nothing it already wrote. What it reads and writes, its options and its exit
-codes: [docs/contract-reference.md](docs/contract-reference.md).
-
+The setup, [`@thyi/oxc-config-setup`](../oxc-config-setup/README.md), is a package of its own: this one
+holds the presets alone. Run once at a project's root, it does everything this README describes by hand.
 The sections below are what it writes, for reading or for doing it by hand.
 
 ## Install (per project)
@@ -112,7 +94,7 @@ import { defineConfig } from 'oxlint'
 export default defineConfig({
   extends: [reactConfig],
   ignorePatterns: baseIgnorePatterns,
-  // Your Tailwind CSS entry file (Uniwind: `global.css` at the project root).
+  // Your Tailwind CSS entry file (Uniwind: `global.css` at the project root), which the setup finds.
   settings: { ...baseSettings, 'better-tailwindcss': { entryPoint: 'global.css' } },
 })
 ```
@@ -129,7 +111,7 @@ import { defineConfig } from 'oxlint'
 export default defineConfig({
   extends: [reactWebConfig],
   ignorePatterns: baseIgnorePatterns,
-  // Your Tailwind CSS entry file.
+  // Your Tailwind CSS entry file, which the setup finds.
   settings: { ...baseSettings, 'better-tailwindcss': { entryPoint: 'src/styles.css' } },
 })
 ```
@@ -170,7 +152,8 @@ Both presets leave `packages/fitness` out (`baseIgnorePatterns`, the oxfmt prese
 `ignorePatterns`): `@thyi/fitness`'s setup copies its functions there in every project, a single
 package included, and fitness's own repository checks them. They leave TanStack Router's
 `routeTree.gen.ts` out too, wherever it is: the router writes it again on every build and dev
-start, in its own layout, and `@stylistic`'s padding rule crashed on it (oxlint 1.97.0). A
+start, in its own layout. Oxlint 1.98.0 is the oldest they take: 1.97.0 crashed in `@stylistic`'s
+padding rule on a `declare module` after another statement. A
 project's own `ignorePatterns` replaces the oxfmt preset's, so it spreads it first:
 `ignorePatterns: [...(oxfmtConfig.ignorePatterns ?? []), 'CHANGELOG.md']`, as the setup writes it.
 
@@ -252,11 +235,11 @@ the TypeScript and Vitest presets. Every app and package lints itself through
 turbo with a one-line config; the root lints only its own tooling. Checked on
 a pnpm workspace with `oxlint@1.79.0` and `oxfmt@0.64.0`.
 
-`pnpm dlx @thyi/oxc-config project setup` at the monorepo's root writes all of what
-follows but the Tailwind entry file of step 4: it creates `packages/config`
+`pnpm dlx @thyi/oxc-config-setup project setup` at the monorepo's root writes all of what
+follows: it creates `packages/config`
 when the monorepo has none (named after the scope its workspaces carry,
-`@<scope>/config`) or adds to the one it has, gives each workspace holding code
-(a `src` folder or a `tsconfig.json`) the configuration its dependencies call
+`@<scope>/config`) or adds to the one it has, gives each workspace holding
+a file Oxlint lints the configuration its dependencies call
 for, adds the tools to `pnpm-workspace.yaml`'s catalog, and the root also
 ignores `infra/`. The steps below are what it writes, by hand.
 
@@ -356,12 +339,16 @@ file, relative to the app folder (`global.css` for Uniwind). Without it,
 ```ts
 // apps/mobile/oxlint.config.ts
 import react from '@repo/config/oxlint/react'
-import { defineConfig } from 'oxlint'
+import { type OxlintConfig, defineConfig } from 'oxlint'
 
-export default defineConfig({
+// Annotated: the type defineConfig gives names types oxlint does not export, which a package that
+// emits declarations refuses (TS4082).
+const config: OxlintConfig = defineConfig({
   ...react,
   settings: { ...react.settings, 'better-tailwindcss': { entryPoint: 'global.css' } },
 })
+
+export default config
 ```
 
 The app also needs `tailwindcss` in its devDependencies.
@@ -388,8 +375,10 @@ export { default } from '@repo/config/oxfmt'
 // package.json
 {
   "scripts": {
-    "lint": "oxlint --fix --disable-nested-config && turbo run lint",
-    "lint:check": "oxlint --type-aware --type-check --max-warnings=0 --disable-nested-config && turbo run lint:check",
+    "lint": "turbo run lint:root lint --continue",
+    "lint:check": "turbo run lint:check:root lint:check --continue",
+    "lint:root": "oxlint --fix --disable-nested-config",
+    "lint:check:root": "oxlint --type-aware --type-check --max-warnings=0 --disable-nested-config",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
   },
@@ -401,6 +390,10 @@ export { default } from '@repo/config/oxfmt'
   },
 }
 ```
+
+`turbo.json` holds the root's two scripts as the tasks `//#lint:root` and
+`//#lint:check:root`, each with `"cache": false`. With `--continue`, a lint
+error at the root or in a package never stops the others from being linted.
 
 `--disable-nested-config` is required on the root run: without it, Oxlint
 applies each package's own `oxlint.config.ts` to that package's folder and the
@@ -416,16 +409,20 @@ no format scripts.
 ```jsonc
 {
   "tasks": {
-    "lint": { "dependsOn": ["^lint"] },
+    "lint": { "cache": false, "dependsOn": ["^lint"] },
     "lint:check": { "dependsOn": ["^build", "^lint:check"] },
   },
 }
 ```
 
-`^build` because type-aware linting reads the built `.d.ts` of the workspace
-packages a package imports.[^3]
+`lint` is never cached: it rewrites files, and a replayed run repairs nothing.
 
-**7. `.gitignore`** lists `node_modules` and the build folders: Oxfmt skips what
+`^build` because type-aware linting reads the built `.d.ts` of the workspace
+packages a package imports,[^3] and only where `turbo.json` holds a `build`
+task: turbo refuses to run a task that waits for one it does not find. A
+monorepo with no `turbo.json` gets one, and turbo itself, from the setup.
+
+**7. `.gitignore`** lists `node_modules`, `.turbo/` and the build folders: Oxfmt skips what
 `.gitignore` lists (it formatted `dist/` when it was not listed), and Oxlint
 reads it too, on top of `baseIgnorePatterns`.
 

@@ -3,5 +3,9 @@ import { defineConfig } from 'oxfmt'
 
 export default defineConfig({
   ...oxfmtConfig,
-  ignorePatterns: ['CHANGELOG.md', 'docs/rules/react-hooks-policy.md'],
+  ignorePatterns: [
+    ...(oxfmtConfig.ignorePatterns ?? []),
+    'CHANGELOG.md',
+    'docs/rules/react-hooks-policy.md',
+  ],
 })

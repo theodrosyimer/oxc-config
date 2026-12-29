@@ -1,0 +1,115 @@
+[
+  { "rule": "requirements/traceability/specified-tests/no-test-read", "path": "." },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "base.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "commitlint.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "lint-staged.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "never-use/rules/no-banned-imports.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "oxfmt.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-hooks-policy/policy-page.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-hooks-policy/presets.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-hooks-policy/rules/no-use-effect.effect-hook.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-hooks-policy/rules/no-use-effect.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-hooks-policy/rules/no-use-state.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/animate-transform-opacity.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-banned-imports.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-color-literals.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-dynamic-classnames.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-falsy-and.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-inline-styles.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-legacy-shadow.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-raw-palette-classes.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-raw-text.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-single-element-style-arrays.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/no-unused-styles.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/scrollview-content-padding.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/sort-styles.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/split-platform-components.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-native/rules/with-uniwind-module-scope.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "react-web.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "zod-policy/rules/loose-object.fix.test.js"
+  },
+  {
+    "rule": "requirements/traceability/specified-tests/test-without-scenario",
+    "path": "zod-policy/rules/loose-object.test.js"
+  }
+]
