@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.0.0](https://github.com/theodrosyimer/oxc-config/compare/5.1.0...6.0.0) (2026-12-29)
+
+### ⚠ BREAKING CHANGES
+
+* the oxc-config command is no longer in this package,
+  and the oxlint peer starts at 1.98.0.
+
+### ♻️ Code Refactoring
+
+* keep the presets, move the setup out ([0a832b9](https://github.com/theodrosyimer/oxc-config/commit/0a832b9b971ff76c7c9b2a2a52cd5fc9b2cedc28))
+
 ## [5.1.0](https://github.com/theodrosyimer/oxc-config/compare/5.0.5...5.1.0) (2026-12-25)
 
 ### ✨ Features
