@@ -3,9 +3,11 @@ minimumReleaseAgeExclude:
   - '@thyi/*'
   - '@types/node'
   - typescript
+  # Renovate security update: minimatch@11.0.25
+  - minimatch@11.0.25
 minimumReleaseAgeExcludePrune: true
 packages:
   - packages/fitness
 overrides:
   archunit>typescript: 6.0.3
-  archunit>minimatch: 11.0.19
+  archunit>minimatch: 11.0.25
