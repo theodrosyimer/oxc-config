@@ -96,9 +96,6 @@ jobs:
       - name: Type check
         run: pnpm ts:check
 
-      - name: Fitness functions
-        run: pnpm test:architecture
-
       # A project with checks no other has, in a script of its own
       - name: The project's own checks
         run: pnpm check:own

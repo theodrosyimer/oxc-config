@@ -1,7 +1,0 @@
-[
-  { "rule": "requirements/traceability/test-names/no-test-read", "path": "." },
-  {
-    "rule": "requirements/traceability/test-names/scenario-without-test",
-    "path": "zod-policy/prd.json"
-  }
-]

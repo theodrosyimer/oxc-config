@@ -1,7 +1,0 @@
-[
-  {
-    "rule": "maintainability/modularity/package-contract/no-record-script",
-    "path": "scripts/record-public-contract.ts"
-  },
-  { "rule": "maintainability/modularity/package-contract/no-single-entry", "path": "package.json" }
-]

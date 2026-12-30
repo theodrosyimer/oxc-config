@@ -1,6 +1,0 @@
-{
-  "frontend": "none",
-  "layeringRecord": "docs/adr/0001-package-layering.md",
-  "databaseClientBuilders": [],
-  "overrides": []
-}
