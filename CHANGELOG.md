@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.0.1](https://github.com/theodrosyimer/oxc-config/compare/6.0.0...6.0.1) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **deps:** update thyi packages ([#31](https://github.com/theodrosyimer/oxc-config/issues/31)) ([b8b8e45](https://github.com/theodrosyimer/oxc-config/commit/b8b8e4579b1d47ab6a9b7adf3b7ae876dc0916cd))
+
 ## [6.0.0](https://github.com/theodrosyimer/oxc-config/compare/5.1.0...6.0.0) (2026-12-29)
 
 ### ⚠ BREAKING CHANGES
