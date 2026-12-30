@@ -1,0 +1,10 @@
+{
+  "syncCommand": "pnpm vault-copies:sync",
+  "copies": [
+    {
+      "note": "programming/20261218145407-react-hooks-policy.md",
+      "copy": "docs/rules/react-hooks-policy.md",
+      "as": "repository-page"
+    }
+  ]
+}

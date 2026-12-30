@@ -62,7 +62,7 @@ and `pnpm lint` fix).
   Its messages print `react-hooks-policy/policy.js`, which is `docs/rules/react-hooks-policy.md`
   cell for cell (`policy-page.test.js`); that page is a one-way copy of the owner's note
   `programming/20261218145407-react-hooks-policy.md`, written from the repository's root by
-  `pnpm vault-copies:sync` (its `note-copies.config.ts`), checked there by `pnpm vault-copies:check` on the
+  `pnpm vault-copies:sync` (its `note-copies.config.json`), checked there by `pnpm vault-copies:check` on the
   owner's machine, and never
   edited here: a change to the policy goes to the note, then the copy, then `policy.js`. The
   page is public: it holds React guidance and its sources, nothing personal.
