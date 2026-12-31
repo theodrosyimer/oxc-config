@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.0.2](https://github.com/theodrosyimer/oxc-config/compare/6.0.1...6.0.2) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **deps:** update dependencies ([#27](https://github.com/theodrosyimer/oxc-config/issues/27)) ([0659176](https://github.com/theodrosyimer/oxc-config/commit/06591763dce11440f93e26cf5a153986527870a7))
+
 ## [6.0.1](https://github.com/theodrosyimer/oxc-config/compare/6.0.0...6.0.1) (2026-12-30)
 
 ### 🐛 Bug Fixes
