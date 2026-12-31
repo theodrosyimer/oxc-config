@@ -31,7 +31,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
           # ❌ actions/checkout@v6 changes the behaviour of how the token is stored. Now i need tp set it to true to use the GITHUB_TOKEN for git operations, which is security risk... Need to check this reguarly to see if it is still needed in the future.
@@ -89,7 +89,7 @@ jobs:
 
       - name: Install Node.js
         if: steps.tested.outputs.current == 'true'
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           # ✅ The Node of .nvmrc brings its own npm: Node 26.15.1 brings npm 11.21.3, past the
           # 11.5.1 trusted publishing needs
